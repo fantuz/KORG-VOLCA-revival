@@ -3,6 +3,7 @@
 // CLI readers need the same patch and audio validation as the browser bundle.
 if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
   require('./solo_parts.js')
+  require('./fm_capture.js')
   require('../keys/capture.js')
   require('../beats/capture.js')
   require('./samples.js')
@@ -252,6 +253,8 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const fm=!legacy&&p&&Object.hasOwn(p,'fmTakes')
+    const bank=!legacy&&p&&Object.hasOwn(p,'soloBank')
     const placement=!legacy&&p&&Object.hasOwn(p,'soloPlacement')
     const curves=!legacy&&p&&Object.hasOwn(p,'soloCurves')
     const beatsTake=!legacy && p && Object.hasOwn(p,'beatsTake')
@@ -262,7 +265,7 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
-      ...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
+      ...(fm?{fmTakes:null}:{}),...(bank?{soloBank:null}:{}),...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
       ...(keysTake?{keysTake:null}:{}),...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
@@ -276,7 +279,10 @@ globalThis.Score = (() => {
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
-    if(pair||curves||placement)SoloParts.validate(p,check)
+    if(fm){
+      try{FMCapture.validateBank(p)}catch{check(false)}
+    }
+    if(pair||curves||placement||bank)SoloParts.validate(p,check)
     if(original){
       try{globalThis.TribePerformance.validate(p.monotribeOriginal)}
       catch{check(false)}
@@ -612,6 +618,11 @@ globalThis.Score = (() => {
   // n is already a track-local position from timeAt, so a paused unit never drifts.
   function params(p,scene,i,n){
     const part=p.scenes[scene][i]
+    const source=p.fmTakes&&i<3&&FMCapture.slot(p,scene,i)
+    if(source){
+      const {sample,...mix}=p.mix[i]
+      return {...mix,voice:'fm',patch:source.take.patch,cutoff:106,decay:63,color:64,...part.locks[n%part.length]}
+    }
     return {...p.mix[i],...part.locks[n%part.length]}
   }
   function pitches(s){return chords[s.chord].map(d=>s.note+d)}
@@ -795,12 +806,16 @@ globalThis.Score = (() => {
   // Bare events() remains available for the grid editor and legacy readers.
   function playEvents(p,scene,i,n,limit=Infinity,options={}){
     if(n===null||n>=limit)return []
+    if(i<3&&p.fmTakes){
+      const hits=FMCapture.events(p,scene,i,n,limit,options.chase)
+      if(hits)return hits
+    }
     if(i>=12&&i<22&&p.beatsTake){
-      const hits=globalThis.BeatsCapture.events(p,scene,i,n)
+      const hits=globalThis.BeatsCapture.events(p.soloBank?SoloParts.forScene(p,'beats',scene):p,scene,i,n)
       if(hits)return hits
     }
     if(i===3&&p.keysTake){
-      const hits=globalThis.KeysCapture.events(p,n,limit,options.chase,scene)
+      const hits=globalThis.KeysCapture.events(p.soloBank?SoloParts.forScene(p,'keys',scene):p,n,limit,options.chase,scene)
       if(hits)return hits
     }
     if(i>=4&&i<12){

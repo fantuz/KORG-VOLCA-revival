@@ -31,6 +31,183 @@ if(typeof document!=='undefined')(()=>{
   const scope=$('fmScope'),g=scope.getContext('2d'),samples=new Float32Array(1024)
   const down=new Map(),pedal=new Set(),buttons=[]
   let patch=FMSolo.preset(0),input,access,connection=0,pending=false,owner,analyser,noise,raf,loadId=0
+  let dirty=false,loose=null,preview=null,recordTimer,importId=0
+  const bank=$('fmLibrary'),list=$('fmList'),report=text=>$('fmReport').textContent=text
+  const selectedTake=()=>list.value==='new'?loose:p.fmTakes?.[Number(list.value)]?.take
+  const selectedIndex=()=>list.value==='new'?-1:Number(list.value)
+  const fmPart=$('fmPart'),fmScene=$('fmScene')
+  const lock=on=>{
+    for(const id of ['fmPreset','fmAlgo','fmLoad','fmRecall','fmApply','fmBars','fmBpm','fmExpressive','fmReview','fmChannel','fmOctave'])
+      $(id).disabled=on
+    for(const level of $('fmOperators').querySelectorAll('input'))level.disabled=on
+    pressed($('fmArm'),on);$('fmArm').textContent=on?'■ Stop':'● Record'
+  }
+  function stopPreview(){
+    const on=preview
+    if(!on)return
+    preview=null;clearTimeout(on.timer)
+    on.bus.disconnect();on.voice.stop()
+    $('fmListen').textContent='Play take';pressed($('fmListen'),false)
+  }
+  function drawTake(t){
+    const c=$('fmRoll'),g=c.getContext('2d')
+    g.clearRect(0,0,c.width,c.height)
+    if(!t)return
+    const x=n=>Math.round(n*c.width/FMCapture.length(t))
+    for(let i=0;i<t.bars*4;i++){
+      g.fillStyle=i%4?'#292e3c':'#666878'
+      g.fillRect(i*c.width/t.bars/4,0,1,c.height)
+    }
+    const pitches=t.notes.map(n=>n.note),lo=Math.min(...pitches),hi=Math.max(...pitches)
+    for(const n of t.notes){
+      const y=5+(hi-n.note)*60/Math.max(hi-lo,6)
+      g.fillStyle='#83cdbd'
+      g.fillRect(x(n.at),y,Math.max(2,x(n.end)-x(n.at)),5)
+      g.fillStyle='#ff9967'
+      g.fillRect(x(n.at),y,Math.max(2,x(n.up??n.end)-x(n.at)),5)
+    }
+  }
+  function plan(){
+    const t=selectedTake(),index=selectedIndex()
+    $('fmPlace').textContent=index===-1?'Add to project':'Move take'
+    $('fmRemove').hidden=!t||index===-1
+    for(const id of ['fmListen','fmExport','fmPart','fmScene','fmPlace','fmReadTake','fmAppend'])$(id).disabled=!t
+    const label=$('fmPlan')
+    if(!t){label.textContent='Record on the keyboard or open a saved FM take.';return}
+    const a=+fmScene.value,i=+fmPart.value
+    try{
+      if(index!==-1&&p.fmTakes[index].at===a&&p.fmTakes[index].track===i){
+        $('fmPlace').disabled=true
+        label.textContent='Placed on '+nameOf(i)+' · '+S.letters.slice(a,a+t.bars)+'. Choose another destination to move.'
+      }else{
+        FMCapture.place(p,t,i,a,$('fmAppend').checked,index)
+        label.textContent='Replace '+nameOf(i)+' rows and locks in '+S.letters.slice(a,a+t.bars)+
+          (index===-1?'.':'. Old unedited FM rows will clear.')+' Project tempo stays at '+p.bpm+' BPM. Undo is available.'
+      }
+    }catch(e){label.textContent=e.message;$('fmPlace').disabled=true}
+  }
+  function choose(){
+    stopPreview()
+    const t=selectedTake(),slot=p.fmTakes?.[selectedIndex()]
+    fmPart.value=slot?.track??(part<3?part:0)
+    fmScene.value=slot?.at??Math.min(p.scene,8-(t?.bars||1))
+    drawTake(t);plan()
+    report(t?t.notes.length+' notes · '+t.controls.length+' controls · '+t.bpm+' BPM · '+t.bars+' bar(s) · '+
+      (t.reason==='input'?'Input disconnected':t.reason==='audio'?'Interrupted':t.reason==='capacity'?'Event limit':t.reason==='limit'?'Full length':'Stopped')+
+      '. Orange shows key time, mint shows sustain.': '')
+  }
+  function refreshBank(value){
+    list.replaceChildren()
+    if(loose)list.add(new Option('New recording','new'))
+    for(const [i,s] of (p.fmTakes??[]).entries())
+      list.add(new Option('Take '+(i+1)+' · VCO '+(s.track+1)+' · '+S.letters.slice(s.at,s.at+s.take.bars),i))
+    if(!list.options.length)list.add(new Option('No takes','new'))
+    if(value!==undefined)list.value=value
+    $('fmReview').textContent='Takes · '+((p.fmTakes?.length??0)+(loose?1:0))
+    choose()
+  }
+  const record=FMCapture.recorder(t=>{
+    clearInterval(recordTimer);lock(false)
+    $('fmCount').textContent=t?t.notes.length+' notes · unsaved':'Start on first note'
+    if(!t)return
+    loose=t;dirty=true;bank.hidden=false;refreshBank('new')
+    feedback('New take ready. Add it to this project or download it before reloading.')
+  })
+  for(let n=1;n<=8;n++)$('fmBars').add(new Option(n,n))
+  for(let i=0;i<3;i++)fmPart.add(new Option(nameOf(i),i))
+  for(let i=0;i<8;i++)fmScene.add(new Option(S.letters[i],i))
+  $('fmArm').onclick=()=>{
+    if(record.armed){record.stop();panic();return}
+    if(dirty&&!confirm('Replace the unsaved recording on the first new note? Download it first to keep a copy.'))return
+    try{
+      panic();wake();importId++;loadId++
+      record.arm(+$('fmBpm').value,+$('fmBars').value,patch,$('fmExpressive').checked)
+      lock(true);bank.hidden=true
+      $('fmCount').textContent='Armed · play a note'
+      recordTimer=setInterval(()=>{
+        const r=record.poll()
+        if(r)$('fmCount').textContent='Beat '+r.beat+' · '+r.count+' notes'
+      },60)
+    }catch{feedback('Choose 40–240 BPM and an available audio device.')}
+  }
+  $('fmReview').onclick=()=>{
+    stopPreview();bank.hidden=!bank.hidden
+    if(!bank.hidden)refreshBank()
+  }
+  list.onchange=choose;fmPart.onchange=fmScene.onchange=$('fmAppend').onchange=plan
+  $('fmPlace').onclick=()=>{
+    const t=selectedTake(),index=selectedIndex()
+    if(!t||playing||record.armed||recorder?.active||recordPending)return
+    try{
+      const q=FMCapture.place(p,t,+fmPart.value,+fmScene.value,$('fmAppend').checked,index)
+      if(!confirm($('fmPlan').textContent))return
+      stopPreview();change(()=>{p=q})
+      if(index===-1){loose=null;dirty=false}
+      refreshBank(index===-1?p.fmTakes.length-1:index)
+      $('fmCount').textContent=loose?'New recording · unsaved':'Stored in project'
+      feedback('Close FM Solo and press Play to hear the arrangement. Save a project or Project MIDI to keep the originals.')
+    }catch(e){report(e.message)}
+  }
+  $('fmRemove').onclick=()=>{
+    const i=selectedIndex()
+    if(i<0||!selectedTake()||!confirm('Remove this take and clear its unedited rows? Grid edits remain. Undo restores the original.'))return
+    stopPreview()
+    const q=FMCapture.remove(p,i)
+    change(()=>{p=q});refreshBank();$('fmCount').textContent=loose?'New recording · unsaved':'Start on first note'
+  }
+  $('fmReadTake').onclick=()=>{
+    const t=selectedTake()
+    if(t){loadId++;choice.value='';patch=S.clone(t.patch);draw();report('Patch loaded. The recorded version is preserved.')}
+  }
+  $('fmExport').onclick=()=>{
+    const t=selectedTake()
+    if(!t)return
+    download('FM-Solo.take.json',t)
+    if(t===loose){dirty=false;$('fmCount').textContent='Take download requested'}
+  }
+  $('fmImport').onclick=()=>$('fmTakeFile').click()
+  $('fmTakeFile').onchange=async e=>{
+    const f=e.target.files[0],ticket=++importId
+    e.target.value=''
+    if(!f)return
+    try{
+      if(f.size>1048576)throw Error()
+      const t=FMCapture.validate(JSON.parse(await f.text()))
+      if(ticket!==importId||!dlg.open||record.armed)return
+      if(dirty&&!confirm('Replace the unsaved recording with the opened file?'))return
+      loose=t;dirty=false;refreshBank('new');$('fmCount').textContent='Opened take'
+    }catch{if(ticket===importId)report('Invalid FM Solo take. Recording unchanged.')}
+  }
+  $('fmListen').onclick=()=>{
+    if(preview){stopPreview();return}
+    const t=selectedTake()
+    if(!t||record.armed)return
+    try{
+      panic();wake()
+      const ctx=owner,bus=ctx.createGain(),voice=new Voices(ctx,null,noise)
+      bus.connect(analyser)
+      const session=preview={voice,bus},start=ctx.currentTime+.04
+      pressed($('fmListen'),true);$('fmListen').textContent='Stop take'
+      let i=0
+      const pump=()=>{
+        if(preview!==session)return
+        const now=ctx.currentTime-start
+        while(i<t.notes.length&&t.notes[i].at/1e6<now+.12){
+          const n=t.notes[i++]
+          if(n.end/1e6<=now)continue
+          const at=Math.max(now,n.at/1e6)
+          voice.hit(bus,start+at,n.end/1e6-at,n.note,n.velocity,'keys',
+            {voice:'fm',patch:t.patch,cutoff:106,decay:63,color:64})
+        }
+        if(now>=FMCapture.length(t)/1e6+.6)stopPreview()
+        else session.timer=setTimeout(pump,25)
+      }
+      pump()
+    }catch{stopPreview();report('Audio unavailable.')}
+  }
+  window.addEventListener('beforeunload',e=>{
+    if(dirty||record.armed){e.preventDefault();e.returnValue=''}
+  })
   function waveform(){
     g.clearRect(0,0,scope.width,scope.height);g.beginPath()
     if(analyser)analyser.getFloatTimeDomainData(samples)
@@ -44,7 +221,7 @@ if(typeof document!=='undefined')(()=>{
       const c=owner=new AudioContext({latencyHint:'interactive'})
       analyser=c.createAnalyser();analyser.fftSize=1024;analyser.connect(c.destination)
       noise=c.createBuffer(1,1,c.sampleRate)
-      c.onstatechange=()=>{if(owner===c&&c.state!=='running'){panic();feedback('Audio paused. Play a key to resume.')}}
+      c.onstatechange=()=>{if(owner===c&&c.state!=='running'){record.stop('audio');panic();feedback('Audio paused. Play a key to resume.')}}
       waveform()
     }
     if(owner.state!=='running')owner.resume().catch(()=>{panic();feedback('Cannot start audio. Check the selected output.')})
@@ -58,27 +235,29 @@ if(typeof document!=='undefined')(()=>{
   function release(id){
     const v=down.get(id)
     if(!v)return
+    record.up(v.capture)
     if(v.channel&&pedal.has(v.channel)){v.released=true;return}
     drop(id);paint()
   }
   function drop(id){
+    record.end(down.get(id)?.capture)
     down.get(id)?.voice.stop()
     down.delete(id)
   }
   function panic(){
-    pedal.clear()
+    stopPreview();pedal.clear()
     for(const id of down.keys())drop(id)
     paint()
   }
   function hit(id,n,velocity=96,ch=0){
     if(!dlg.open||n<0||n>127)return
     try{
-      wake();drop(id)
+      stopPreview();wake();drop(id)
       if(down.size>=3)drop(down.keys().next().value)
       const voice=new Voices(owner,null,noise)
       const level=ch&&$('fmExpressive').checked?velocity:+$('fmStrike').value
       voice.hit(analyser,owner.currentTime,180,n,level,'keys',{voice:'fm',patch,cutoff:106,decay:63,color:64})
-      down.set(id,{voice,note:n,channel:ch});paint()
+      down.set(id,{voice,note:n,channel:ch,capture:record.down(n,velocity,level,ch)});paint()
     }catch{panic();feedback('Unable to start the local FM voice. Check your audio device.')}
   }
   function keyboard(){
@@ -125,7 +304,7 @@ if(typeof document!=='undefined')(()=>{
   choice.onchange=()=>{loadId++;patch=FMSolo.preset(+choice.value);draw()}
   $('fmAlgo').onchange=()=>{loadId++;patch.algorithm=$('fmAlgo').value;choice.value='';draw()}
   octave.onchange=keyboard;channel.onchange=panic
-  $('fmStrike').oninput=()=>{$('fmLevel').textContent=$('fmStrike').value}
+  $('fmStrike').oninput=()=>{record.control(0,41,+$('fmStrike').value);$('fmLevel').textContent=$('fmStrike').value}
   $('fmPanic').onclick=panic
   $('fmSave').onclick=()=>download('FM-Solo.voice.json',{format:'studio-fm-solo/1',patch})
   $('fmLoad').onclick=()=>$('fmPatchFile').click()
@@ -140,14 +319,18 @@ if(typeof document!=='undefined')(()=>{
       patch=loaded;choice.value='';draw();feedback('Patch loaded. Play a key to hear it.')
     }catch{if(ticket===loadId)feedback('Invalid Studio FM Solo patch. Sound unchanged.')}
   }
+  const watch=MidiWatch($('fmWatch'),{41:'velocity',64:'sustain',120:'panic',123:'panic'},channel)
+  channel.addEventListener('change',watch.reset)
   function midi(e){
     if(!dlg.open||!input||e.currentTarget!==input||input.state!=='connected')return
+    watch.receive(e.data)
     const [status,n,value]=e.data,ch=(status&15)+1,op=status&240,id='m'+ch+'/'+n
     if(+channel.value&&ch!==+channel.value)return
     if(op===144&&value)hit(id,n,value,ch)
     else if(op===128||op===144)release(id)
     else if(op===176){
-      if(n===41){$('fmStrike').value=Math.max(1,value);$('fmStrike').oninput()}
+      if(n===41||n===64)record.control(ch,n,value)
+      if(n===41){$('fmStrike').value=Math.max(1,value);$('fmLevel').textContent=$('fmStrike').value}
       if(n===64){
         if(value>=64)pedal.add(ch)
         else{pedal.delete(ch);for(const [k,v] of down)if(v.channel===ch&&v.released)release(k)}
@@ -156,6 +339,8 @@ if(typeof document!=='undefined')(()=>{
     }
   }
   function detach(){
+    watch.reset()
+    if(input)record.stop('input')
     const previous=input
     input=null
     previous?.removeEventListener('midimessage',midi)
@@ -216,9 +401,9 @@ if(typeof document!=='undefined')(()=>{
     if(i>=0&&e.key.length===1){e.preventDefault();hit('k'+e.code,base()+i)}
   })
   window.addEventListener('keyup',e=>{if(dlg.open)release('k'+e.code)})
-  window.addEventListener('blur',panic)
+  window.addEventListener('blur',()=>{record.stop('audio');panic()})
   function shutdown(){
-    disconnect();loadId++
+    record.stop('audio');disconnect();loadId++;importId++
     cancelAnimationFrame(raf);analyser=noise=null
     owner?.close().catch(()=>{});owner=null
   }
@@ -230,7 +415,8 @@ if(typeof document!=='undefined')(()=>{
     if(playing||recorder?.active||recordPending){message('Stop playback and recording before opening FM Solo.');return}
     if(ports.input){message('Disconnect Studio input before playing FM Solo.');return}
     $('fmTarget').value=S.voices(part).includes('fm')?part:1
-    draw();keyboard();waveform();dlg.showModal()
+    $('fmBpm').value=p.bpm;bank.hidden=!loose
+    refreshBank();draw();keyboard();waveform();dlg.showModal()
   }
   if(new URLSearchParams(location.search).has('fm-solo'))
     window.addEventListener('DOMContentLoaded',()=>$('playFM').click(),{once:true})

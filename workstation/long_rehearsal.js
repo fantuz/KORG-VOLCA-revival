@@ -421,7 +421,7 @@ globalThis.StudioLongRehearsal=(()=>{
         if(trace==='aligned'&&peak!=null){
           for(const [i,b] of blocks.entries())b.peakMs=cycles===1?peak:r.blockPeaksMs[i]
         }
-        const report={format,mode,cycles,...counts,rate:r.rate,attacks:r.attacks,
+        const report={format,mode,cycles,...(buffer?{buffer}:{}),...counts,rate:r.rate,attacks:r.attacks,
           referenceAttacks:r.referenceAttacks,trace,maxResidualMs:peak,
           lateSteps:m.late,lateVoices:m.lateVoices,restarts:m.restarts,
           maxGapMs:m.maxGapMs,sustainedGuards:m.sustainedGuards,
@@ -588,9 +588,10 @@ globalThis.StudioLongRehearsal=(()=>{
     check(exact(r,['format','mode','cycles','steps','voices','loadVoices','probes','rate','attacks',
       'referenceAttacks','trace','maxResidualMs','lateSteps','lateVoices','restarts','maxGapMs',
       'sustainedGuards','minMarginMs','blocks','late','status',...(elapsed?['playbackMs','audioClockMs']:[]),
-      ...(sampled?['clocks','workload']:[]),...(Object.hasOwn(r,'firstUnmatched')?['firstUnmatched']:[])]))
+      ...(Object.hasOwn(r,'buffer')?['buffer']:[]),...(sampled?['clocks','workload']:[]),...(Object.hasOwn(r,'firstUnmatched')?['firstUnmatched']:[])]))
     if(Object.hasOwn(r,'firstUnmatched'))
       check(r.trace==='unmatched'&&count(r.firstUnmatched,r.probes)&&r.firstUnmatched>=1)
+    if(Object.hasOwn(r,'buffer'))check(['interactive','balanced','playback'].includes(r.buffer))
     check(r.format===format&&modes.includes(r.mode)&&[1,8].includes(r.cycles))
     if(sampled){
       check(elapsed&&['dense','reference'].includes(r.workload)&&Array.isArray(r.clocks)&&r.clocks.length===r.cycles)
@@ -908,6 +909,10 @@ globalThis.StudioLongRehearsal=(()=>{
             <option value="dense">23 parts</option>
             <option value="reference">Probes only</option>
           </select></label>
+          <label>Test buffer <select id="tcLongBuffer">
+            <option value="">Current output</option><option value="interactive">Interactive</option>
+            <option value="balanced">Balanced</option><option value="playback">Playback</option>
+          </select></label>
           <button id="tcLongRun">Run 60 s</button>
           <button id="tcLongCancel" hidden>Cancel rehearsal</button>
           <button id="tcLongSnapshot" hidden>Save clock snapshot</button>
@@ -929,6 +934,7 @@ globalThis.StudioLongRehearsal=(()=>{
         </section>
         <div id="tcLongDetail" hidden>
           <p id="tcLongResult"></p>
+          <p id="tcLongCompare" hidden></p>
           <p id="tcLongSetup" hidden></p>
           <details id="tcLongShifts" hidden>
             <summary id="tcLongShiftTitle"></summary>
@@ -1008,7 +1014,21 @@ globalThis.StudioLongRehearsal=(()=>{
         (e.shiftMs!=null?' · start shift '+e.shiftMs+' ms':'')+
         (e.wakeMs!=null?' · wake gap '+e.wakeMs+' ms':''):''
     }
+    let prior
+    function compareBuffer(r){
+      const line=el('Compare'),prev=prior
+      prior=r
+      line.hidden=false
+      if(!prev||[ 'mode','workload','cycles' ].some(k=>prev[k]!==r[k])||prev.buffer===r.buffer){
+        line.textContent='Repeat with a different test buffer to compare. Your output setting stays unchanged.'
+        return
+      }
+      const stats=q=>q.buffer+' · wall minus audio '+Math.round(q.playbackMs-q.audioClockMs)+' ms · '+
+        q.lateVoices+' late voices · '+q.restarts+' restarts · '+q.attacks+'/'+(q.cycles*20)+' probes'
+      line.textContent='Previous '+stats(prev)+' / Current '+stats(r)+'. Test live response before changing Output.'
+    }
     function render(r){
+      el('Compare').hidden=true
       current=r
       showPartial(null)
       el('Detail').hidden=false
@@ -1126,7 +1146,7 @@ globalThis.StudioLongRehearsal=(()=>{
       revision++
       job=new AbortController()
       const locks=['grant','connect','probe','runTiming','checkSong','checkSet','tcControls',
-        'tcLongMode','tcLongLoad','tcLongRun','tcLongOpen'].map($)
+        'tcLongMode','tcLongLoad','tcLongBuffer','tcLongRun','tcLongOpen'].map($)
       const before=locks.map(x=>x.disabled)
       for(const x of locks)x.disabled=true
       level.value=0
@@ -1136,7 +1156,7 @@ globalThis.StudioLongRehearsal=(()=>{
       const running='Running silently. Keep Studio in the foreground…'
       status(running)
       try{
-        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,
+        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,buffer:el('Buffer').value||undefined,
           onRetry:ms=>status(ms?'Waiting '+(Math.ceil(ms/100)/10).toFixed(1)+' s before reopening Mac audio. You can cancel.':running),
           onProgress:(bar,count)=>{level.max=count;level.value=bar},
           onRestart:r=>{
@@ -1155,7 +1175,7 @@ globalThis.StudioLongRehearsal=(()=>{
               'Save a snapshot and check the output before playing live.':''].filter(Boolean).join(' · ')
           },
           onPartial:r=>showPartial(r)})
-        if(!job.signal.aborted){render(report);status('')}
+        if(!job.signal.aborted){render(report);compareBuffer(report);status('')}
       }catch(e){status(e.message)}
       finally{
         if(job.signal.aborted)status('Rehearsal cancelled.')

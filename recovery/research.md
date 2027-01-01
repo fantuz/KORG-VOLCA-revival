@@ -1,5 +1,17 @@
 # Independent firmware research
 
+## Studio 2.48 · Can a modified panel serve as a reference?
+
+Record the exact model, kit, observed version and input port. Keep notes, CCs, clock and the instrument's own audio on separate evidence lines. A [Keys owner](https://www.marcushamblett.co.uk/volca-keys-midi-out-mod-step-by-step/2015/04/04/) measured cutoff on CC 44. A [Bass owner](https://www.sequencer.de/synthesizer/threads/korg-volca-keys-bass-midi-out-mod.88546/) measured oscillator 2 pitch on the same number and no cutoff CC. The [MONOTRIBE kit guide](https://amazingmachines.com.br/manuals/MIDITRIBE%20IO%20Manual%2020120218.pdf#page=17) lists incoming LFO rate on CC 16. Check outgoing messages on each unit separately. A working receive assignment alone cannot establish what a kit sends.
+
+[Original FM](https://cdn.korg.com/us/support/download/files/0ee40bc9fbbb72aa51d519df2af5697d.pdf) CC 41 is a velocity control. [Owners report](https://www.reddit.com/r/volcas/comments/1jmbdqh/volca_fm_midi_out_mod_firmware/) differences between sequencer and panel note transmission. Compare those actions separately. Keep the hardware trace alongside the software take. Sustain and velocity processing in Studio cannot establish hardware support. See the [input-only procedure](../workstation/guide-2.48.md#connect-your-hardware).
+
+For two successive passes, the comparison now flags an uncovered interval, non-touching pass times, unknown activity, an observed quiet pass, active clocks without a measurement, or a measured interval. A space between logged passes is the difference in their timestamps. It cannot substitute for the elapsed time between two clock messages. Old observations remain unchanged.
+
+### Keys 1.03 source check
+
+[KORG's release entry](https://www.korg.com/us/support/download/software/0/138/4366/) identifies the archive and the new global sync unit setting. The [archived update instructions](https://uglyduck.vajn.icu/Korg_Volca_FM/fw/docs/volca_keys_firmware_update_EN_0103.pdf#page=1) independently preserve the spelling of `volcakeys_sys_0103.wav`. Capture the sync division when comparing devices. Searching for the full [catalog](catalog.json) WAV and ZIP digests found no independent published match. The document corroborates filenames only. No firmware was installed. Board storage, independent recovery and operation after a failed update remain unverified.
+
 ## Studio 2.47 · What crossed the cycle boundary?
 
 For Bass, Keys and BEATS, keep a private time-stamped log beside the video. The optional version 7 review accepts a boundary event (Start, Continue, Stop or Song Position Pointer) only with covered, active transport. Leave it unknown when attribution is ambiguous. Earlier reviews open without inferred events.

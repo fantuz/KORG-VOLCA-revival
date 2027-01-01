@@ -7,6 +7,28 @@ from . import guard
 
 
 class LateLock(unittest.TestCase):
+    def test_retry_project_reader_releases_and_requires_both_frames(self):
+        from io import BytesIO
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from .setup_steps import retry_reader
+        with TemporaryDirectory() as tmp:
+            editor = Path(tmp) / "studio.html"
+            editor.write_bytes(b"unchanged")
+            for frame in [b"", b"UI48END", b"UI48END8VR47"]:
+                driver = SimpleNamespace(stdin=BytesIO(), stdout=BytesIO(frame))
+                with patch.object(guard, "exclusive_error", side_effect=[0, 32, 0]):
+                    result = retry_reader(driver, editor)
+                self.assertEqual(driver.stdin.getvalue(), b"R" if frame else b"")
+                if frame.endswith(b"VR47"):
+                    self.assertEqual(result, dict(beforeCode=0, readerCode=32, afterCode=0))
+                    self.assertEqual(driver.stdout.read(), b"VR47")
+                else:
+                    self.assertIsNone(result)
+                self.assertEqual(editor.read_bytes(), b"unchanged")
+                editor.rename(Path(tmp) / "released").rename(editor)
+
     def test_retry_reports_ui_project_and_optional_audio_in_order(self):
         from .setup_steps import retry_readiness
         from struct import pack

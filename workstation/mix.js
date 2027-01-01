@@ -247,15 +247,26 @@ globalThis.StudioMix = class StudioMix {
     const audio=await ctx.startRendering()
     return {getChannelData:ch=>audio.getChannelData(ch).subarray(pad)}
   }
-  static async render(p,group,from,to){
+  // Render preceding bars through the same graph, then remove those frames.
+  // Export duration, cues and beat grids remain local to the chosen range.
+  static leadStart(from,leadIn=0){
+    if(leadIn==='all')return 1
+    if(![0,1,2,4].includes(leadIn))throw Error('Choose a supported lead-in.')
+    return Math.max(1,from-leadIn)
+  }
+  static async render(p,group,from,to,{leadIn=0}={}){
     if(typeof OfflineAudioContext==='undefined')throw Error('WAV export needs offline Web Audio support.')
-    const {seconds:duration,steps,secondsAt,events}=Score.timeline(p,from,to),rate=44100
-    if(duration>120+1e-9)throw Error('Render up to 120 seconds at a time. Shorten the bar range.')
+    const range=Score.timeline(p,from,to),start=StudioMix.leadStart(from,leadIn),rate=44100
+    const map=start===from?range:Score.timeline(p,start,to)
+    const {seconds:duration,steps,secondsAt,events}=map
+    if(duration>120+1e-9)throw Error('Render up to 120 seconds including lead-in. Shorten the range or lead-in.')
+    const skip=Math.round(secondsAt(map.bars[from-start].tick)*rate)
+    const keep=Math.ceil((range.seconds+2)*rate)
     if(group!==-1&&!Score.groups[group])throw Error('Choose an instrument.')
     // Settle the dynamics compressor before the first attack. Trim the silent
     // lead from the returned PCM so time zero and the requested length stay put.
     const lead=128*128
-    const ctx=new OfflineAudioContext(2,Math.ceil((duration+2)*rate)+lead,rate)
+    const ctx=new OfflineAudioContext(2,skip+keep+lead,rate)
     const graph=new StudioMix(ctx,p,true)
     graph.output.connect(ctx.destination)
     for(const e of events)if(e.us)
@@ -284,9 +295,9 @@ globalThis.StudioMix = class StudioMix {
     }
     graph.voices.stop(lead/rate+duration)
     const buffer=await ctx.startRendering()
-    const pcm=new Int16Array((ctx.length-lead)*2)
+    const pcm=new Int16Array(keep*2)
     for(let ch=0;ch<2;ch++){
-      const samples=buffer.getChannelData(ch).subarray(lead)
+      const samples=buffer.getChannelData(ch).subarray(lead+skip)
       for(let i=0;i<samples.length;i++)pcm[i*2+ch]=Math.round(32767*Math.max(-1,Math.min(1,samples[i])))
     }
     return TakeRecorder.wav(rate,[pcm])

@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 2.48](workstation/guide-2.48.md) · FM recording, multiple takes and render lead-in
+
+[Play FM](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo) · [Checks](workstation/results-2.48.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.48.0)
+
+- Record and audition FM with sustain, note releases, velocities and a six-operator patch. Place up to eight takes. Keep four separate Keys and four BEATS sources with their curve edits.
+- See incoming notes, channels, controller numbers and mappings on all five Solo interfaces. MONOTRIBE Solo accepts CC 16 for LFO rate and 11 for level.
+- Process preceding bars before trimming a WAV or dry stem selection. Compare audio buffers in a one-minute rehearsal without changing the live preference.
+- Check Windows project recovery while a controlled reader holds the installed editor. Separate clock silence from missing monitor coverage in dated reviews.
+
 ## [Studio 2.47](workstation/guide-2.47.md) · FM Solo and take placement
 
 [Play FM](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo) · [Checks](workstation/results-2.47.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.47.0)

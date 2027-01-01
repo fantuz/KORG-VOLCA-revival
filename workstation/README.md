@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.47
+# Volca Revival Studio 2.48
+
+**[Record FM Solo](guide-2.48.md#record-fm-solo)** · [Connect an instrument with MIDI OUT](guide-2.48.md#connect-your-hardware) · [Keep multiple takes](guide-2.48.md#arrange-several-takes) · [Render with lead-in](guide-2.48.md#render-with-lead-in) · [Checks](results-2.48.md)
 
 **[Play FM Solo](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo)** · [Place takes and edit ranges](guide-2.47.md). Select source bars, repeat them across scenes and apply a six-operator sound to another track.
 

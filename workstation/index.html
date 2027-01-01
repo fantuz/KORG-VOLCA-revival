@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.47</title>
+<title>Volca Revival Studio 2.48</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -173,7 +173,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.47</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.48</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -502,18 +502,46 @@
     <label>Velocity <input type="range" min="1" max="127" value="96" id="fmStrike"><output id="fmLevel">96</output></label>
     <label><input type="checkbox" id="fmExpressive"> Follow MIDI velocity</label>
   </div>
+  <div id="fmRecorder" class="actions fmChoice">
+    <button id="fmArm" aria-pressed="false">● Record</button>
+    <label>BPM <input id="fmBpm" type="number" min="40" max="240" step="1" value="120"></label>
+    <label>Bars <select id="fmBars"></select></label>
+    <output id="fmCount" aria-live="polite">Start on first note</output>
+    <button id="fmReview">Takes…</button>
+  </div>
+  <section id="fmLibrary" hidden aria-label="FM recordings">
+    <div class="actions">
+      <select id="fmList" aria-label="FM take"></select>
+      <button id="fmListen" aria-pressed="false">Play take</button>
+      <button id="fmExport">Take ↓</button><button id="fmImport">Open take…</button>
+      <input type="file" id="fmTakeFile" hidden accept=".json,application/json">
+    </div>
+    <canvas id="fmRoll" width="720" height="76" aria-label="Recorded notes and sustained gates"></canvas>
+    <div class="actions">
+      <label>Place on <select id="fmPart"></select></label>
+      <label>Start <select id="fmScene"></select></label>
+      <label><input type="checkbox" checked id="fmAppend"> Append missing scenes</label>
+    </div>
+    <p id="fmPlan"></p>
+    <div class="actions">
+      <button id="fmPlace" class="light">Add to project</button><button id="fmRemove">Remove take</button>
+      <button id="fmReadTake">Read patch</button>
+    </div>
+    <small id="fmReport" role="status"></small>
+  </section>
   <div id="fmPiano" role="group" aria-label="Play two octaves"></div>
   <div class="actions fmChoice">
     <button id="fmEnable">Enable MIDI</button>
     <label>Input <select id="fmPort" disabled><option value="">None</option></select></label>
     <label>Channel <select id="fmChannel"></select></label>
   </div>
+  <div id="fmWatch" hidden></div>
   <p id="fmFeedback" role="status">Play A W S E D F T G Y H U J or touch the keys. Changes apply on the next note.</p>
   <div id="fmAssign" class="actions">
     <label>Track <select id="fmTarget"></select></label><button id="fmRecall">Read track</button>
     <button id="fmApply" class="light">Use sound in Studio</button>
   </div>
-  <small>Applies the six operators to this track across all scenes. Notes and MIDI routes stay unchanged. Undo is available.</small>
+  <small>Applies the six operators to this track. Placed FM takes keep their own patches. Notes and MIDI routes stay unchanged. Undo is available.</small>
 </dialog>
 <dialog id="synthDialog" class="stageDialog"></dialog>
 <dialog id="shareAudio" aria-labelledby="audioHeading">
@@ -861,6 +889,7 @@
  <p id="scope"></p>
  <label>Audio source<select id="source"><option value="-1">Full mix</option><option value="-2">All six instruments</option><option value="groups">DAW ZIP · 6 dry instruments</option><option value="parts">DAW ZIP · 23 dry parts</option></select></label>
  <div class="actions"><label>First bar<input id="firstBar" type="number" min="1"></label><label>Last bar<input id="lastBar" type="number" min="1"></label></div>
+ <div class="actions"><label>Render lead-in <select id="leadIn"><option value="0">Off</option><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="all">From the start</option></select></label><small id="leadInfo"></small></div>
  <p id="quickInfo">Includes the current mix, mutes, solos and two seconds for tails. Up to 120 seconds of music per render.</p>
  <div id="stemInfo" hidden>
   <p>Aligned stereo WAVs, MIDI, scene cues and audio sessions for REAPER and LMMS. Keeps levels, pan, mute and solo. No master effects. Includes one second for tails.</p>
@@ -896,6 +925,8 @@
     <div id="soloInstruments" role="group" aria-label="Select the take to edit">
       <button id="soloKeys">Keys</button><button id="soloBeats">BEATS</button>
     </div>
+    <label id="soloPick" hidden>Take <select id="soloSlot"></select></label>
+    <button id="soloRemove" hidden>Remove take</button>
     <button id="soloPlace">Place bars…</button>
     <button id="soloAdd">Add take…</button>
     <input type="file" hidden id="soloFile" accept=".json,application/json">
@@ -909,6 +940,7 @@
       <label>Bars <select id="soloSize"></select></label>
       <label>Passes <select id="soloTimes"></select></label>
     </div>
+    <label id="soloKeepRow" hidden><input type="checkbox" id="soloKeep"><span id="soloKeepLabel"></span></label>
     <div id="soloPlan" aria-live="polite"></div>
     <p id="soloImportSummary"></p>
     <label><input type="checkbox" id="soloBoth" checked> Use Solo sound for both instruments</label>
@@ -977,6 +1009,7 @@
 <script src="../beats/voice.js"></script>
 <script src="../beats/capture.js"></script>
 <script src="solo_parts.js"></script>
+<script src="fm_capture.js"></script>
 <script src="project.js"></script>
 <script src="../monotribe/studio.js"></script>
 <script src="library.js"></script>
@@ -1002,6 +1035,7 @@
 <script src="solo_transport.js"></script>
 <script src="app.js"></script>
 <script src="solo_panel.js"></script>
+<script src="../monotribe/midi_watch.js"></script>
 <script src="fm_solo.js"></script>
 <script src="panel.js"></script>
 <script src="tribe_motion.js"></script>

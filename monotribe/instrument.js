@@ -378,7 +378,8 @@
   const input=$('input'),enable=$('enable'),channel=$('channel')
   let connecting=false,attempt=0
   for(let c=1;c<=16;c++)if(!tribe||c!==10)channel.add(new Option(String(c),c))
-  channel.onchange=panic
+  const watch=MidiWatch($('midiWatch'),{...V.mapping,64:'sustain',120:'panic',121:'reset',123:'panic'},channel,tribe)
+  channel.onchange=()=>{watch.reset();panic()}
   const link=TribeClock.device('input',{
     ports:list=>{
       input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
@@ -390,13 +391,15 @@
     receive:e=>{
       // A controller can send notes while the output device is asleep.
       // The state change clears held notes once. Drop traffic until the clock advances.
-      if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON'){
+      const ready=node&&ctx.state==='running'&&$('power').textContent==='AUDIO ON'
+      watch.receive(e.data,ready)
+      if(!ready){
         if(node&&active)panic()
         return
       }
       keys.midi(e.data,+channel.value)
     },
-    detach:lost=>{panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
+    detach:lost=>{watch.reset();panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
   })
   function close(){
     ++attempt

@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.47.0"
+VERSION = "2.48.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -28,6 +28,7 @@ DOCS = {
     "monotribe/scenes.md": "monotribe-scenes.md",
     "recovery/monotribe_original.md": "monotribe-original.md",
     "workstation/mac-timing-2.31.md": "mac-timing-2.31.md",
+    "workstation/guide-2.48.md": "guide-2.48.md",
     "workstation/guide-2.47.md": "guide-2.47.md",
     "workstation/guide-2.46.md": "guide-2.46.md",
     "workstation/guide-2.45.md": "guide-2.45.md",
@@ -276,7 +277,7 @@ See crash.md to keep two optional recovery points in this profile.
 See instrument_records.md for Kick, Beats and each Monotribe.
 Compare performance under sustained load with load.md.
 
-Open keys-solo.html or beats.html to capture up to eight bars. Use Compare take to add the second instrument and edit control points. Place and repeat bars, edit ranges and play VOLCA FM Solo in studio.html. See guide-2.47.md.
+Open keys-solo.html or beats.html to capture up to eight bars. Use Compare take to add the second instrument and edit control points. Place and repeat bars, edit ranges and play VOLCA FM Solo in studio.html. Record FM takes, save multiple Keys and BEATS takes and render with a lead-in. See guide-2.48.md.
 Open bass.html or solo.html to play VOLCA Bass or MONOTRIBE with a MIDI keyboard, ribbon or computer keys. See guide-2.41.md for both instruments.
 Open monotribe.html for MONOTRIBE Live. In Studio choose Try Ribbon Relay,
 then Monotribes and Live original to audition the source or export its WAV.

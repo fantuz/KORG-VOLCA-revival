@@ -52,6 +52,8 @@ async function main(){
     await page.click('#toTest')
     await page.click('#tcLong summary')
     await page.selectOption('#tcLongMode',mode)
+    const output=await page.evaluate(()=>StudioOutput.current)
+    if(args.includes('--playback-buffer'))await page.selectOption('#tcLongBuffer','playback')
     if(reference)await page.selectOption('#tcLongLoad','reference')
     await page.evaluate(()=>{ports.opening=true})
     await page.click('#tcLongRun')
@@ -97,6 +99,8 @@ async function main(){
     assert.ok(receipt.playbackMs>0&&receipt.audioClockMs>=cycles*7500)
     assert.match(await page.textContent('#tcLongResult'),/s elapsed for/)
     assert.equal(receipt.mode,mode)
+    assert.equal(receipt.buffer,args.includes('--playback-buffer')?'playback':output)
+    assert.equal(await page.evaluate(()=>StudioOutput.current),output)
     assert.equal(receipt.cycles,cycles)
     assert.equal(receipt.steps,56*cycles)
     assert.equal(receipt.voices,(reference?20:688)*cycles)
@@ -171,7 +175,7 @@ async function main(){
     assert.equal(await snapshot(),before,'Project, storage, MIDI or playback changed during rehearsal.')
     assert.deepEqual(errors,[])
     if(flag('json'))fs.writeFileSync(flag('json'),file,{flag:'wx'})
-    console.log(JSON.stringify(args.includes('--repeat-pair')?
+    console.log(JSON.stringify(args.includes('--playback-buffer')?{format:'studio-buffer/1',receipt}:args.includes('--repeat-pair')?
       {format:'studio-repeat-pair/1',enabled:!args.includes('--no-extra-read'),receipt}:args.includes('--no-extra-read')?{format:'studio-no-extra-read/1',receipt}:receipt))
     if(!args.includes('--observe'))assert.equal(receipt.status,'ok','Incomplete rehearsal, see result above.')
   }finally{await browser.close()}

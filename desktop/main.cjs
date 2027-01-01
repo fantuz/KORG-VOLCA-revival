@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.47.0'
+const releaseVersion = '2.48.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -228,9 +228,13 @@ app.whenReady().then(async () => {
       ms=0
       const b=BeatsCapture.recorder(()=>BeatsVoice.defaults,Array(10).fill(false),t=>beats=t,()=>ms)
       b.arm(120);b.hit(0,97);ms=210;b.hit(1,64);b.stop()
-      const paired=SoloParts.merge(KeysCapture.project(keys,Score),beats,{native:true}).project
-      Object.assign(paired.mix[1],{voice:'fm',patch:FMSolo.preset(1)})
-      paired.scenes[0][1].steps[0].note=57
+      let paired=SoloParts.merge(KeysCapture.project(keys,Score),beats,{native:true}).project
+      paired=SoloParts.merge(paired,keys,{native:true,keep:true,place:{at:1}}).project
+      let fm
+      const capture=FMCapture.recorder(t=>fm=t,()=>ms)
+      capture.arm(120,1,FMSolo.preset(1),true)
+      capture.down(57,99,99,1);ms+=200;capture.stop()
+      paired=FMCapture.place(paired,fm,1,0)
       SoloParts.setLane(paired,'beats','depth',[{at:10,value:72}])
       const restored=MidiFile.decode(MidiFile.encode(paired)).project
       if(JSON.stringify(restored)!==JSON.stringify(paired))throw Error('Solo MIDI mismatch')
@@ -326,7 +330,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.47 synthetic rehearsal failed')
+      throw Error('Studio 2.48 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -341,7 +345,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.47 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.48 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -478,7 +482,7 @@ app.whenReady().then(async () => {
     // Report an unavailable audio device or stalled clock separately.
     const control = process.env.STUDIO_BUFFER_CONTROL
     const run = hint => window.webContents.executeJavaScript(
-      'StudioOutput.apply(' + JSON.stringify(hint) + '); StudioBenchmark.rehearse(' + JSON.stringify({mode}) + ')', true
+      'StudioBenchmark.rehearse(' + JSON.stringify({mode,buffer:hint}) + ')', true
     ).catch(error => ({status: 'unavailable', mode, reason: error.message}))
     if (control === 'before') receipt.bufferRehearsal = await run('playback')
     receipt.longRehearsal = await run('interactive')
