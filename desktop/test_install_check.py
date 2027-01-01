@@ -50,6 +50,20 @@ class InstallTests(unittest.TestCase):
         self.enterContext(patch.object(checks, "PACKAGE_DIR", self.dist))
         self.enterContext(patch.object(checks, "RECEIPT", self.receipt))
 
+    def test_combined_run_is_bound_to_main_repository_push_and_head(self):
+        import json
+        path = self.build / "event.json"
+        env = dict(self.github, GITHUB_EVENT_NAME="push", GITHUB_REPOSITORY="fantuz/KORG-VOLCA-revival",
+                   GITHUB_EVENT_PATH=str(path))
+        head = dict(id=env["GITHUB_SHA"], message="Studio 2.42 [studio-full] (#1)")
+        path.write_text(json.dumps(dict(ref=env["GITHUB_REF"], head_commit=head)))
+        self.assertTrue(checks.approved_event(env))
+        for change in (dict(GITHUB_SHA="0"*40), dict(GITHUB_REPOSITORY="other/fork"), dict(GITHUB_REF="refs/heads/test")):
+            self.assertFalse(checks.approved_event({**env, **change}))
+        for title in ("Studio", "Studio\n[studio-full]"):
+            path.write_text(json.dumps(dict(ref=env["GITHUB_REF"], head_commit=dict(head, message=title))))
+            self.assertFalse(checks.approved_event(env))
+
     def test_refuse_local_self_hosted_unapproved_or_wrong_arch(self):
         with patch.object(checks.sys, "platform", "win32"), patch("platform.machine", return_value="AMD64"):
             self.assertEqual(checks.check_runner(self.github), "Windows-X64")
@@ -233,7 +247,7 @@ class InstallTests(unittest.TestCase):
         (source / "docs/Prism-Circuit.mid").write_bytes(b"prism")
         (source / "desktop").mkdir()
         (source / "desktop/package.json").write_text(json.dumps(dict(version=pack.VERSION)))
-        for resource in ["studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
+        for resource in ["studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
             (source / resource).write_text(resource)
         self.enterContext(patch.object(pack, "ROOT", source))
         self.enterContext(patch.object(checks, "check_runner", return_value=upgrade.WINDOWS))
@@ -306,7 +320,7 @@ class InstallTests(unittest.TestCase):
             (target / checks.WIN_EXE).touch()
             (target / "unins000.exe").touch()
             (app / "package.json").write_text(json.dumps(dict(version=self.registration)))
-            for item in ["studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
+            for item in ["studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
                 (app / Path(item).name).write_text(item)
             if path.name == old:
                 (app / "studio.html").write_text("NOTICE.md")
@@ -1557,7 +1571,7 @@ class InstallTests(unittest.TestCase):
         for changed in (False, True):
             with ZipFile(path, "w") as z:
                 z.writestr("Studio/" + checks.WIN_EXE, b"placeholder")
-                for src in ("studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
+                for src in ("studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
                     data = (pack.ROOT / src).read_bytes()
                     if changed and src == "desktop/main.cjs":
                         data += b"!"

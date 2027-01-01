@@ -2,6 +2,24 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.42
+
+The [measurements](workstation/results-2.42.md) list limits and the [playing guide](workstation/guide-2.42.md) explains the controls. Build from the root with Python 3.12 and Node 24. Use Playwright with its Chromium and Firefox browsers for the UI checks. No physical MIDI port is needed.
+
+```sh
+python -m monotribe.page
+python -m workstation.bundle
+python -m workstation.package
+python -m unittest desktop.test_handoff desktop.test_install_check desktop.test_recover_windows monotribe.test_page workstation.test_package
+node --test workstation/test_keys242.cjs workstation/test_show241.cjs
+node keys/measure242.cjs
+node monotribe/test_solo_ui.cjs docs/keys-solo.html
+node monotribe/test_solo_ui.cjs docs/keys-solo.html --firefox
+node workstation/test_shifts242_ui.cjs firefox
+```
+
+For the combined build including both Mac architectures see the [release procedure](desktop/RELEASE.md). The versioned instructions below describe earlier checkpoints.
+
 ## Studio 2.41
 
 At the 2.41 evidence revision, run `node workstation/check_release241.cjs`. It compares the [observations](workstation/observations-2.41.json) against the site, bar plan, MIDI captures, previous MONOTRIBE sound fingerprints, tone measurements, package digests and installation receipts. To include the [five downloads](workstation/results-2.41.md#validation-downloads), extract only the outer Actions artifacts and pass the containing folder to the checker.
@@ -98,7 +116,7 @@ The browser study and Windows ZIP and Linux tar smoke checks share a two-pass fi
 
 Run `node workstation/check_release238.cjs` at the evidence revision to verify the [recorded observations](workstation/observations-2.38.json). The [results](workstation/results-2.38.md) describe the controls and limitations.
 
-Keep Apple jobs paused. These commands use the current local checkout and muted Chromium with Playwright installed. No MIDI equipment, firmware or Mac runner is involved.
+Apple jobs were paused at this checkpoint. These commands use the current local checkout and muted Chromium with Playwright installed. No MIDI equipment, firmware or Mac runner is involved.
 
 ```sh
 python -m recovery.restore_page

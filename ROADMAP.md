@@ -104,7 +104,17 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.41 results](workstation/results-2.41.md)** · [Play VOLCA Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html), change the warmth of [MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) and compare matched recordings. Two Firefox rehearsals shifted partway through. A Windows retry across drives restored the independent snapshot after a mid-copy lock. Both Apple runner types remain on hold.
 
-### Proposed Studio 2.42 priorities
+**[Studio 2.42 results](workstation/results-2.42.md)** · [Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html), matched Warmth, MIDI wake, timed rehearsal interruptions and [Keys evidence](recovery/research.md). The combined release includes Intel and Apple silicon builders.
+
+### Proposed Studio 2.43 priorities
+
+1. **Keys Solo** · Compare two patches at a consistent level. Capture a chord from Solo into a new Studio part while retaining individual note lengths, pedal changes and the original patch.
+2. **[Solo instruments](https://github.com/fantuz/KORG-VOLCA-revival/issues/310)** · Compare response at multiple pitches and input levels with matched, owner-provided dry audio. Exercise overlapping releases under sustained CC traffic.
+3. **[Timing](https://github.com/fantuz/KORG-VOLCA-revival/issues/170)** · Vary stall duration and position in repeated paired runs. Compare first-note and release distributions after wake on Chromium, Firefox and desktop. Separate controller input from audio output latency.
+4. **[Preservation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15)** · Compare dated recall and startup observations for the same slot. Mark uncertainty when incoming automation could explain apparent motion.
+5. **[Windows recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/171)** · Compare reader contention with a changed source and check a second retry from the same snapshot across volumes.
+
+### Original Studio 2.42 priorities
 
 1. **VOLCA Keys Solo** · Reuse the input, patch and ribbon controls. Start with three-note allocation, unison, detune and delay. Test overlapping releases, sustain and the return from a disconnected keyboard.
 2. **[Bass](https://github.com/fantuz/KORG-VOLCA-revival/issues/318) and [MONOTRIBE](https://github.com/fantuz/KORG-VOLCA-revival/issues/310)** · Compare held and rearticulated slides across pitches. Add a level-matched bypass for Warmth. Check controller input during audio wake and test changes of channel with the pedal down.

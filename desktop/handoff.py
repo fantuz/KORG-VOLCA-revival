@@ -19,7 +19,12 @@ def gh(*args):
 
 def identity(run_id):
     run = json.loads(gh("api", f"repos/{REPO}/actions/runs/{run_id}"))
-    if (run["id"] != run_id or run["path"] != RUN_FILE or run["event"] != "workflow_dispatch"
+    manual = run["path"] == RUN_FILE and run["event"] == "workflow_dispatch"
+    head = run.get("head_commit") or {}
+    combined = (run["path"] == ".github/workflows/recovery.yml" and run["event"] == "push"
+                and head.get("id") == run["head_sha"]
+                and "[studio-full]" in head.get("message", "").split("\n", 1)[0])
+    if (run["id"] != run_id or not (manual or combined)
             or run["head_branch"] != "main" or run["conclusion"] != "success"
             or run["head_repository"]["full_name"].lower() != REPO.lower()
             or not re.fullmatch("[a-f0-9]{40}", run["head_sha"])):

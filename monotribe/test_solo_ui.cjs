@@ -7,7 +7,7 @@ const assert=require('node:assert/strict')
 const url=process.argv[2]||'docs/solo.html'
 async function main(){
   const engine=process.argv.includes('--firefox')?firefox:chromium
-  const bass=url.includes('bass.html')
+  const bass=url.includes('bass.html'),keys=url.includes('keys-solo.html')
   const browser=await engine.launch({args:engine===chromium?['--mute-audio']:[]})
   try{
     const page=await browser.newPage({viewport:{width:1210,height:930},serviceWorkers:'block'})
@@ -44,6 +44,7 @@ async function main(){
       const connectNode=AudioNode.prototype.connect
       AudioNode.prototype.connect=function(dest,...args){
         if(dest===this.context.destination){
+          window.testContext=this.context
           const mute=this.context.createGain()
           mute.gain.value=0
           connectNode.call(mute,dest)
@@ -59,8 +60,19 @@ async function main(){
       assert.equal(await page.locator('#keys button').count(),18)
       await page.keyboard.down('a');await note('A2')
       await page.waitForFunction(()=>peak>.01)
+      if(keys){
+        await page.keyboard.down('e');await page.keyboard.down('g');await note('A2 C3 E3')
+        assert.equal(await page.locator('#keys .lit').count(),3)
+        await page.keyboard.down('y');await note('C3 E3 F3')
+        await page.keyboard.up('y');await note('A2 C3 E3')
+      }
       if(process.env.SOLO_SCREENSHOT)await page.screenshot({path:process.env.SOLO_SCREENSHOT})
-      await page.keyboard.down('s');await note('B2')
+      if(keys){
+        await page.keyboard.press('Digit2');await note('E3')
+        await page.keyboard.press('Digit1');await note('A2 C3 E3')
+        await page.keyboard.up('e');await page.keyboard.up('g')
+      }
+      await page.keyboard.down('s');await note(keys?'A2 B2':'B2')
       await page.keyboard.up('s');await note('A2');await page.keyboard.up('a');await note('—')
       const strip=await page.locator('#keys').boundingBox()
       await page.selectOption('#ribbon','wide')
@@ -79,7 +91,23 @@ async function main(){
       await send(176,64,127);await send(144,60,0);await note('D4')
       await send(176,64,0);await note('—');await send(224,0,64)
       await send(176,74,127);assert.equal(await page.inputValue('#cutoff'),'100')
-      if(bass){
+      await send(176,64,127);await send(144,50,90);await send(128,50,0);await note('D3')
+      await page.selectOption('#channel','2');await note('—')
+      await send(176,64,0);await send(144,50,90);await note('—')
+      await send(145,52,90);await note('E3')
+      await page.evaluate(()=>testContext.suspend())
+      await page.waitForSelector('#resumeAudio:visible');await note('—')
+      await send(145,55,90);await send(129,55,0);await note('—')
+      await page.click('#resumeAudio');await page.waitForSelector('#resumeAudio',{state:'hidden'})
+      await note('—');await send(145,60,90);await note('C4')
+      await send(129,60,0);await note('—')
+      await page.selectOption('#channel','1')
+      if(keys){
+        await send(176,40,127);assert.equal(await page.inputValue('#voice'),'poly ring')
+        await send(176,40,0);await send(176,44,80);assert.equal(await page.inputValue('#cutoff'),'63')
+        await send(144,60,90);await send(144,60,95);await send(128,60,0);await note('C4')
+        await send(128,60,0);await note('—')
+      }else if(bass){
         await send(153,36,110);await note('—')
         await send(176,43,64);await send(176,44,0);await send(176,45,127)
         for(const [i,v] of [[1,0],[2,-1200],[3,1200]])assert.equal(await page.inputValue('#pitch'+i),String(v))
@@ -88,35 +116,38 @@ async function main(){
         await page.click('#mute1')
         assert.equal(await page.inputValue('#wave1'),'saw')
       }else{
-        await send(153,36,110);await page.waitForSelector('#kick.lit')
+        await page.click('#dryMatch');assert.equal(await page.getAttribute('#dryMatch','aria-pressed'),'true')
+        await page.click('#dryMatch');await send(153,36,110);await page.waitForSelector('#kick.lit')
       }
       await send(176,64,127);await send(144,57,95);await send(144,69,100)
-      await send(128,69,0);await note('A4')
+      await send(128,69,0);await note(keys?'A3 A4':'A4')
       await page.evaluate(()=>disconnect());await note('—')
       await page.evaluate(()=>{connect('b');receive(144,69,80)})
       assert.equal(await page.inputValue('#input'),'')
       await note('—');await page.selectOption('#input','b')
       await send(144,69,80);await note('A4')
-      await send(176,64,127);await send(144,72,80);await send(144,72,0);await note('C5')
+      await send(176,64,127);await send(144,72,80);await send(144,72,0);await note(keys?'A4 C5':'C5')
       await page.evaluate(()=>{disconnect();connect('c');stale()});await note('—')
       assert.equal(await page.inputValue('#input'),'')
       await page.selectOption('#input','c');await page.evaluate(()=>stale());await note('—')
       await send(144,69,90);await send(128,69,0);await note('—')
       await send(144,69,90);await page.click('#panic');await note('—')
-      await page.selectOption('#preset',bass?'Open fifth':'Glass pluck')
+      await page.selectOption('#preset',keys?'Silver bells':bass?'Open fifth':'Glass pluck')
       const [saved]=await Promise.all([page.waitForEvent('download'),page.click('#savePatch')])
       const bytes=await fs.readFile(await saved.path())
       assert.ok(!bytes.toString().includes('Test input'))
-      await page.selectOption('#preset',bass?'Acid slide':'Rubber lead')
+      await page.selectOption('#preset',keys?'Sunlit brass':bass?'Acid slide':'Rubber lead')
       const upload=buffer=>page.setInputFiles('#file',{name:'voice.json',mimeType:'application/json',buffer})
       await upload(bytes)
-      await page.waitForFunction(b=>b?document.getElementById('pitch2').value==='702':
+      if(keys)await page.waitForFunction(()=>document.getElementById('voice').value==='poly ring')
+      else await page.waitForFunction(b=>b?document.getElementById('pitch2').value==='702':
         document.getElementById('mode').value==='1shot',bass)
       const other=require(bass?'./voice':'../bass/voice')
       await upload(Buffer.from(JSON.stringify(other.patchFile(other.defaults))))
       await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Invalid patch'))
-      assert.equal(await page.inputValue(bass?'#pitch2':'#wave'),bass?'702':'triangle')
-      if(!bass){
+      if(keys)assert.equal(await page.inputValue('#voice'),'poly ring')
+      else assert.equal(await page.inputValue(bass?'#pitch2':'#wave'),bass?'702':'triangle')
+      if(!bass&&!keys){
         const old=JSON.parse(bytes);old.format='monotribe-voice/1';delete old.patch.warmth
         await upload(Buffer.from(JSON.stringify(old)))
         await page.waitForFunction(()=>document.getElementById('warmth').value==='0')
@@ -153,7 +184,7 @@ async function main(){
       }
       assert.deepEqual(errors,[])
       console.log(JSON.stringify({engine:engine.name(),version:browser.version(),peak:await page.evaluate(()=>peak),
-        grants:await page.evaluate(()=>grants),instrument:bass?'bass':'monotribe',synthetic:true,replacements:2,changedId:true,patchRoundTrip:true,viewports:5}))
+        grants:await page.evaluate(()=>grants),wake:true,channelSwitch:true,instrument:keys?'keys':bass?'bass':'monotribe',synthetic:true,replacements:2,changedId:true,patchRoundTrip:true,viewports:5}))
     }catch(e){console.error(errors,await page.locator('#power,#pitch,#status').allTextContents());throw e}
   }finally{await browser.close()}
 }

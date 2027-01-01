@@ -216,6 +216,10 @@ globalThis.StudioShow=(()=>{
           if(!mark)return
           const entry={id,pass:mark.pass,set:mark.set,song:mark.song,localSong:mark.localSong,bar:mark.bar,scene:mark.scene,
             intendedMs:round(mark.seconds*1000),actualMs:round((frame/ctx.sampleRate-origin)*1000),
+            // Distinguish the rendered frame from time spent waiting for a main-thread callback.
+            wallMs:round(performance.now()-start),audioMs:round((ctx.currentTime-audioStart)*1000),
+            renderedMs:round((frame/ctx.sampleRate-audioStart)*1000),
+            shiftMs:round((mark.frame/ctx.sampleRate-origin-mark.seconds)*1000),
             errorFrames:frame-mark.frame}
           report.markers.push(entry)
           progress({state:'playing',...entry,total:report.expected})
@@ -247,13 +251,13 @@ globalThis.StudioShow=(()=>{
               old.graph.output.disconnect()
               old.graph.feedback.disconnect()
             }
-            // Only this immutable rehearsal gets a longer opening queue.
+            // Prepare farther ahead throughout the immutable show. Live edits use a separate scheduler.
             // The first downbeat has the same 180 ms lead in both modes.
             const opening=prepare&&audio<origin+1
             for(let n=0;!finished&&n<(opening?24:8);n++){
               const item=show.order[index]
               let at=origin+shift+item.start+item.map.secondsAt(step*24)
-              if(at>ctx.currentTime+(opening ? .95 : .23))break
+              if(at>ctx.currentTime+(opening ? .95 : prepare ? .48 : .23))break
               if(at<ctx.currentTime){
                 const delta=ctx.currentTime+.08-at
                 at+=delta;shift+=delta;report.retimed++

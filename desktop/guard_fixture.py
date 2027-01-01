@@ -773,8 +773,9 @@ OutputBaseFilename={version}
 
 
 def main():
+    from .install_check import approved_event
     if (os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted" or sys.platform != "win32"
-            or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+            or not approved_event(os.environ)
             or os.environ.get("GITHUB_REF") != "refs/heads/main"):
         raise RuntimeError("Hosted Windows fixture only")
     compiler = shutil.which("ISCC.exe") or Path(os.environ["ProgramFiles(x86)"]) / "Inno Setup 6/ISCC.exe"

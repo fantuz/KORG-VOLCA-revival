@@ -60,6 +60,13 @@ async function run(){
     page.setDefaultTimeout(7000)
     await page.addInitScript(setup)
     await page.goto(arg.startsWith('https://')?arg:pathToFileURL(arg).href)
+    // Isolate attacks from intentional long Keys release and delay tails.
+    // The separate render tests exercise echoes and normal releases.
+    if(arg.includes('keys-solo.html'))await page.evaluate(()=>{
+      for(const id of ['feedback','decay','attack']){
+        const el=document.getElementById(id);el.value=0;el.dispatchEvent(new Event('input'))
+      }
+    })
     await page.click('#enable');await page.selectOption('#input','in')
     await page.waitForFunction(()=>document.getElementById('power').textContent==='AUDIO ON'&&
       document.getElementById('input').value==='in'&&
@@ -80,7 +87,7 @@ async function run(){
       }
       return {rate:ctx.sampleRate,inputs,signals}
     })
-    console.log(JSON.stringify({engine,instrument:arg.includes('bass.html')?'bass':'monotribe',browser:browser.version(),...report}))
+    console.log(JSON.stringify({engine,instrument:arg.includes('keys-solo.html')?'keys':arg.includes('bass.html')?'bass':'monotribe',browser:browser.version(),...(arg.includes('keys-solo.html')?{probe:'short dry gate'}:{}),...report}))
     assert.ok(report.inputs[0][0]>0,'MIDI was enabled before the first render block')
     assert.equal(report.signals.length,32)
     report.signals.forEach(([type,frame],i)=>{

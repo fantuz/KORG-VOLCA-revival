@@ -2,22 +2,22 @@
 
 **Start with the browser ZIP** for offline use without an installer. Verify it, extract the folder, then open **studio.html** in a current desktop browser. Use **Save project** to keep your music outside that folder. The [handbook](README.md) explains playback, editing and export.
 
-The [web editor](https://fantuz.github.io/KORG-VOLCA-revival/) is on [2.41](guide-2.41.md). Open [VOLCA Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) or [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) to play without the sequencer. The complete download set stays at 2.36 while Mac builds are paused.
+[Open Studio 2.42](https://fantuz.github.io/KORG-VOLCA-revival/) · [VOLCA Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) · [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Playing guide](guide-2.42.md)
 
-The [Studio 2.36 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0) has one checksum list for all seven downloads. For 1.3 through 2.6, each web release and matching desktop preview has its own list. See [older downloads and synthetic tests](history-2.7.md).
+Use the [latest published release](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest) for all platforms. The table below is pinned to 2.42. While validation is in progress the previous [2.36 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0) remain available. The desktop builds are unsigned or ad hoc signed. Mac builds are not notarized.
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/volca-revival-studio_2.36.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/volca-revival-studio_2.42.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.36.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.42.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 **Desktop builds lack publisher signatures.** Windows and Linux builds are unsigned. macOS uses local ad hoc signatures without Developer ID signing or notarization. If your system blocks a desktop build, keep its protections enabled and use the browser edition. [Issue #13](https://github.com/fantuz/KORG-VOLCA-revival/issues/13) tracks signing.
@@ -26,17 +26,19 @@ The [Studio 2.36 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/
 
 1. Get **SHA256SUMS.txt** for the same release through a trusted channel. Find the line for the exact filename. Keep this list outside the extracted folder.
 2. In the download folder, run the appropriate command below, substituting your filename. Compare all 64 hexadecimal characters with that line. Capitalization can differ. Stop if the entry is absent or the digest differs. A match confirms file integrity against the list. It cannot establish the publisher’s identity.
-3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check all 216 entries in 2.41, 214 in 2.40, 212 in 2.39, 211 in 2.38, 210 in 2.37 or 209 in 2.36, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
+3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check all 218 entries in 2.42, 216 in 2.41, 214 in 2.40, 212 in 2.39, 211 in 2.38, 210 in 2.37 or 209 in 2.36, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
 
 | System | Check one download | Check extracted browser files |
 | --- | --- | --- |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath .\Volca-Revival-Studio-2.36-portable.zip` | Run the block below |
-| macOS | `shasum -a 256 Volca-Revival-Studio-2.36-portable.zip` | `shasum -a 256 -c SHA256SUMS.txt` |
-| Linux | `sha256sum Volca-Revival-Studio-2.36-portable.zip` | `sha256sum -c SHA256SUMS.txt` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath .\Volca-Revival-Studio-2.42-portable.zip` | Run the block below |
+| macOS | `shasum -a 256 Volca-Revival-Studio-2.42-portable.zip` | `shasum -a 256 -c SHA256SUMS.txt` |
+| Linux | `sha256sum Volca-Revival-Studio-2.42-portable.zip` | `sha256sum -c SHA256SUMS.txt` |
 
 ```powershell
 $entries = Get-Content -LiteralPath .\SHA256SUMS.txt -ErrorAction Stop
-if (Test-Path -LiteralPath 'guide-2.41.md') {
+if (Test-Path -LiteralPath 'guide-2.42.md') {
+    if ($entries.Count -ne 218) { throw "Expected 218 checksums" }
+} elseif (Test-Path -LiteralPath 'guide-2.41.md') {
     if ($entries.Count -ne 216) { throw "Expected 216 checksums" }
 } elseif (Test-Path -LiteralPath 'guide-2.40.md') {
     if ($entries.Count -ne 214) { throw "Expected 214 checksums" }
@@ -61,7 +63,7 @@ The extracted guides include [A/B rehearsal and metronome](rehearsal.md), [set l
 
 ## Browser support and upgrades
 
-**Stable Web 2.36** covers the Pages and offline editors, project and set files, MIDI file exchange, rehearsal and software audio in current desktop browsers with the required capabilities. Use current desktop Chrome or Edge over HTTPS for [live MIDI](live.md). Firefox is also suitable for file playback. A browser can open MIDI files without access to a MIDI device.
+**Studio Web 2.42** covers the Pages and offline editors, project and set files, MIDI file exchange, rehearsal and software audio in current desktop browsers with the required capabilities. Use current desktop Chrome or Edge over HTTPS for [live MIDI](live.md). Firefox is also suitable for file playback. A browser can open MIDI files without access to a MIDI device.
 
 | Workflow | What to check |
 | --- | --- |

@@ -1,16 +1,18 @@
 'use strict'
 ;(()=>{
   const $=id=>document.getElementById(id),bass=document.body.classList.contains('bass')
-  const V=bass?BassVoice:TribeVoice
+  const poly=document.body.classList.contains('keys'),tribe=!bass&&!poly
+  const V=poly?KeysVoice:bass?BassVoice:TribeVoice
   const status=text=>$('status').textContent=text
   const name=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
   const labels={noise:'Noise',glide:'Glide',cutoff:'Cutoff',peak:'Peak',rate:'Rate',depth:'Depth',level:'Synth',drums:'Rhythm',pitch1:'Tune 1',pitch2:'Tune 2',pitch3:'Tune 3',...V.labels}
   const letters='awsedftgyhujkolp;\'',codes=Array.from(letters,k=>k===';'?'Semicolon':k==="'"?'Quote':'Key'+k.toUpperCase())
-  const notes=[],pads=bass?[]:['kick','snare','hat'],strikes=new Set()
+  const notes=[],pads=!tribe?[]:['kick','snare','hat'],strikes=new Set()
+  const fingers=new Map()
   const muted=['saw','saw','square']
-  let patch={...V.defaults,...Object.values(V.patches)[0]},ctx,node,meter,pending,epoch=0,active,scopeTimer,ribbon
+  let patch={...V.defaults,...Object.values(V.patches)[0]},ctx,node,meter,pending,epoch=0,active,scopeTimer
   const display=$('scope').getContext('2d'),trace=new Float32Array(1024)
-  if(location.protocol==='file:')$('studioLink').href=/\/docs\/(solo|bass)\.html$/.test(location.pathname)?'index.html':'studio.html'
+  if(location.protocol==='file:')$('studioLink').href=/\/docs\/(solo|bass|keys-solo)\.html$/.test(location.pathname)?'index.html':'studio.html'
   function draw(){
     display.clearRect(0,0,460,108)
     if(meter)meter.getFloatTimeDomainData(trace)
@@ -28,6 +30,7 @@
     meter=null;cancelAnimationFrame(scopeTimer);draw()
     ctx?.close().catch(()=>{});ctx=null
     $('power').textContent='STANDBY'
+    $('resumeAudio').hidden=true
   }
   async function movingClock(context,ticket){
     // An installed worklet and a resolved resume() can still precede the
@@ -42,7 +45,7 @@
   function unlock(){
     if(node){
       if($('power').textContent==='STARTING')return pending
-      if(ctx.state!=='running')return ctx.resume()
+      if(ctx.state!=='running'||$('power').textContent==='PAUSED')return resumeAudio()
       return Promise.resolve()
     }
     if(pending)return pending
@@ -53,11 +56,21 @@
       const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
       await Promise.all([context.resume(),context.audioWorklet.addModule(url)])
       if(epoch!==ticket)return
-      node=new AudioWorkletNode(context,bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
+      node=new AudioWorkletNode(context,poly?'keys-voice':bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
         outputChannelCount:[1],processorOptions:patch})
+      if(tribe&&bypass)node.port.postMessage({bypass})
       meter=context.createAnalyser()
       meter.fftSize=1024
       node.connect(meter).connect(context.destination)
+      context.onstatechange=()=>{
+        if(context!==ctx||!node||$('power').textContent==='STARTING')return
+        if(context.state==='interrupted'||context.state==='suspended'){
+          panic()
+          $('power').textContent='PAUSED'
+          $('resumeAudio').hidden=false
+          status('Audio paused. Resume before playing. Held keys were cleared.')
+        }
+      }
       node.onprocessorerror=()=>{panic();releaseAudio();status('Audio stopped. Press a key to restart.')}
       $('power').textContent='STARTING'
       await movingClock(context,ticket)
@@ -69,18 +82,51 @@
     })
     return pending
   }
+  async function resumeAudio(){
+    const context=ctx,ticket=epoch
+    if(!node||!context)return
+    try{
+      await context.resume()
+      if(ticket!==epoch)return
+      await movingClock(context,ticket)
+      if(ticket!==epoch||context.state!=='running')return
+      $('power').textContent='AUDIO ON'
+      $('resumeAudio').hidden=true
+      status('Audio resumed. Play a new note.')
+    }catch(e){if(ticket===epoch)status(e.message)}
+  }
+  $('resumeAudio').onclick=resumeAudio
   function post(message){
-    if(node&&ctx.state==='running'&&$('power').textContent!=='STARTING')node.port.postMessage(message)
+    if(message.panic||message.off){
+      node?.port.postMessage(message)
+      return
+    }
+    if(node&&ctx.state==='running'&&$('power').textContent==='AUDIO ON')node.port.postMessage(message)
     else if(!message.off&&!message.panic){
       const ticket=epoch
-      unlock().then(()=>{if(ticket===epoch&&message===active)node?.port.postMessage({...message,trigger:true})})
+      const ready=node&&$('power').textContent!=='STARTING'?resumeAudio():unlock()
+      ready.then(()=>{if(ticket===epoch&&message===active&&ctx?.state==='running'&&$('power').textContent==='AUDIO ON')
+        node?.port.postMessage({...message,trigger:true})})
     }
   }
   function showNote(e){
     active=e.note===undefined?null:e
-    $('pitch').textContent=active?name(Math.round(Math.max(0,e.note))):'—'
-    notes.forEach((key,i)=>key.classList.toggle('lit',!!active&&Math.round(e.note)===Math.round(V.pitchAt(i/17,{...patch,ribbon:'key'}))))
+    // Get the note to the worklet before relabelling or painting the panel.
     post(e)
+    displayKeys()
+  }
+  function displayKeys(){
+    const stacked=poly&&!patch.voice.startsWith('poly')
+    const held=active?(stacked?[active]:(active.notes||[active])):[]
+    const sounding=held.map(n=>Math.round(Math.max(0,n.note)))
+    $('pitch').textContent=sounding.map(name).join(' ')||'—'
+    const range={...patch,ribbon:'key'}
+    notes.forEach((key,i)=>key.classList.toggle('lit',sounding.includes(V.pitchAt(i/17,range))))
+    if(poly)document.querySelectorAll('.vcos span').forEach((el,i)=>{
+      const n=stacked&&active?sounding[0]+(i!==2?0:patch.voice==='octave'?12:patch.voice==='fifth'?7:0):sounding[i]
+      el.classList.toggle('lit',n!==undefined)
+      el.textContent=n===undefined?'0'+(i+1):name(n)
+    })
   }
   function hit(part,velocity=110){
     const ticket=epoch
@@ -93,6 +139,15 @@
       setTimeout(()=>strikes.delete(voice),3000)
     })
   }
+  let bypass=false
+  function compareDry(next){
+    if(!tribe)return
+    bypass=next
+    $('dryMatch').setAttribute('aria-pressed',String(next))
+    $('dryMatch').textContent=next?'Dry · return to Warmth':'Compare dry · level matched'
+    node?.port.postMessage({bypass})
+  }
+  if(tribe)$('dryMatch').onclick=()=>compareDry(!bypass)
   const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()},()=>patch)
   function toggle(i){
     const key='wave'+i
@@ -101,8 +156,11 @@
     refresh()
   }
   if(bass)for(let i=1;i<=3;i++)$('mute'+i).onclick=()=>toggle(i)
+  const choices=[...document.querySelectorAll('[data-voice]')]
+  function choose(voice){patch.voice=voice;refresh()}
+  choices.forEach(el=>el.onclick=()=>choose(el.dataset.voice))
   function panic(){
-    ribbon=null;keys.clear()
+    fingers.clear();keys.clear()
     for(const voice of strikes)voice.stop()
     strikes.clear()
   }
@@ -120,7 +178,8 @@
       const [min,max]=V.bounds?.[id]??[0,100]
       field.parentElement.style.setProperty('--sweep',((value-min)*280/(max-min))+'deg')
       const label=id.startsWith('pitch')?(value>0?'+':'')+value+' ct':
-        bass&&id==='rate'?+(.05*800**(value/100)).toPrecision(3)+' Hz':id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
+        poly&&id==='time'?Math.round(25+665*(value/100)**2)+' ms':
+        !tribe&&id==='rate'?+(.05*800**(value/100)).toPrecision(3)+' Hz':id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
         id==='cutoff'?Math.round(35*2**(value*.085))+' Hz':value+'%'
       field.setAttribute('aria-valuetext',label)
       document.querySelector('output[for="'+id+'"]').textContent=label
@@ -133,6 +192,10 @@
     $('range').textContent=name(V.pitchAt(0,patch))+' — '+name(V.pitchAt(1,patch))
     $('octave').disabled=patch.ribbon==='wide'
     for(const [i,k] of notes.entries())k.setAttribute('aria-label',name(Math.round(V.pitchAt(i/17,{...patch,ribbon:'key'})))+' · '+letters[i])
+    if(poly){
+      choices.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.voice===patch.voice)))
+      displayKeys()
+    }
     node?.port.postMessage({patch})
   }
   for(const group of document.querySelectorAll('[data-knobs]')){
@@ -162,16 +225,17 @@
   for(const id of Object.keys(patch))$(id).oninput=()=>{
     patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
     refresh()
+    if(!tribe&&id==='octave')keys.retune()
   }
   for(const key in V.patches)$('preset').add(new Option(key,key))
   const custom=new Option('Custom','')
   custom.disabled=true
   $('preset').add(custom)
-  $('preset').onchange=()=>{panic();patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
+  $('preset').onchange=()=>{panic();compareDry(false);patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
   $('savePatch').onclick=()=>{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify(V.patchFile(patch))],{type:'application/json'}))
-    a.download=bass?'volca-bass.voice.json':'monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+    a.download=poly?'volca-keys.voice.json':bass?'volca-bass.voice.json':'monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
   $('openPatch').onclick=()=>$('file').click()
   $('file').onchange=async e=>{
@@ -181,7 +245,7 @@
     try{
       if(f.size>16384)throw Error()
       const next=V.read(JSON.parse(await f.text()))
-      panic();patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
+      panic();compareDry(false);patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
     }catch{status('Invalid patch. The current sound is unchanged.')}
   }
   const strip=$('keys')
@@ -208,12 +272,17 @@
     return V.pitchAt(target?notes.indexOf(target)/17:x,patch)
   }
   strip.onpointerdown=e=>{
-    if(ribbon!=null)return
-    e.preventDefault();strip.setPointerCapture(e.pointerId);ribbon=e.pointerId;keys.down('strip',position(e))
+    if(!poly&&fingers.size)return
+    const id='strip'+e.pointerId
+    e.preventDefault();strip.setPointerCapture(e.pointerId);fingers.set(e.pointerId,id);keys.down(id,position(e))
   }
-  strip.onpointermove=e=>{if(ribbon===e.pointerId)keys.move('strip',position(e))}
+  strip.onpointermove=e=>{
+    const id=fingers.get(e.pointerId)
+    if(id)keys.move(id,position(e))
+  }
   strip.onpointercancel=strip.onpointerup=strip.onlostpointercapture=e=>{
-    if(ribbon===e.pointerId){keys.up('strip');ribbon=null}
+    const id=fingers.get(e.pointerId)
+    if(id){keys.up(id);fingers.delete(e.pointerId)}
   }
   for(const part of pads)$(part).onclick=()=>hit(part)
   document.addEventListener('keydown',e=>{
@@ -226,12 +295,12 @@
       f.selectedIndex=Math.max(0,Math.min(f.options.length-1,f.selectedIndex+(e.code==='KeyX'?1:-1)))
       f.dispatchEvent(new Event('input'))
     }
-    if(/^Digit[123]$/.test(e.code))bass?toggle(+e.code.at(-1)):hit(pads[+e.code.at(-1)-1])
+    if(/^Digit[123]$/.test(e.code))poly?choices[+e.code.at(-1)-1].click():bass?toggle(+e.code.at(-1)):hit(pads[+e.code.at(-1)-1])
   })
   document.addEventListener('keyup',e=>keys.up('key'+codes.indexOf(e.code)))
   const input=$('input'),enable=$('enable'),channel=$('channel')
   let connecting=false,attempt=0
-  for(let c=1;c<=16;c++)if(bass||c!==10)channel.add(new Option(String(c),c))
+  for(let c=1;c<=16;c++)if(!tribe||c!==10)channel.add(new Option(String(c),c))
   channel.onchange=panic
   const link=TribeClock.device('input',{
     ports:list=>{
@@ -241,7 +310,15 @@
       input.disabled=connecting||!link.enabled
       input.value=link.pending?.id||''
     },
-    receive:e=>keys.midi(e.data,+channel.value),
+    receive:e=>{
+      // A controller can send notes while the output device is asleep.
+      // Accept releases, but do not queue attacks for a later burst.
+      if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON'){
+        if(node)panic()
+        return
+      }
+      keys.midi(e.data,+channel.value)
+    },
     detach:lost=>{panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
   })
   function close(){
@@ -262,14 +339,14 @@
       await movingClock(ctx,epoch)
       if(ticket!==attempt||!link.enabled)return
       connecting=false;input.disabled=false;enable.textContent='Disable MIDI'
-      status(input.options.length>1?(bass?'Select a MIDI input.':'Select an input. Channel 10 plays the drums.'):'No MIDI input detected. Connect a keyboard.')
+      status(input.options.length>1?(!tribe?'Select a MIDI input.':'Select an input. Channel 10 plays the drums.'):'No MIDI input detected. Connect a keyboard.')
     }catch(e){if(ticket===attempt){close();status(e.message)}}
   }
   input.onchange=async()=>{
     const id=input.value
     try{
       if(!await link.select(id))return
-      status(id?(bass?'MIDI ready. Bass on the selected channel.':'MIDI ready. Synth on the selected channel and drums on 10.'):'No MIDI input selected.')
+      status(id?(poly?'MIDI ready. Keys on the selected channel.':bass?'MIDI ready. Bass on the selected channel.':'MIDI ready. Synth on the selected channel and drums on 10.'):'No MIDI input selected.')
     }catch(e){status(e.message)}
     input.value=link.selected
   }

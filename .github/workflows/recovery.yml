@@ -8,6 +8,9 @@ on:
       - 'firmware/**'
       - 'monotribe/**'
       - 'docs/monotribe.html'
+      - 'docs/keys-solo.html'
+      - 'docs/solo.html'
+      - 'docs/bass.html'
       - 'bass/**'
       - 'keys/**'
       - 'rhythm/**'
@@ -73,10 +76,27 @@ on:
 permissions:
   contents: read
 jobs:
+  # Only an explicitly marked main push requests the complete Studio matrix.
+  # Reuse all existing jobs under this run ID. No release write permissions.
+  studio:
+    if: github.event_name == 'push' && github.repository == 'fantuz/KORG-VOLCA-revival' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[studio-full]')
+    uses: ./.github/workflows/studio.yml
+    with:
+      include_macs: true
+      apple_silicon: macos-26
+      draft: true
+  browsers:
+    if: github.event_name == 'push' && github.repository == 'fantuz/KORG-VOLCA-revival' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[studio-full]')
+    uses: ./.github/workflows/studio-web.yml
+    with:
+      pages: true
+  windows:
+    if: github.event_name == 'push' && github.repository == 'fantuz/KORG-VOLCA-revival' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[studio-full]')
+    uses: ./.github/workflows/studio-guard.yml
   synthetic:
     name: ${{ matrix.track }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:

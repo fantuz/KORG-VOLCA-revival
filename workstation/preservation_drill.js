@@ -121,10 +121,14 @@ globalThis.PreservationDrill=(()=>{
     return {format:'revival-startup/1',units:Object.fromEntries(units.map(r=>[r.id,{alias:r.alias,state:r.startup}]))}
   }
   // Keep date, private aliases and status only. No audio, projects or notes.
+  // Only coverage states, never actual MIDI data, tuning values or device IDs.
+  const aspects=Object.freeze(['Grouping','Waveform','Tuning','Controllers','Motion'])
   function validateReview(file){
     const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-    if(!fields(file,['format','date','units'])||file.format!=='revival-review/1'||
+    const panel=file?.format==='revival-review/2'
+    if(!fields(file,panel?['format','date','units','panel']:['format','date','units'])||
+       (!panel&&file.format!=='revival-review/1')||
        typeof file.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.date)||
        !Number.isFinite(Date.parse(file.date))||new Date(file.date).toISOString().slice(0,10)!==file.date||
        !fields(file.units,R.profiles.map(r=>r[0])))throw Error('Expected a dated seven-unit review.')
@@ -135,12 +139,27 @@ globalThis.PreservationDrill=(()=>{
           ![row.working,row.startup,...row.slots].every(s=>P.states.includes(s)))
         throw Error('Invalid observation or slot count.')
     }
+    if(panel){
+      if(!fields(file.panel,['bass','keys']))throw Error('Missing panel observations.')
+      for(const id of ['bass','keys']){
+        const notes=file.panel[id]
+        if(!Array.isArray(notes)||notes.length!==file.units[id].slots.length||
+            Array.from(notes).some(r=>!fields(r,aspects)||!aspects.every(k=>P.states.includes(r[k]))))
+          throw Error('Invalid panel observation.')
+      }
+    }
     if(file.units['monotribe-a'].alias===file.units['monotribe-b'].alias)
       throw Error('Use distinct MONOTRIBE aliases.')
     return file
   }
-  function dated({units},date){
-    return validateReview({format:'revival-review/1',date,units:Object.fromEntries(
+  function panelSheet({units}){
+    return Object.fromEntries(units.filter(r=>['bass','keys'].includes(r.id)).map(r=>[r.id,
+      r.slots.map(()=>Object.fromEntries(aspects.map(k=>[k,'unknown'])))]))
+  }
+  function dated({units,panel},date){
+    const detailed=panel&&Object.values(panel).some(positions=>positions.some(r=>Object.values(r).some(v=>v!=='unknown')))
+    const extra=detailed?{panel:structuredClone(panel)}:{}
+    return validateReview({format:detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
       units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
   }
   function compareDates(a,b){
@@ -153,10 +172,17 @@ globalThis.PreservationDrill=(()=>{
       // A later blank does not erase older evidence. A conflict remains visible
       // even if a later review lists every slot as recorded.
       const pair=(one,two)=>one===two?one:one+' → '+two
-      return {name,working:pair(prev.working,next.working),startup:pair(prev.startup,next.startup),
+      const panel=[]
+      if(['bass','keys'].includes(id)&&(a.panel||b.panel)){
+        for(let i=0;i<prev.slots.length;i++)for(const k of aspects){
+          const state=pair(a.panel?.[id][i][k]??'unknown',b.panel?.[id][i][k]??'unknown')
+          if(state!=='unknown')panel.push((i+1)+' '+k+' '+state)
+        }
+      }
+      return {name,panel,working:pair(prev.working,next.working),startup:pair(prev.startup,next.startup),
         slots:prev.slots.map((v,i)=>pair(v,next.slots[i]))}
     })
     return {from:a.date,to:b.date,rows}
   }
-  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates})
+  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,aspects})
 })()

@@ -140,7 +140,14 @@ async function main(){
   assert.equal(process.env.GITHUB_ACTIONS,'true')
   assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
   assert.equal(process.env.GITHUB_REF,'refs/heads/main')
-  assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch')
+  if(process.env.GITHUB_EVENT_NAME==='push'){
+    assert.equal(process.env.GITHUB_REPOSITORY.toLowerCase(),'fantuz/korg-volca-revival')
+    const event=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'))
+    assert.equal(event.ref,'refs/heads/main')
+    assert.match(process.env.GITHUB_SHA,/^[a-f0-9]{40}$/)
+    assert.equal(event.head_commit.id,process.env.GITHUB_SHA)
+    assert.ok(event.head_commit.message.split('\n',1)[0].includes('[studio-full]'))
+  }else assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch')
   const setup=process.platform==='win32'&&process.env.STUDIO_INSTALL_EDITION==='setup'
   assert.ok(['seed','open','restart','rollback','retry','retry-restart'].includes(phase)||
     (setup&&reopenProfiles.has(phase)))

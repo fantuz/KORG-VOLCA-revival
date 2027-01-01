@@ -34,15 +34,32 @@ def scratch(area, parent, prefix=None):
             temp.cleanup()
 
 
+def approved_event(env):
+    """Explicit main dispatch or the opt-in full Studio merge in this repository."""
+    if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        return True
+    if (env.get("GITHUB_EVENT_NAME") != "push" or env.get("GITHUB_REF") != "refs/heads/main"
+            or env.get("GITHUB_REPOSITORY", "").lower() != "fantuz/korg-volca-revival"
+            or not re.fullmatch("[0-9a-f]{40}", env.get("GITHUB_SHA", ""))):
+        return False
+    try:
+        payload = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes())
+        head = payload["head_commit"]
+        return (payload["ref"] == env["GITHUB_REF"] and head["id"] == env["GITHUB_SHA"]
+                and "[studio-full]" in head["message"].split("\n", 1)[0])
+    except (OSError, KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
 def check_runner(env):
     required = {
         "GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
-        "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/main",
+        "GITHUB_REF": "refs/heads/main",
         "STUDIO_INSTALL_CHECK": "1",
     }
-    if (any(env.get(k) != v for k, v in required.items())
+    if (not approved_event(env) or any(env.get(k) != v for k, v in required.items())
             or not re.fullmatch("[0-9a-f]{40}", env.get("GITHUB_SHA", ""))):
-        raise RuntimeError("Install tests require an explicit main-branch dispatch on a fresh GitHub-hosted runner")
+        raise RuntimeError("Install tests require an approved main-branch event on a fresh GitHub-hosted runner")
     runner = f"{env.get('RUNNER_OS')}-{env.get('RUNNER_ARCH')}"
     host = {"linux": "Linux", "win32": "Windows", "darwin": "macOS"}.get(sys.platform)
     arch = {"amd64": "X64", "x86_64": "X64", "arm64": "ARM64"}.get(platform.machine().lower())
@@ -99,7 +116,7 @@ def launch(executable, resources, version, trial):
     if trial and version == upgrade.PREVIOUS:
         return trial.visit(executable, resources, version)
     # A different version could launch successfully too. Match the release inputs.
-    for src in ("studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
+    for src in ("studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
         file = resources / "app" / Path(src).name
         if file.is_symlink() or pack.checksum(file) != pack.checksum(pack.ROOT / src):
             raise ValueError(f"Installed {src} differs from checkout")

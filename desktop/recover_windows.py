@@ -176,6 +176,9 @@ def copy_set(sources, destination, report):
     verify(stage, expected)
     if inspect(*sources)["sha256"] != expected:
         raise ValueError("Source changed during copy")
+    # Hashing the source takes time. Refuse a newly held source even if its
+    # bytes still match. This is a point-in-time check, not an exclusive lease.
+    available(sources[0])
     available(app)
     # This tool is Windows-only. Path.rename on Windows refuses an occupied
     # destination even when another process created an empty directory.

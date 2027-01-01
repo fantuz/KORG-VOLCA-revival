@@ -380,7 +380,7 @@ def before_copy(snapshot, digest, destination):
     return dict(code=32, verifiedMusic=True, applicationCopied=False, snapshotPreserved=True)
 
 
-def during_copy(snapshot, digest, destination):
+def during_copy(snapshot, digest, destination, *, last_block=False):
     """Keep a second reader open after one chunk of the disposable executable."""
     source = snapshot / "application" / install_check.WIN_EXE
     stage = destination.with_name(destination.name + ".partial")
@@ -392,11 +392,22 @@ def during_copy(snapshot, digest, destination):
             nonlocal count
             if Path(src.name) == source:
                 # The small inert unit-test executable needs a smaller chunk.
-                part = src.read(min(length, source.stat().st_size // 2))
-                if not part or src.tell() >= source.stat().st_size or count:
+                if last_block:
+                    # Leave one final block, including a possibly short last block.
+                    size = source.stat().st_size
+                    stop = (size - 1) // length * length or size - 1
+                    while src.tell() < stop:
+                        chunk = src.read(min(length, stop - src.tell()))
+                        if not chunk:
+                            raise ValueError("Source shortened before final block")
+                        out.write(chunk)
+                    part = b""
+                else:
+                    part = src.read(min(length, source.stat().st_size // 2))
+                if not src.tell() or src.tell() >= source.stat().st_size or count:
                     raise ValueError("Missing large-file copy boundary")
                 out.write(part)
-                count = len(part)
+                count = src.tell()
                 handles.enter_context(source.open("rb"))
             original(src, out, length)
         with patch.object(recovery.shutil, "copyfileobj", acquire):
@@ -411,6 +422,31 @@ def during_copy(snapshot, digest, destination):
             or recovery.verify(stage, digest) != report):
         raise ValueError("Unexpected staged content during a copy refusal")
     return dict(code=32, bytesAtOpen=count, snapshotPreserved=True, partialVerified=True, promoted=False)
+
+
+def verification_reader(snapshot, digest, destination):
+    """Acquire a reader after the final source digest, before promotion."""
+    source = snapshot / "application"
+    stage = destination.with_name(destination.name + ".partial")
+    original = recovery.inspect
+    with ExitStack() as handles:
+        def inspect(*paths):
+            report = original(*paths)
+            if paths[0] == source and stage.is_dir():
+                handles.enter_context((source / install_check.WIN_EXE).open("rb"))
+            return report
+
+        with patch.object(recovery, "inspect", inspect):
+            try:
+                recovery.restore(snapshot, digest, destination)
+            except recovery.Busy as exc:
+                if (exc.role, exc.code) != ("executable", 32):
+                    raise
+            else:
+                raise ValueError("Late verification reader did not stop the copy")
+    if destination.exists() or recovery.verify(stage, digest) != recovery.verify(snapshot, digest):
+        raise ValueError("Late reader changed staged data")
+    return dict(code=32, snapshotPreserved=True, partialVerified=True, promoted=False)
 
 
 def trial(work, archive, app, edition, unavailable, backup_root):
@@ -441,6 +477,13 @@ def trial(work, archive, app, edition, unavailable, backup_root):
     if during["bytesAtOpen"] != 1024 * 1024:
         raise ValueError("Expected a full megabyte before the reader arrived")
     print(json.dumps(dict(fixture="during-copy", edition=edition, **during)), flush=True)
+    final = during_copy(snapshot, digest, work / "last-block", last_block=True)
+    size = (snapshot / "application" / install_check.WIN_EXE).stat().st_size
+    if not 0 < size - final["bytesAtOpen"] <= 1024 * 1024:
+        raise ValueError("Reader missed the last application block")
+    print(json.dumps(dict(fixture="last-block", edition=edition, bytesTotal=size, **final)), flush=True)
+    late = verification_reader(snapshot, digest, work / "verification-reader")
+    print(json.dumps(dict(fixture="verification-reader", edition=edition, **late)), flush=True)
     # Only these disposable copies are faulted. Never launch the mixed tree.
     broken = resources / ("studio.html" if role == "editor" else "package.json")
     broken.write_bytes(broken.read_bytes()[:32])
