@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.41
+# Volca Revival Studio 2.42
+
+**[Play VOLCA Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)** · Hold A, E and G to play three notes. Try the six oscillator modes, detune and delay. The [2.42 guide](guide-2.42.md) covers all three instruments, MIDI wake, matched Warmth comparison and per-bar clocks.
 
 **[Play VOLCA Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html)** · Stack three oscillators or play [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) with adjustable Warmth. The [2.41 guide](guide-2.41.md) covers both instruments, MIDI and older patches.
 
@@ -8,7 +10,7 @@
 
 **[Rehearse a selective restore](guide-2.38.md)** · Try seven virtual instruments, inspect incoming MIDI clock loss and review a Windows sharing refusal. [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/).
 
-**[Studio 2.37 guide](guide-2.37.md)** · Inspect overlapping recording evidence, check MIDI releases at a restart and compare elapsed and audio time around delayed chords. [Complete downloads](distribution.md) remain on 2.36 pending both Mac builds.
+**[Studio 2.37 guide](guide-2.37.md)** · Inspect overlapping recording evidence, check MIDI releases at a restart and compare elapsed and audio time around delayed chords. [Complete downloads](distribution.md).
 
 **[2.36 guide](guide-2.36.md)** · Check a dense start, review early scene reads and MIDI releases, distinguish record readiness from saves and protect a Windows upgrade.
 

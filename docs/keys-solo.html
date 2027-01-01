@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; worker-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>VOLCA Keys Solo · Volca Revival</title>
+<style>*{box-sizing:border-box}
+:root{--accent:#ff8057;--paper:#eae8de;--mint:#8be2c1;--ink:#191c20;--line:#43474c;--mono:Consolas,monospace}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#2b323a,#0d1014 76%);color:var(--paper);font:15px/1.4 system-ui,sans-serif;min-height:100vh}
+main{margin:auto;width:min(1088px,96%);padding:20px 0 40px}
+header,.top,.toolbar,.identity,nav,.strip,.tips,.pads,.routing,label,h2,.knobs,.screen div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.identity,.toolbar,nav,.top,.routing,.strip,.tips{flex-wrap:wrap}
+header{margin:0 4px 21px}
+.identity{letter-spacing:2px;font-weight:800;font-size:13px}
+.identity svg,summary{color:var(--mint)}
+a,summary{font-size:14px;text-underline-offset:4px}
+a{color:#d6d9df;text-decoration:none;margin-left:12px}
+a:hover{text-decoration:underline}
+.shell{background:linear-gradient(105deg,#3d4247,#2a2d31 68%,#3b4044);border-radius:20px;border:1px solid #596066;box-shadow:inset 0 2px #ffffff26,0 5px #17191d,0 15px 35px #0008;padding:22px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,4vw,42px);letter-spacing:-.07em;line-height:1;font-weight:780}
+h1 b{font-size:12px;letter-spacing:2px;border:2px solid var(--accent);color:var(--accent);padding:2px 4px;border-radius:4px;vertical-align:middle;margin-left:7px}
+.top p{font:12px var(--mono);color:#c3c6cc;margin-top:7px}
+button,select{background:#26292e;color:var(--paper);border:1px solid #575d62;border-radius:6px;min-height:32px;padding:5px 10px;cursor:pointer;font:600 13px system-ui,sans-serif;max-width:100%}
+button{box-shadow:0 2px 0 #111417,inset 0 1px #ffffff0b}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button:active,.pads .lit{background:var(--accent);color:#161719;transform:translateY(1px)}
+#panic{color:#ffb599;border-color:#a66d54}
+#panic:active{color:#121414}
+.rack{margin:20px 0 14px;display:grid;grid-template-columns:1fr 1.12fr 1fr 1fr;gap:2px;border-radius:10px;background:#505359;overflow:hidden}
+.rack section{padding:15px 18px;background:linear-gradient(155deg,#26292e,#1a1c20);display:flex;flex-direction:column;gap:9px}
+h2{font-size:18px;letter-spacing:.08em;border-bottom:1px solid #55595c;padding-bottom:7px;margin-bottom:3px}
+h2 span{font:12px var(--mono);letter-spacing:0;color:#adb5bb}
+label{font:12px var(--mono);text-transform:uppercase;color:#cdd2d5}
+.rack select{width:58%;font-size:13px}
+.knobs{justify-content:space-evenly;margin-top:auto;padding:8px 0 0}
+.knobs label{flex-direction:column;gap:6px;font-weight:600;flex:1}
+.knobs output{color:var(--mint);font-size:12px;white-space:nowrap;text-transform:none}
+.dial{position:relative;display:block;--d:65px;width:var(--d);height:var(--d);border-radius:50%;background:conic-gradient(from 220deg,var(--mint) var(--sweep),#555a60 var(--sweep) 280deg,transparent 280deg)}
+.dial:before,.dial:after{content:"";position:absolute}
+.dial:before{inset:5px;border-radius:50%;background:radial-gradient(at 38% 25%,#62656a,#303236 55%,#16181c 73%);border:2px solid #0c0e11;box-shadow:inset 0 2px 1px #ffffff4a,0 5px 6px #0008}
+.dial:after{top:13%;left:calc(50% - 2px);height:29%;width:4px;background:#fffbe8;border-radius:3px;transform:rotate(calc(var(--sweep) - 140deg));transform-origin:50% 127%;pointer-events:none}
+.dial input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:ns-resize;touch-action:none}
+.dial:focus-within{outline:2px solid white;outline-offset:3px}
+.rack .vcf{color:var(--ink);background:linear-gradient(140deg,#ece9dd,#b6b7b5)}
+.vcf h2 span,.vcf label,.vcf output{color:#292b2e}
+.vcf .knobs{margin:auto 0}
+.vcf .dial{--d:89px;--mint:#d65327}
+.vcf .dial:before{background:radial-gradient(at 38% 25%,#ffab78,#ea693b 64%,#a63410 74%);border-color:#a23f1d}
+.slider{display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;gap:9px;align-items:center;height:32px}
+.slider input{width:100%;min-width:0;accent-color:#a43813}
+#dryMatch{font-size:12px;background:#e3dfd4;color:#242425;border-color:#757367;padding:4px}
+#dryMatch[aria-pressed=true]{background:#20443e;color:#b3f2d2}
+.screen{border:1px solid #50575a;background:#0d1a19;box-shadow:inset 0 3px 6px #05080b;border-radius:6px;color:var(--mint);padding:5px 9px}
+.screen div{font:12px var(--mono)}
+#scope{display:block;width:100%;height:49px;background:repeating-linear-gradient(90deg,#5bafa919 0 1px,transparent 1px 23px)}
+.strip{margin:8px 0 12px}
+#range{color:#d9dcde;font:13px var(--mono);margin-right:auto}
+.pads button{background:#181a1e;border-top:3px solid #ed744b;padding:6px 15px}
+.pads button:active,.pads .lit{background:#ff9e74;color:#161719}
+kbd{font:12px var(--mono);color:#b2b9bf}
+#keys{position:relative;height:132px;background:#121418;border:5px solid #17191a;border-radius:8px;box-shadow:0 1px #ffffff4d;touch-action:none;cursor:crosshair;user-select:none}
+#keys button{position:absolute;bottom:0;width:9.09%;height:100%;border-radius:2px 2px 5px 5px;color:#33373b;background:linear-gradient(#bdbbb1,#f9f5e9 20%,#dfdace);border:1px solid #242a2b;box-shadow:inset 0 -4px #aaa69c;pointer-events:none;padding:0 0 8px;display:flex;align-items:flex-end;justify-content:center;gap:7px}
+#keys button.black{height:61%;top:0;width:5.6%;color:#f6f3eb;z-index:1;background:linear-gradient(90deg,#17191c,#333638 24%,#272829 86%,#101113);box-shadow:inset 0 -6px #15171a,0 3px 4px #0005}
+#keys button.lit{background:#ff895f;color:#17191c;box-shadow:inset 0 -3px #b64f29}
+#keys button:focus-visible{outline-offset:-4px;outline-color:#0b9397}
+.tips{font:12px var(--mono);margin-top:12px;color:#d0d2d5}
+.routing{margin:25px 2px 15px;justify-content:flex-start}
+#enable{background:var(--mint);color:var(--ink);border:0}
+#input{max-width:min(310px,100%)}
+#status{font-size:13px;color:#c5cdd3;flex:1 1 220px}
+details{padding:13px 2px;border-top:1px solid #3a4044;color:#c6ced3}
+summary{cursor:pointer}
+details p{max-width:83ch;margin:12px 0;line-height:1.6}
+@media(max-width:960px){.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.rack section{padding:12px}.shell{padding:14px}.top{gap:15px}.knobs{gap:5px}.vcf .dial{--d:78px}.rack select{max-width:165px}}
+@media(max-width:520px){.rack section{gap:6px;padding:9px 7px}.dial,.vcf .dial{--d:54px}label,.knobs output,h2 span{font-size:11px}.rack select{padding:3px;font-size:12px;min-height:28px;min-width:0;width:58%}.rack label{gap:2px;flex-wrap:wrap}.shell{padding:8px;border-radius:12px}.identity{font-size:12px}.toolbar{gap:6px}.toolbar button,.toolbar select{padding:5px}.top{padding:7px}.rack{margin:12px 0}.top p,#range{font-size:11px}#keys{height:101px}#keys button{font-size:11px}.tips{font-size:11px}.pads{width:100%}.pads button{flex:1;padding:6px}.screen{padding:3px 5px}#scope{height:36px}h2{font-size:15px}header{margin-bottom:12px}nav{gap:6px}a{font-size:12px;margin:0}.slider{display:grid}}
+
+#compareUnits input{min-width:0;max-width:185px;color:var(--paper)}
+#compareUnits label{min-width:0}
+#compareUnits .routing{margin:12px 0}
+#compareResult{color:var(--mint);font:14px/1.7 var(--mono)}
+@media(min-width:961px) and (max-height:820px){
+ main{padding-top:9px}header{margin-bottom:9px}.shell{padding:12px 18px}
+ .rack{margin:10px 0}.rack section,.bass .rack section{gap:4px;padding:8px 14px}
+ .dial,.bass .dial{--d:46px}.vcf .dial,.bass .vcf .dial{--d:72px}
+ .bass .osc .dial{--d:42px}.bass #keys,#keys{height:94px}
+ .routing{margin:14px 0 10px}.tips{margin-top:7px}
+}
+
+.keys{--accent:#ffd180;--mint:#93e3da;background:radial-gradient(ellipse at 50% -20%,#574535,#101012 75%)}
+.keys .shell{background:linear-gradient(145deg,#4a4038,#242526)}
+.keys .rack section{min-width:0;gap:10px}
+.keys .rack h2{font-size:16px}
+.keys .rack .vcf{background:linear-gradient(135deg,#f3ddad,#d0ab6b)}
+.keys .vcf h2{border-color:#90764b}
+.keys .knobs{margin:auto 0;gap:4px;padding-top:3px}
+.keys .knobs label{gap:3px}
+.keys .dial{--d:61px}
+.keys .vcf .dial{--d:73px;--mint:#b13a10}
+.keys .vcf .knobs:last-child .dial{--d:48px}
+.keys .slider{grid-template-columns:7ch minmax(20px,1fr) 4ch}
+.keys #rate+output{text-transform:none;line-height:1.1}
+.keys .slider:has(#rate){grid-template-columns:4ch minmax(20px,1fr) 9ch}
+.keys .slider input{accent-color:#8ad2c5}
+.keys .vcf .slider input{accent-color:#a43813}
+.keys .vcos{display:flex;gap:6px}
+.keys .vcos span{flex:1;padding:5px 0;text-align:center;border-radius:4px;background:#11181a;border:1px solid #4b5554;color:#838f89;font:12px var(--mono)}
+.keys .vcos span.lit{color:#ffdd88;border-color:#ca8948;background:#412d19}
+.keys .pads button[aria-pressed=true]{color:#231b11;background:#ffda91}
+.keys .pads button{border-color:#dcb476;font-size:12px}
+.keys #keys{height:116px}
+.keys .screen div{flex-wrap:wrap;gap:3px}
+.keys #pitch{color:#f9d187;white-space:nowrap}
+@media(max-width:680px){
+ .keys .rack section{padding:9px 6px;gap:6px}
+ .keys .rack select{padding:2px;font-size:11px}
+ .keys .rack label{gap:2px}
+ .keys .slider{grid-template-columns:auto 4ch;height:auto}
+ .keys .slider:has(#rate){grid-template-columns:auto 9ch}
+ .keys .slider input{grid-column:1/-1;grid-row:2}
+ .keys .knobs label{font-size:10px}
+ .keys .dial,.keys .vcf .dial,.keys .vcf .knobs:last-child .dial{--d:45px}
+ .keys .rack h2{font-size:14px;gap:2px}
+ .keys h2 span,.keys .knobs output{font-size:10px}
+ .keys .pads button{padding:4px}
+ .keys .screen div{font-size:10px}
+ .keys .rack select#voice{min-width:92px}
+ .keys .rack label:has(#voice){flex-wrap:wrap}
+ .keys h1{font-size:31px}
+}
+@media(min-width:961px) and (max-height:820px){
+ .keys .rack section{gap:5px;padding:8px 14px}
+ .keys .dial,.keys .vcf .dial{--d:49px}
+ .keys .vcf .knobs:last-child .dial{--d:39px}
+ .keys #keys{height:85px}
+}
+</style>
+</head>
+<body class="keys">
+<main>
+<header>
+  <div class="identity"><svg width="30" height="28" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL</div>
+  <nav><a href="solo.html" target="_blank" rel="noopener">MONOTRIBE Solo ↗</a><a href="bass.html" target="_blank" rel="noopener">VOLCA Bass Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
+</header>
+<section class="shell" aria-label="Instrument">
+  <div class="top">
+    <div><h1>volca keys <b>SOLO</b></h1><p>Three voices &nbsp; / &nbsp; Polyphonic synthesizer</p></div>
+    <div class="toolbar">
+      <label class="patch">Patch <select id="preset" aria-label="Patch"></select></label>
+      <button id="openPatch">Open</button><input hidden type="file" id="file" accept=".json">
+      <button id="savePatch">Save</button>
+      <button id="panic" title="Release all voices (Esc)">Panic</button>
+    </div>
+  </div>
+  <div class="rack">
+    <section><h2>Voice <span>3 VCO</span></h2>
+      <label>Mode<select id="voice"></select></label>
+      <label>Octave<select id="octave"></select></label>
+      <div class="knobs" data-knobs="detune,glide"></div>
+      <label class="slider">VCO EG<input type="range" id="vcoEG" min="0" max="100"><output for="vcoEG"></output></label>
+      <div class="vcos" aria-label="Oscillator activity"><span>01</span><span>02</span><span>03</span></div>
+    </section>
+    <section class="vcf"><h2>VCF <span>12 dB / oct</span></h2>
+      <div class="knobs" data-knobs="cutoff,peak"></div>
+      <label class="slider">EG int<input type="range" id="amount" min="0" max="100"><output for="amount"></output></label>
+      <label class="slider">Drive<input type="range" id="drive" min="0" max="100"><output for="drive"></output></label>
+      <h2>Delay <span>Echo</span></h2>
+      <div class="knobs" data-knobs="time,feedback"></div>
+    </section>
+    <section><h2>LFO <span>Motion</span></h2>
+      <label>Wave<select id="mod"></select></label>
+      <label>Retrig<select id="sync"></select></label>
+      <label class="slider">Rate<input type="range" id="rate" min="0" max="100"><output for="rate"></output></label>
+      <div class="knobs" data-knobs="depth,filterLfo"></div>
+    </section>
+    <section><h2>VCA <span>Out</span></h2>
+      <div class="screen">
+        <canvas id="scope" width="460" height="108" aria-label="Live voice waveform"></canvas>
+        <div><span id="power">STANDBY</span><strong id="pitch">—</strong></div>
+      </div>
+      <h2>EG <span>Shared</span></h2>
+      <div class="knobs" data-knobs="attack,decay"></div>
+      <label class="slider">Sustain<input type="range" id="sustain" min="0" max="100"><output for="sustain"></output></label>
+      <label class="slider">Volume<input type="range" id="level" min="0" max="100"><output for="level"></output></label>
+    </section>
+
+  </div>
+  <div class="playing">
+    <div class="strip">
+      <label>Ribbon<select id="ribbon"></select></label>
+      <span id="range"></span>
+      <div class="pads" aria-label="Voice shortcuts"><button data-voice="poly">Poly 1</button><button data-voice="unison">Unison 2</button><button data-voice="poly ring">Poly ring 3</button></div>
+
+    </div>
+    <div id="keys" role="group" aria-label="Ribbon keyboard. Drag to slide."></div>
+    <div class="tips"><span>Press a key or slide across the ribbon</span><span>Octave <kbd>Z</kbd> <kbd>X</kbd> &nbsp; · &nbsp; Panic <kbd>Esc</kbd></span></div>
+  </div>
+</section>
+<div class="routing">
+  <button id="resumeAudio" hidden>Resume audio</button>
+  <button id="enable">Enable MIDI</button>
+  <select id="input" disabled aria-label="MIDI input"><option>No input</option></select>
+  <label>Channel <select id="channel"></select></label>
+  <span id="status" role="status">Play with the keyboard, mouse or touch. No MIDI input selected.</span>
+</div>
+<details><summary>Playing guide &amp; MIDI assignments</summary>
+  <p>Hold A, E and G together in Poly. Add a fourth note and release it to bring the oldest held note back. The three oscillators share one envelope and filter. The three note indicators show the sounding pitches. On a touchscreen, use separate fingers.</p>
+  <p>Use 1 for Poly, 2 for Unison and 3 for Poly ring. The mode menu also offers Octave, Fifth and Unison ring. Turn up Detune to spread pitch. Delay feedback at zero removes the echo. Drag a dial, hold Shift to fine tune or double-click to reset. Z and X move the octave. Escape clears keys and echoes.</p>
+  <p>Enable MIDI, choose one input and select its channel. Channel 1 is the default. At 16′, MIDI pitch is untransposed. CC 5 controls portamento, 11 level, 40 voice, 41 octave, 42 detune, 43 pitch envelope, 44 cutoff and 45 filter envelope. CC 46–48 control LFO rate, pitch and filter depth. CC 49–51 set attack, decay/release and sustain. CC 52–53 control delay time and feedback.</p>
+  <p>Solo also maps CC 1 to pitch modulation, 7 to volume, 64 to the pedal, 71 to peak and 74 to cutoff. Bend range is ±2 semitones. Changing input or channel releases the notes. Save and open Keys voice files locally. These contain the sound controls only. This software model sends no MIDI.</p>
+
+</details>
+
+</main>
+
+<script>// Shared key ownership for the standalone instruments.
+'use strict'
+globalThis.SoloKeys=(()=>{
+  // Most recently pressed wins. Moving a ribbon or releasing to a held key
+  // preserves the envelope. Note-off and damper messages own only MIDI keys.
+  function keys(emit,hit,control,{mapping,drums=true,poly=false,transpose=()=>0,convert=(id,v)=>Math.round(v*100/127)}={}){
+    const stack=new Map()
+    let pedal=false,bend=0
+    const current=()=>Array.from(stack.values()).at(-1)
+    const shifted=row=>row.pitch+(row.midi?bend+transpose():0)
+    const sound=(trigger=false)=>{
+      const row=current()
+      if(!row)return emit({off:true})
+      const event={note:shifted(row),velocity:row.velocity,trigger}
+      if(poly)event.notes=Array.from(stack).slice(-3).map(([id,n])=>({id,note:shifted(n),velocity:n.velocity}))
+      emit(event)
+    }
+    function down(id,pitch,velocity=100,midi=false){
+      const previous=stack.get(id)
+      const count=poly&&midi&&previous?.pressed?previous.count+1:1
+      stack.delete(id)
+      stack.set(id,{pitch,velocity,midi,pressed:true,count})
+      sound(true)
+    }
+    function up(id){
+      const old=stack.get(id)
+      if(!old)return
+      if(old.count>1){old.count--;return}
+      if(pedal&&old.midi){old.pressed=false;return}
+      const active=old===current()
+      stack.delete(id)
+      if(active||poly)sound()
+    }
+    function move(id,pitch){
+      const item=stack.get(id)
+      if(item){item.pitch=pitch;if(poly||item===current())sound()}
+    }
+    function clear(){
+      stack.clear();pedal=false;bend=0;emit({panic:true})
+    }
+    function midi(data,channel){
+      if(data.length===1&&data[0]===255)return clear()
+      if(data.length!==3)return
+      const [status,key,value]=data,ch=(status&15)+1,type=status>>4,id='m'+key
+      if(![key,value].every(n=>Number.isInteger(n)&&n>=0&&n<=127))return
+      if(drums&&ch===10){
+        const part={36:'kick',38:'snare',42:'hat'}[key]
+        if(part&&type===9&&value)hit(part,value)
+        if(type===11&&[120,123].includes(key))clear()
+        return
+      }
+      if(ch!==channel)return
+      if(type===9&&value)down(id,key,value,true)
+      else if(type===8||type===9)up(id)
+      else if(type===14){bend=2*((value*128+key)-8192)/8192;if(poly||current()?.midi)sound()}
+      else if(type===11){
+        if(key===120||(key>=123&&key<=127))return clear()
+        if(key===64||key===121){
+          pedal=key===64&&value>=64
+          if(key===121)bend=0
+          if(!pedal){
+            for(const [k,n] of stack)if(!n.pressed)stack.delete(k)
+            sound()
+          }
+        }else if(mapping[key]){
+          control(mapping[key],convert(mapping[key],value))
+          if(mapping[key]==='octave'&&(poly||current()?.midi))sound()
+        }
+      }
+    }
+    return {down,move,up,midi,clear,retune:()=>{if(current())sound()}}
+  }
+  return keys
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloKeys
+</script>
+<script>// External MIDI clock follower. Receiving timing never requires a MIDI output.
+'use strict'
+globalThis.TribeClock = (() => {
+  const timeout = 250
+
+  // Only capture reads these times. Never move a clock, monitor or send
+  // because an incoming message has a calibration offset. A timestamp must
+  // be on the page's monotonic clock and within the clock-loss window.
+  function inputTime(stamp,received){
+    return Number.isFinite(stamp)&&stamp>=0&&stamp<=received+1&&received-stamp<timeout?
+      stamp:received
+  }
+  function inputStep(step,pulseStamp,bpm,time,offset){
+    // Raw receipt can advance at most one external pulse. The signed edit
+    // belongs to the recording and may cover more than one pulse.
+    const rate=bpm/15000
+    return step+Math.min(1/6,(time-pulseStamp)*rate)+offset*rate
+  }
+
+  // Median slope over a short rolling history. The longer spans reduce
+  // timestamp quantization. One jittery arrival affects only a few slopes.
+  function estimate(times, previous) {
+    // A browser may stamp a batch of pulses with one time. Preserve every
+    // pulse for phase, and wait for time to advance before changing speed.
+    if (times.at(-1)===times.at(-2)) return previous
+    if (times.length<3) return null
+    const periods=[]
+    for (let i=1;i<times.length;i++)
+      for (let j=0;j<i;j++) periods.push((times[i]-times[j])/(i-j))
+    periods.sort((a,b)=>a-b)
+    const mid=periods.length>>1
+    const ms=periods.length%2 ? periods[mid] : (periods[mid-1]+periods[mid])/2
+    if (!(ms>0)) return previous
+    return Math.min(240,Math.max(40,Math.round(100*60000/(24*ms))/100))
+  }
+
+  function create({event,ports}, browser=globalThis) {
+    let running=false, pulse=0, bpm=null, watchdog=null
+    let lastReceipt, lastStamp
+    const times=[]
+    const now=()=>browser.performance.now()
+    function emit(type,time,tick=pulse) {
+      event({type,time,bpm,position:tick/6})
+    }
+    function resetTempo() {
+      times.length=0
+      bpm=null
+    }
+    function halt(type,time=now()) {
+      running=false
+      browser.clearTimeout(watchdog)
+      if (type==='loss') resetTempo()
+      emit(type,time)
+    }
+    function pause() {
+      if (running) halt('pause')
+    }
+    function watch(time) {
+      lastStamp=time
+      lastReceipt=now()
+      browser.clearTimeout(watchdog)
+      watchdog=browser.setTimeout(()=>halt('loss'),timeout)
+    }
+    function receive(message) {
+      const {data,timeStamp}=message
+      if (!data?.length) return
+      const time=Number.isFinite(timeStamp) && timeStamp>=0 ? timeStamp : now()
+      // A delayed task queue may deliver a new pulse before a due watchdog.
+      if (running && (time-lastStamp>=timeout || now()-lastReceipt>=timeout))
+        halt('loss')
+      if (data.length===3 && data[0]===0xf2 && !running) {
+        if ([data[1],data[2]].every(b=>Number.isInteger(b) && b>=0 && b<128)) {
+          pulse=6*(data[1]+128*data[2])
+          emit('locate',time)
+        }
+        return
+      }
+      if (data.length!==1) return
+      switch (data[0]) {
+        case 0xfa: // Start and Continue arm the *next* clock as the downbeat.
+        case 0xfb:
+          if (running) break
+          if (data[0]===0xfa) pulse=0
+          if (time-times.at(-1)>=timeout) resetTempo()
+          running=true
+          watch(time)
+          emit(data[0]===0xfa?'start':'continue',time)
+          break
+        case 0xfc:
+          if (running) halt('stop',time)
+          break
+        case 0xff:
+          pulse=0
+          resetTempo()
+          halt('stop',time)
+          break
+        case 0xf8:
+          // A sender may keep clocking while stopped. Follow tempo without
+          // advancing song position or restarting after a lost clock.
+          if (time-times.at(-1)>=timeout || time<times.at(-1)) resetTempo()
+          times.push(time)
+          if (times.length>13) times.shift()
+          bpm=estimate(times,bpm)
+          if (running) {
+            watch(time)
+            emit('tick',time,pulse++)
+          }
+          break
+      }
+    }
+
+    const link=device('input',{ports,receive,detach(lost) {
+      if (lost) halt('disconnect')
+      else pause()
+      pulse=0
+      resetTempo()
+    }},browser)
+    return {
+      enable:link.enable,select:link.select,pause,close:link.close,
+      get selected(){return link.selected},
+      get enabled(){return link.enabled},
+      get running(){return running}
+    }
+  }
+
+  // Clock and notes may refer to the same MIDIAccess or input. Don't replace
+  // another subscriber, or close its port when leaving one mode.
+  const owners=new WeakMap(), listeners=new WeakMap()
+  function listen(target,type,fn) {
+    if (target.addEventListener) {
+      target.addEventListener(type,fn)
+      return ()=>target.removeEventListener(type,fn)
+    }
+    // Minimal MIDI shims may only implement onstatechange/onmidimessage.
+    const key='on'+type
+    if (!listeners.has(target)) {
+      const handlers=new Set()
+      listeners.set(target,handlers)
+      target[key]=message=>{for (const handler of handlers) handler(message)}
+    }
+    const handlers=listeners.get(target)
+    handlers.add(fn)
+    return ()=>{
+      handlers.delete(fn)
+      if (!handlers.size) {
+        target[key]=null
+        listeners.delete(target)
+      }
+    }
+  }
+  function device(type,{ports,receive,detach:notify},browser=globalThis) {
+    let access=null, active=null, opening=null, version=0, unwatch, unsubscribe
+    let lostRoute=null, unlisten
+    const same=(p,saved)=>p.id===saved.id&&p.name===saved.name&&p.manufacturer===saved.manufacturer
+    const available=p=>p.connection!=='closed'&&p.connection!=='pending'
+    const collection=()=>type==='input'?access?.inputs:access?.outputs
+    function list() {
+      const choices=[]
+      if (access) for (const port of collection().values()) {
+        if (port.state!=='disconnected')
+          choices.push({id:port.id,name:port.name||(type==='input'?'Input ':'Output ')+(choices.length+1)})
+      }
+      // Identity is a hint, never permission to open a new device.
+      const candidate=lostRoute&&collection()?.get(lostRoute.id)
+      if(candidate&&lostRoute.name&&same(candidate,lostRoute)&&
+         choices.filter(p=>p.name===lostRoute.name).length===1){
+        const choice=choices.find(p=>p.id===candidate.id)
+        if(choice)choice.returned=true
+      }
+      ports(choices)
+    }
+    function release(port) {
+      if (owners.has(port)) return
+      if (type==='input' && !port.addEventListener) port.onmidimessage=null
+      try { port.close()?.catch(()=>{}) } catch {}
+    }
+    function detach(lost=false) {
+      const port=active||opening
+      active=opening=null
+      unlisten?.()
+      unlisten=null
+      unsubscribe?.()
+      unsubscribe=null
+      if (!port) return
+      let queue
+      if(lost){
+        lostRoute={id:port.id,name:port.name,manufacturer:port.manufacturer}
+        // Pending output can return with timed messages still waiting.
+        if(type==='output'){
+          queue='unavailable'
+          try{
+            if(typeof port.clear==='function'){port.clear();queue='requested'}
+          }catch{queue='failed'}
+        }
+      }
+      notify(lost,port,queue)
+      const remaining=owners.get(port)-1
+      if (remaining) owners.set(port,remaining)
+      else {
+        owners.delete(port)
+        release(port)
+      }
+    }
+    function present(port) {
+      return port.state!=='disconnected' && collection()?.get(port.id)===port
+    }
+    function refresh() {
+      const port=active||opening
+      if (port && (!present(port) || active&&!available(active))) {
+        ++version
+        detach(true)
+      }
+      list()
+    }
+    async function enable() {
+      if (access) {list();return true}
+      if (!browser.navigator?.requestMIDIAccess)
+        throw Error('Web MIDI is unavailable. Try Chrome or Edge over HTTPS.')
+      const ticket=++version
+      let grant
+      try {
+        grant=await browser.navigator.requestMIDIAccess({sysex:false,software:true})
+      } catch {
+        if (ticket!==version) return false
+        throw Error('MIDI '+type+' permission is unavailable. Check browser permissions.')
+      }
+      if (ticket!==version) return false
+      access=grant
+      unwatch=listen(grant,'statechange',()=>{if(access===grant) refresh()})
+      list()
+      return true
+    }
+    async function select(id) {
+      const ticket=++version
+      detach()
+      lostRoute=null
+      if (id==='') return true
+      const port=collection()?.get(id)
+      if (!port || !present(port)) throw Error('Choose an available MIDI '+type+'.')
+      opening=port
+      if(port.addEventListener)unlisten=listen(port,'statechange',()=>{
+        if(ticket===version)refresh()
+      })
+      owners.set(port,(owners.get(port)||0)+1)
+      try {
+        await port.open()
+      } catch {
+        if (ticket!==version) return false
+        detach()
+        throw Error('Could not open this MIDI '+type+'.')
+      }
+      // Permission and port opening can outlive a cancelled selection.
+      if (ticket!==version) {
+        release(port)
+        return false
+      }
+      if (!present(port) || !available(port)) {
+        detach(true)
+        list()
+        throw Error('MIDI '+type+' disconnected. Please select it again.')
+      }
+      active=port
+      opening=null
+      if (receive) unsubscribe=listen(port,'midimessage',message=>{
+        if (ticket!==version || active!==port) return
+        if (!present(port) || !available(port)) return refresh()
+        receive(message)
+      })
+      return true
+    }
+    function close() {
+      ++version
+      unwatch?.()
+      unwatch=null
+      access=null
+      lostRoute=null
+      detach()
+      list()
+    }
+    return {
+      enable,select,close,present,
+      check(){if(active&&(!present(active)||!available(active)))refresh();return !!active},
+      get port(){return active},
+      get pending(){return active||opening},
+      get selected(){return active?.id||''},
+      get enabled(){return !!access},
+    }
+  }
+  return {create,device,inputTime,inputStep,timeout}
+})()
+if (typeof module==='object' && module.exports) module.exports=globalThis.TribeClock
+</script>
+<script>// VOLCA Keys Solo. Three oscillators share one low-pass filter and envelope.
+'use strict'
+globalThis.KeysVoice=(()=>{
+  const defaults={voice:'poly',octave:16,detune:12,glide:0,vcoEG:0,cutoff:58,peak:31,amount:37,
+    drive:25,mod:'triangle',sync:'off',rate:29,depth:0,filterLfo:9,attack:3,decay:30,sustain:72,
+    time:42,feedback:24,level:62,ribbon:'key'}
+  const menus={voice:['poly','unison','octave','fifth','unison ring','poly ring'],octave:[64,32,16,8,4,2],
+    mod:['triangle','saw','square'],sync:['off','on'],ribbon:['key','narrow','wide']}
+  const patches={
+    'Sunlit brass':{},
+    'Satin strings':{detune:24,glide:10,attack:31,decay:52,cutoff:47,peak:16,feedback:38,filterLfo:18,depth:5},
+    'Three in one':{voice:'unison',detune:38,cutoff:42,peak:65,glide:36,sustain:43,time:24,feedback:0},
+    'Octave bell':{voice:'octave',vcoEG:15,amount:52,cutoff:35,sustain:0,decay:55,time:60,feedback:36},
+    'Fifth current':{voice:'fifth',glide:20,detune:19,mod:'saw',sync:'on',filterLfo:45,rate:61},
+    'Radio metal':{voice:'unison ring',detune:57,vcoEG:23,cutoff:76,peak:47,sustain:25,decay:36,time:32,feedback:17},
+    'Silver bells':{voice:'poly ring',cutoff:65,drive:12,amount:15,attack:1,sustain:16,decay:57,time:47,feedback:47}
+  }
+  const mapping={5:'glide',11:'level',40:'voice',41:'octave',42:'detune',43:'vcoEG',44:'cutoff',45:'amount',
+    46:'rate',47:'depth',48:'filterLfo',49:'attack',50:'decay',51:'sustain',52:'time',53:'feedback',
+    1:'depth',7:'level',71:'peak',74:'cutoff'}
+  const labels={level:'Volume',glide:'Porta',amount:'VCF EG',vcoEG:'VCO EG',detune:'Detune',depth:'Pitch',
+    filterLfo:'Filter',decay:'Decay / rel',attack:'Attack',sustain:'Sustain',time:'Time',feedback:'Feedback'}
+  const convert=(key,v)=>menus[key]?menus[key][Math.floor(v*menus[key].length/128)]:Math.round(v*100/127)
+  function validate(p){
+    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==Object.keys(defaults).length||
+      Object.keys(defaults).some(k=>!Object.hasOwn(p,k)||(menus[k]?!menus[k].includes(p[k]):
+      !Number.isInteger(p[k])||p[k]<0||p[k]>100)))throw Error('Invalid VOLCA Keys patch.')
+    return {...p}
+  }
+  function read(file){
+    if(file?.format!=='volca-keys-voice/1'||Object.keys(file).length!==2)throw Error('Choose a VOLCA Keys patch.')
+    return validate(file.patch)
+  }
+  const patchFile=patch=>({format:'volca-keys-voice/1',patch})
+  const keyFactory=typeof module==='object'?require('../monotribe/solo_keys'):globalThis.SoloKeys
+  const keys=(emit,hit,control,patch=()=>defaults)=>keyFactory(emit,hit,control,{mapping,convert,drums:false,poly:true,
+    transpose:()=>12*Math.log2(16/patch().octave)})
+  function pitchAt(x,p){
+    x=Math.min(1,Math.max(0,x))
+    if(p.ribbon==='wide')return 12+102*x
+    const n=21+12*Math.log2(64/p.octave)+17*x
+    return p.ribbon==='key'?Math.round(n):n
+  }
+  class Engine{
+    constructor(rate,p){
+      this.rate=rate;this.p={...p}
+      this.voices=[0,1,2].map(i=>({id:null,phase:i*.207,target:48,pitch:48,amp:0,gain:0}))
+      this.notes=[];this.gate=this.rising=false
+      this.cut=p.cutoff;this.vol=p.level;this.tune=p.detune
+      this.delay=new Float32Array(Math.ceil(rate*.72)+2)
+      this.distance=rate*(.025+.665*(p.time/100)**2)
+      this.wet=p.feedback/100
+      this.index=this.echo=this.env=this.lfo=this.low=this.band=this.dc=this.drift=0
+      this.tail=0
+    }
+    assign(notes,trigger){
+      const p=this.p,last=notes.at(-1),multi=p.voice.startsWith('poly')
+      this.notes=notes
+      if(multi){
+        // Preserve the oscillator and phase of each surviving key.
+        for(const v of this.voices)if(!notes.some(n=>n.id===v.id)){v.id=null;v.gain=0}
+        for(const n of notes){
+          const v=this.voices.find(x=>x.id===n.id)||this.voices.find(x=>x.id===null)
+          if(v.id===null&&(!this.gate||!p.glide))v.pitch=n.note
+          v.target=n.note;v.id=n.id;v.gain=n.velocity/127
+        }
+      }else for(const [i,v] of this.voices.entries()){
+        const offset=i!==2?0:p.voice==='octave'?12:p.voice==='fifth'?7:0
+        v.target=last.note+offset
+        if(!this.gate)v.pitch=v.target
+        v.id=last.id;v.gain=last.velocity/127
+      }
+      if(!this.gate||trigger){
+        this.rising=true
+        if(p.sync==='on')this.lfo=0
+      }
+      this.gate=true
+    }
+    command(e){
+      if(e.panic){
+        this.gate=this.rising=false;this.notes=[]
+        this.env=this.band=this.low=this.dc=this.echo=this.tail=0
+        for(const v of this.voices){v.id=null;v.amp=v.gain=0}
+        this.delay.fill(0)
+      }else if(e.patch){
+        const change=this.p.voice!==e.patch.voice
+        this.p={...e.patch}
+        if(change&&this.gate){
+          for(const v of this.voices){v.id=null;v.gain=0}
+          this.assign(this.notes,false)
+        }
+      }else if(e.off){this.gate=this.rising=false;this.notes=[]}
+      else if(e.notes?.length)this.assign(e.notes.slice(-3),e.trigger)
+    }
+    blep(t,dt){
+      if(t<dt){const x=t/dt;return x+x-x*x-1}
+      if(t>1-dt){const x=(t-1)/dt;return x*x+x+x+1}
+      return 0
+    }
+    render(out){
+      const p=this.p,sr=this.rate
+      if(!this.gate&&this.env<1e-6&&this.tail<=0){out.fill(0);return}
+      const slew=t=>1-Math.exp(-1/(sr*t)),smooth=slew(.005),edge=slew(.0015)
+      const glide=slew(.00025+.24*(p.glide/100)**2),speed=.05*800**(p.rate/100)/sr
+      const attack=1/(sr*(.001+1.6*(p.attack/100)**2)),decay=slew(.009+1.35*(p.decay/100)**2)
+      const depth=(p.depth/100)**2*12,sweep=(p.filterLfo/100)**1.5*3
+      const echoTime=sr*(.025+.665*(p.time/100)**2),echoTone=slew(.000085)
+      const damping=1.95-1.83*(p.peak/100)**.72,ring=p.voice.endsWith('ring'),dcRate=slew(.012)
+      const size=this.delay.length
+      for(let i=0;i<out.length;i++){
+        if(this.rising){
+          this.env=Math.min(1,this.env+attack)
+          if(this.env>=1)this.rising=false
+        }else this.env+=decay*((this.gate?p.sustain/100:0)-this.env)
+        const l=p.mod==='triangle'?1-4*Math.abs(this.lfo-.5):p.mod==='saw'?2*this.lfo-1:this.lfo<.5?1:-1
+        this.lfo=(this.lfo+speed)%1
+        this.tune+=smooth*(p.detune-this.tune)
+        this.drift=(this.drift+1/sr)%100
+        const pitch=l*depth+this.env*24*(p.vcoEG/100)**2
+        let sum=0,product=1,weight=0
+        for(let j=0;j<3;j++){
+          const v=this.voices[j]
+          v.amp+=edge*(v.gain-v.amp)
+          if(v.amp<1e-6)continue
+          v.pitch+=glide*(v.target-v.pitch)
+          const wander=.008*Math.sin(6.283185307*((.19+j*.08)*this.drift+j*.33))
+          const spread=(j-1)*.48*(this.tune/100)**2
+          const dt=Math.min(.44,440*2**((v.pitch-69+pitch+spread+wander)/12)/sr)
+          const t=v.phase
+          v.phase=(t+dt)%1
+          if(ring){
+            const square=(t<.5?1:-1)+this.blep(t,dt)-this.blep((t+.5)%1,dt)
+            product*=1+Math.min(1,2*v.amp)*(square-1)
+            weight=Math.max(weight,v.amp)
+          }else sum+=v.amp*(2*t-1-this.blep(t,dt))
+        }
+        const mix=ring?product*weight:sum*.56
+        this.dc+=dcRate*(mix-this.dc)
+        this.cut+=smooth*(p.cutoff-this.cut)
+        const freq=35*2**(this.cut*.085+this.env*p.amount*.042+l*sweep)
+        const g=Math.tan(Math.PI*Math.min(.42,freq/sr)),x=Math.tanh((mix-this.dc)*(.83+p.drive*.018))
+        const loss=damping+.18*Math.min(1,this.band*this.band)
+        const b=(this.band+g*(x-this.low))/(1+g*(g+loss)),low=this.low+g*b
+        this.band=2*b-this.band;this.low=2*low-this.low
+        const dry=Math.tanh(low*1.45)*this.env
+        this.distance+=smooth*(echoTime-this.distance)
+        this.wet+=smooth*(p.feedback/100-this.wet)
+        const pos=(size+this.index-this.distance)%size,at=Math.floor(pos)
+        const tap=this.delay[at]+(pos-at)*(this.delay[(at+1)%size]-this.delay[at])
+        this.echo+=echoTone*(tap-this.echo)
+        this.delay[this.index]=Math.tanh(dry+this.echo*this.wet*.87)
+        this.index=(this.index+1)%size
+        if(Math.abs(dry)>.000001||Math.abs(this.echo*this.wet)>.000001)this.tail=size
+        else this.tail--
+        this.vol+=smooth*(p.level-this.vol)
+        out[i]=Math.tanh(dry+this.echo*this.wet*.82)*this.vol*.0075
+      }
+    }
+  }
+  function worklet(){
+    return Engine.toString()+`
+      class Keys extends AudioWorkletProcessor {
+        constructor(opts){
+          super()
+          this.engine=new Engine(sampleRate,opts.processorOptions)
+          this.port.onmessage=e=>this.engine.command(e.data)
+        }
+        process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
+      }
+      registerProcessor('keys-voice',Keys)`
+  }
+  return {defaults,menus,labels,patches,mapping,convert,keys,validate,read,patchFile,pitchAt,Engine,worklet}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
+</script>
+<script>'use strict'
+;(()=>{
+  const $=id=>document.getElementById(id),bass=document.body.classList.contains('bass')
+  const poly=document.body.classList.contains('keys'),tribe=!bass&&!poly
+  const V=poly?KeysVoice:bass?BassVoice:TribeVoice
+  const status=text=>$('status').textContent=text
+  const name=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
+  const labels={noise:'Noise',glide:'Glide',cutoff:'Cutoff',peak:'Peak',rate:'Rate',depth:'Depth',level:'Synth',drums:'Rhythm',pitch1:'Tune 1',pitch2:'Tune 2',pitch3:'Tune 3',...V.labels}
+  const letters='awsedftgyhujkolp;\'',codes=Array.from(letters,k=>k===';'?'Semicolon':k==="'"?'Quote':'Key'+k.toUpperCase())
+  const notes=[],pads=!tribe?[]:['kick','snare','hat'],strikes=new Set()
+  const fingers=new Map()
+  const muted=['saw','saw','square']
+  let patch={...V.defaults,...Object.values(V.patches)[0]},ctx,node,meter,pending,epoch=0,active,scopeTimer
+  const display=$('scope').getContext('2d'),trace=new Float32Array(1024)
+  if(location.protocol==='file:')$('studioLink').href=/\/docs\/(solo|bass|keys-solo)\.html$/.test(location.pathname)?'index.html':'studio.html'
+  function draw(){
+    display.clearRect(0,0,460,108)
+    if(meter)meter.getFloatTimeDomainData(trace)
+    else trace.fill(0)
+    let start=0
+    while(start<500&&!(trace[start]<0&&trace[start+1]>=0))start++
+    display.beginPath()
+    for(let i=0;i<460;i++)display.lineTo(i,54-Math.max(-52,Math.min(52,trace[i+start]*115)))
+    display.strokeStyle='#81e3bc';display.lineWidth=2;display.stroke()
+    if(meter)scopeTimer=requestAnimationFrame(draw)
+  }
+  draw()
+  function releaseAudio(){
+    ++epoch;pending=null;node?.port.close();node=null
+    meter=null;cancelAnimationFrame(scopeTimer);draw()
+    ctx?.close().catch(()=>{});ctx=null
+    $('power').textContent='STANDBY'
+    $('resumeAudio').hidden=true
+  }
+  async function movingClock(context,ticket){
+    // An installed worklet and a resolved resume() can still precede the
+    // first render quantum. A complete MIDI gesture can otherwise land at 0.
+    const first=context.currentTime,deadline=performance.now()+4000
+    while(context.currentTime<=first){
+      if(ticket!==epoch)return
+      if(performance.now()>=deadline)throw Error('Audio clock did not start. Select an active audio output and retry.')
+      await new Promise(resolve=>setTimeout(resolve,5))
+    }
+  }
+  function unlock(){
+    if(node){
+      if($('power').textContent==='STARTING')return pending
+      if(ctx.state!=='running'||$('power').textContent==='PAUSED')return resumeAudio()
+      return Promise.resolve()
+    }
+    if(pending)return pending
+    const ticket=epoch
+    pending=(async()=>{
+      const context=ctx=new AudioContext({latencyHint:'interactive'})
+      if(!context.audioWorklet)throw Error('Use HTTPS or open the offline file in Chrome or Edge.')
+      const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
+      await Promise.all([context.resume(),context.audioWorklet.addModule(url)])
+      if(epoch!==ticket)return
+      node=new AudioWorkletNode(context,poly?'keys-voice':bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
+        outputChannelCount:[1],processorOptions:patch})
+      if(tribe&&bypass)node.port.postMessage({bypass})
+      meter=context.createAnalyser()
+      meter.fftSize=1024
+      node.connect(meter).connect(context.destination)
+      context.onstatechange=()=>{
+        if(context!==ctx||!node||$('power').textContent==='STARTING')return
+        if(context.state==='interrupted'||context.state==='suspended'){
+          panic()
+          $('power').textContent='PAUSED'
+          $('resumeAudio').hidden=false
+          status('Audio paused. Resume before playing. Held keys were cleared.')
+        }
+      }
+      node.onprocessorerror=()=>{panic();releaseAudio();status('Audio stopped. Press a key to restart.')}
+      $('power').textContent='STARTING'
+      await movingClock(context,ticket)
+      if(ticket!==epoch)return
+      $('power').textContent='AUDIO ON'
+      draw()
+    })().catch(e=>{
+      if(epoch===ticket){releaseAudio();panic();status('Audio unavailable. '+e.message)}
+    })
+    return pending
+  }
+  async function resumeAudio(){
+    const context=ctx,ticket=epoch
+    if(!node||!context)return
+    try{
+      await context.resume()
+      if(ticket!==epoch)return
+      await movingClock(context,ticket)
+      if(ticket!==epoch||context.state!=='running')return
+      $('power').textContent='AUDIO ON'
+      $('resumeAudio').hidden=true
+      status('Audio resumed. Play a new note.')
+    }catch(e){if(ticket===epoch)status(e.message)}
+  }
+  $('resumeAudio').onclick=resumeAudio
+  function post(message){
+    if(message.panic||message.off){
+      node?.port.postMessage(message)
+      return
+    }
+    if(node&&ctx.state==='running'&&$('power').textContent==='AUDIO ON')node.port.postMessage(message)
+    else if(!message.off&&!message.panic){
+      const ticket=epoch
+      const ready=node&&$('power').textContent!=='STARTING'?resumeAudio():unlock()
+      ready.then(()=>{if(ticket===epoch&&message===active&&ctx?.state==='running'&&$('power').textContent==='AUDIO ON')
+        node?.port.postMessage({...message,trigger:true})})
+    }
+  }
+  function showNote(e){
+    active=e.note===undefined?null:e
+    // Get the note to the worklet before relabelling or painting the panel.
+    post(e)
+    displayKeys()
+  }
+  function displayKeys(){
+    const stacked=poly&&!patch.voice.startsWith('poly')
+    const held=active?(stacked?[active]:(active.notes||[active])):[]
+    const sounding=held.map(n=>Math.round(Math.max(0,n.note)))
+    $('pitch').textContent=sounding.map(name).join(' ')||'—'
+    const range={...patch,ribbon:'key'}
+    notes.forEach((key,i)=>key.classList.toggle('lit',sounding.includes(V.pitchAt(i/17,range))))
+    if(poly)document.querySelectorAll('.vcos span').forEach((el,i)=>{
+      const n=stacked&&active?sounding[0]+(i!==2?0:patch.voice==='octave'?12:patch.voice==='fifth'?7:0):sounding[i]
+      el.classList.toggle('lit',n!==undefined)
+      el.textContent=n===undefined?'0'+(i+1):name(n)
+    })
+  }
+  function hit(part,velocity=110){
+    const ticket=epoch
+    unlock().then(()=>{
+      if(!node||ticket!==epoch)return
+      $(part).classList.add('lit')
+      setTimeout(()=>$(part).classList.remove('lit'),120)
+      const voice=TribeAudio.hit(ctx,{drumModel:'analog'},part,Math.round(velocity*patch.drums/100))
+      strikes.add(voice)
+      setTimeout(()=>strikes.delete(voice),3000)
+    })
+  }
+  let bypass=false
+  function compareDry(next){
+    if(!tribe)return
+    bypass=next
+    $('dryMatch').setAttribute('aria-pressed',String(next))
+    $('dryMatch').textContent=next?'Dry · return to Warmth':'Compare dry · level matched'
+    node?.port.postMessage({bypass})
+  }
+  if(tribe)$('dryMatch').onclick=()=>compareDry(!bypass)
+  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()},()=>patch)
+  function toggle(i){
+    const key='wave'+i
+    if(patch[key]==='off')patch[key]=muted[i-1]
+    else {muted[i-1]=patch[key];patch[key]='off'}
+    refresh()
+  }
+  if(bass)for(let i=1;i<=3;i++)$('mute'+i).onclick=()=>toggle(i)
+  const choices=[...document.querySelectorAll('[data-voice]')]
+  function choose(voice){patch.voice=voice;refresh()}
+  choices.forEach(el=>el.onclick=()=>choose(el.dataset.voice))
+  function panic(){
+    fingers.clear();keys.clear()
+    for(const voice of strikes)voice.stop()
+    strikes.clear()
+  }
+  $('panic').onclick=()=>{panic();status('All notes released.')}
+  function refresh(){
+    const match=Object.keys(V.patches).find(k=>{
+      const preset={...V.defaults,...V.patches[k]}
+      return Object.keys(preset).every(id=>patch[id]===preset[id])
+    })
+    $('preset').value=match??''
+    for(const [id,value] of Object.entries(patch)){
+      const field=$(id)
+      field.value=value
+      if(V.menus[id])continue
+      const [min,max]=V.bounds?.[id]??[0,100]
+      field.parentElement.style.setProperty('--sweep',((value-min)*280/(max-min))+'deg')
+      const label=id.startsWith('pitch')?(value>0?'+':'')+value+' ct':
+        poly&&id==='time'?Math.round(25+665*(value/100)**2)+' ms':
+        !tribe&&id==='rate'?+(.05*800**(value/100)).toPrecision(3)+' Hz':id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
+        id==='cutoff'?Math.round(35*2**(value*.085))+' Hz':value+'%'
+      field.setAttribute('aria-valuetext',label)
+      document.querySelector('output[for="'+id+'"]').textContent=label
+    }
+    if(bass)for(let i=1;i<=3;i++){
+      const button=$('mute'+i),off=patch['wave'+i]==='off'
+      button.setAttribute('aria-pressed',String(off))
+      button.title=(off?'Restore':'Mute')+' oscillator '+i+' ('+i+')'
+    }
+    $('range').textContent=name(V.pitchAt(0,patch))+' — '+name(V.pitchAt(1,patch))
+    $('octave').disabled=patch.ribbon==='wide'
+    for(const [i,k] of notes.entries())k.setAttribute('aria-label',name(Math.round(V.pitchAt(i/17,{...patch,ribbon:'key'})))+' · '+letters[i])
+    if(poly){
+      choices.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.voice===patch.voice)))
+      displayKeys()
+    }
+    node?.port.postMessage({patch})
+  }
+  for(const group of document.querySelectorAll('[data-knobs]')){
+    for(const id of group.dataset.knobs.split(',')){
+      const label=document.createElement('label')
+      label.innerHTML=labels[id]+'<span class="dial"><input id="'+id+'" type="range" min="0" max="100" aria-label="'+labels[id]+'"></span><output for="'+id+'"></output>'
+      group.append(label)
+      const field=$(id)
+      const [min,max]=V.bounds?.[id]??[0,100]
+      field.min=min;field.max=max
+      let drag
+      field.onpointerdown=e=>{
+        e.preventDefault();field.focus({preventScroll:true});field.setPointerCapture(e.pointerId)
+        drag={id:e.pointerId,y:e.clientY,x:e.clientX,value:+field.value}
+      }
+      field.onpointermove=e=>{
+        if(drag?.id!==e.pointerId)return
+        field.value=drag.value+Math.round((drag.y-e.clientY+e.clientX-drag.x)*(e.shiftKey ? (max>100?1:.18) : (max-min)*.0085))
+        field.dispatchEvent(new Event('input'))
+      }
+      field.onlostpointercapture=()=>{drag=null}
+      field.ondblclick=()=>{field.value=V.defaults[id];field.dispatchEvent(new Event('input'))}
+    }
+  }
+  for(const [id,choices] of Object.entries(V.menus))
+    for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='eg'?'EG':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
+  for(const id of Object.keys(patch))$(id).oninput=()=>{
+    patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
+    refresh()
+    if(!tribe&&id==='octave')keys.retune()
+  }
+  for(const key in V.patches)$('preset').add(new Option(key,key))
+  const custom=new Option('Custom','')
+  custom.disabled=true
+  $('preset').add(custom)
+  $('preset').onchange=()=>{panic();compareDry(false);patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
+  $('savePatch').onclick=()=>{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(V.patchFile(patch))],{type:'application/json'}))
+    a.download=poly?'volca-keys.voice.json':bass?'volca-bass.voice.json':'monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  $('openPatch').onclick=()=>$('file').click()
+  $('file').onchange=async e=>{
+    const f=e.target.files[0]
+    e.target.value=''
+    if(!f)return
+    try{
+      if(f.size>16384)throw Error()
+      const next=V.read(JSON.parse(await f.text()))
+      panic();compareDry(false);patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
+    }catch{status('Invalid patch. The current sound is unchanged.')}
+  }
+  const strip=$('keys')
+  let whites=0
+  for(const [i,letter] of Array.from(letters).entries()){
+    const k=document.createElement('button'),black=[1,3,6,8,10].includes((9+i)%12)
+    k.classList.toggle('black',black)
+    k.style.left=(whites*100/11-(black?2.8:0))+'%'
+    if(!black)whites++
+    k.textContent=letter.toUpperCase()
+    k.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press(i)}}
+    k.onkeyup=k.onblur=()=>keys.up('key'+i)
+    k.onclick=e=>{if(!e.detail){press(i);setTimeout(()=>keys.up('key'+i),240)}}
+    strip.append(k);notes.push(k)
+  }
+  function press(i){keys.down('key'+i,V.pitchAt(i/17,{...patch,ribbon:'key'}))}
+  function position(e){
+    const rect=strip.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width
+    if(patch.ribbon!=='key')return V.pitchAt(x,patch)
+    const target=notes.slice().sort((a,b)=>b.classList.contains('black')-a.classList.contains('black')).find(k=>{
+      const r=k.getBoundingClientRect()
+      return r.left<=e.clientX&&e.clientX<r.right&&e.clientY<=r.bottom
+    })
+    return V.pitchAt(target?notes.indexOf(target)/17:x,patch)
+  }
+  strip.onpointerdown=e=>{
+    if(!poly&&fingers.size)return
+    const id='strip'+e.pointerId
+    e.preventDefault();strip.setPointerCapture(e.pointerId);fingers.set(e.pointerId,id);keys.down(id,position(e))
+  }
+  strip.onpointermove=e=>{
+    const id=fingers.get(e.pointerId)
+    if(id)keys.move(id,position(e))
+  }
+  strip.onpointercancel=strip.onpointerup=strip.onlostpointercapture=e=>{
+    const id=fingers.get(e.pointerId)
+    if(id){keys.up(id);fingers.delete(e.pointerId)}
+  }
+  for(const part of pads)$(part).onclick=()=>hit(part)
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Escape')return panic()
+    if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+    const i=codes.indexOf(e.code)
+    if(i!==-1){e.preventDefault();press(i)}
+    if(['KeyZ','KeyX'].includes(e.code)&&!$('octave').disabled){
+      const f=$('octave')
+      f.selectedIndex=Math.max(0,Math.min(f.options.length-1,f.selectedIndex+(e.code==='KeyX'?1:-1)))
+      f.dispatchEvent(new Event('input'))
+    }
+    if(/^Digit[123]$/.test(e.code))poly?choices[+e.code.at(-1)-1].click():bass?toggle(+e.code.at(-1)):hit(pads[+e.code.at(-1)-1])
+  })
+  document.addEventListener('keyup',e=>keys.up('key'+codes.indexOf(e.code)))
+  const input=$('input'),enable=$('enable'),channel=$('channel')
+  let connecting=false,attempt=0
+  for(let c=1;c<=16;c++)if(!tribe||c!==10)channel.add(new Option(String(c),c))
+  channel.onchange=panic
+  const link=TribeClock.device('input',{
+    ports:list=>{
+      input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
+      // The port list may arrive before the worklet is installed. Do not
+      // accept a route until both are ready or overwrite a completed selection.
+      input.disabled=connecting||!link.enabled
+      input.value=link.pending?.id||''
+    },
+    receive:e=>{
+      // A controller can send notes while the output device is asleep.
+      // Accept releases, but do not queue attacks for a later burst.
+      if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON'){
+        if(node)panic()
+        return
+      }
+      keys.midi(e.data,+channel.value)
+    },
+    detach:lost=>{panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
+  })
+  function close(){
+    ++attempt
+    connecting=false;link.close();panic();enable.textContent='Enable MIDI'
+  }
+  enable.onclick=async()=>{
+    if(connecting||link.enabled){close();status('MIDI disabled.');return}
+    const ticket=++attempt
+    connecting=true;enable.textContent='Cancel'
+    try{
+      const audio=unlock()
+      if(!await link.enable())return
+      await audio
+      if(ticket!==attempt||!link.enabled)return
+      if(!node)throw Error('Check your audio device.')
+      // The user may be enabling MIDI on an existing, resumed context.
+      await movingClock(ctx,epoch)
+      if(ticket!==attempt||!link.enabled)return
+      connecting=false;input.disabled=false;enable.textContent='Disable MIDI'
+      status(input.options.length>1?(!tribe?'Select a MIDI input.':'Select an input. Channel 10 plays the drums.'):'No MIDI input detected. Connect a keyboard.')
+    }catch(e){if(ticket===attempt){close();status(e.message)}}
+  }
+  input.onchange=async()=>{
+    const id=input.value
+    try{
+      if(!await link.select(id))return
+      status(id?(poly?'MIDI ready. Keys on the selected channel.':bass?'MIDI ready. Bass on the selected channel.':'MIDI ready. Synth on the selected channel and drums on 10.'):'No MIDI input selected.')
+    }catch(e){status(e.message)}
+    input.value=link.selected
+  }
+  window.addEventListener('blur',panic)
+  function disarm(){close();releaseAudio();status('Audio stopped. Reselect MIDI or play a key to resume.')}
+  window.addEventListener('pagehide',disarm)
+  document.addEventListener('freeze',disarm)
+  refresh()
+})()
+</script>
+
+</body>
+</html>

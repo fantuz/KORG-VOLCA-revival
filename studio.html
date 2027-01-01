@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.41</title>
+<title>Volca Revival Studio 2.42</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1433,7 +1433,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.41</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.42</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1442,7 +1442,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
   <a id="followMe" target="_blank" rel="noopener noreferrer" aria-label="Follow me on GitHub">Follow me ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openBass">VOLCA Bass Solo</button><button hidden id="openSolo">MONOTRIBE Solo</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openKeysSolo">VOLCA Keys Solo</button><button hidden id="openBass">VOLCA Bass Solo</button><button hidden id="openSolo">MONOTRIBE Solo</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
 </main>
 <dialog id="preserve" aria-labelledby="preserveHeading">
  <div class="prLine"><h2 id="preserveHeading">Librarian &amp; Preservation</h2><button data-close id="prClose">Close</button></div>
@@ -12738,8 +12738,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.41'
-  document.title='Volca Revival Studio 2.41 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.42'
+  document.title='Volca Revival Studio 2.42 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -14658,6 +14658,8 @@ $('grant').onclick=async()=>{
 }
 $('off').onclick=portsOff
 if(['https:','http:','file:'].includes(location.protocol)){
+  $('openKeysSolo').hidden=false
+  $('openKeysSolo').onclick=()=>window.open('keys-solo.html','_blank','noopener,noreferrer')
   $('openBass').hidden=false
   $('openBass').onclick=()=>window.open('bass.html','_blank','noopener,noreferrer')
   $('openSolo').hidden=false
@@ -19302,6 +19304,10 @@ globalThis.StudioShow=(()=>{
           if(!mark)return
           const entry={id,pass:mark.pass,set:mark.set,song:mark.song,localSong:mark.localSong,bar:mark.bar,scene:mark.scene,
             intendedMs:round(mark.seconds*1000),actualMs:round((frame/ctx.sampleRate-origin)*1000),
+            // Distinguish the rendered frame from time spent waiting for a main-thread callback.
+            wallMs:round(performance.now()-start),audioMs:round((ctx.currentTime-audioStart)*1000),
+            renderedMs:round((frame/ctx.sampleRate-audioStart)*1000),
+            shiftMs:round((mark.frame/ctx.sampleRate-origin-mark.seconds)*1000),
             errorFrames:frame-mark.frame}
           report.markers.push(entry)
           progress({state:'playing',...entry,total:report.expected})
@@ -19333,13 +19339,13 @@ globalThis.StudioShow=(()=>{
               old.graph.output.disconnect()
               old.graph.feedback.disconnect()
             }
-            // Only this immutable rehearsal gets a longer opening queue.
+            // Prepare farther ahead throughout the immutable show. Live edits use a separate scheduler.
             // The first downbeat has the same 180 ms lead in both modes.
             const opening=prepare&&audio<origin+1
             for(let n=0;!finished&&n<(opening?24:8);n++){
               const item=show.order[index]
               let at=origin+shift+item.start+item.map.secondsAt(step*24)
-              if(at>ctx.currentTime+(opening ? .95 : .23))break
+              if(at>ctx.currentTime+(opening ? .95 : prepare ? .48 : .23))break
               if(at<ctx.currentTime){
                 const delta=ctx.currentTime+.08-at
                 at+=delta;shift+=delta;report.retimed++
@@ -19542,6 +19548,7 @@ if(typeof document!=='undefined'){
     '<div id="inventoryNote" role="status"></div><div id="inventoryRows"></div>',
     '<div id="inventoryDateTools" hidden><label>Observation date <input type="date" id="reviewDate"></label> <button id="saveReview">Save private review</button></div>',
     '<p>Keep the same unit aliases. Compare two dated reviews locally. These show observation status only. An unknown entry leaves earlier evidence unresolved.</p>',
+    '<div id="panelObservations"></div>',
     '<button id="openReviews">Compare two reviews…</button><input hidden multiple type="file" id="datedReviews" accept=".json">',
     '<div id="dateNote" role="status"></div><div id="dateRows"></div></details>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
@@ -19603,6 +19610,28 @@ if(typeof document!=='undefined'){
         choice.onchange=()=>{row.startup=choice.value}
         add(line,'span',null,'Working '+row.working+' · Saved '+row.saved+' · '+row.missing+' unknown · '+row.partial+' partial · '+row.conflicts+' conflicts')
       }
+      review.panel=PreservationDrill.panelSheet(review)
+      const panel=$('panelObservations')
+      panel.replaceChildren()
+      for(const [id,positions] of Object.entries(review.panel)){
+        const details=add(panel,'details')
+        add(details,'summary',null,(id==='bass'?'Bass':'Keys')+' · Optional panel observations')
+        add(details,'p',null,'Record coverage for each saved position. Leave undocumented settings unknown. These entries appear in the private dated review only.')
+        const position=add(add(details,'label',null,'Position '),'select')
+        positions.forEach((_,i)=>position.add(new Option('M'+(i+1),i)))
+        const controls=add(details,'div')
+        position.onchange=()=>{
+          const row=positions[+position.value]
+          controls.replaceChildren()
+          for(const label of PreservationDrill.aspects){
+            const choice=add(add(controls,'label',null,label+' '),'select')
+            for(const state of Preservation.states)choice.add(new Option(state,state))
+            choice.value=row[label]
+            choice.onchange=()=>{row[label]=choice.value}
+          }
+        }
+        position.onchange()
+      }
       $('inventorySave').hidden=false
       $('reviewDate').value=''
       $('inventoryDateTools').hidden=false
@@ -19636,6 +19665,7 @@ if(typeof document!=='undefined'){
         const row=add(rows,'details')
         const count=r.slots.filter(v=>v!=='recorded').length
         add(row,'summary',null,r.name+' · Working '+r.working+' · Startup '+r.startup+' · '+count+' saved positions to review')
+        if(r.panel.length)add(row,'p',null,r.panel.join(' · '))
         add(row,'p',null,r.slots.map((s,i)=>(i+1)+' '+s).join(' · '))
       }
     }catch{if(ticket===generation)note.textContent='Choose two valid private reviews from different dates with matching unit aliases. Previous comparison unchanged.'}
@@ -23686,10 +23716,14 @@ globalThis.PreservationDrill=(()=>{
     return {format:'revival-startup/1',units:Object.fromEntries(units.map(r=>[r.id,{alias:r.alias,state:r.startup}]))}
   }
   // Keep date, private aliases and status only. No audio, projects or notes.
+  // Only coverage states, never actual MIDI data, tuning values or device IDs.
+  const aspects=Object.freeze(['Grouping','Waveform','Tuning','Controllers','Motion'])
   function validateReview(file){
     const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-    if(!fields(file,['format','date','units'])||file.format!=='revival-review/1'||
+    const panel=file?.format==='revival-review/2'
+    if(!fields(file,panel?['format','date','units','panel']:['format','date','units'])||
+       (!panel&&file.format!=='revival-review/1')||
        typeof file.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.date)||
        !Number.isFinite(Date.parse(file.date))||new Date(file.date).toISOString().slice(0,10)!==file.date||
        !fields(file.units,R.profiles.map(r=>r[0])))throw Error('Expected a dated seven-unit review.')
@@ -23700,12 +23734,27 @@ globalThis.PreservationDrill=(()=>{
           ![row.working,row.startup,...row.slots].every(s=>P.states.includes(s)))
         throw Error('Invalid observation or slot count.')
     }
+    if(panel){
+      if(!fields(file.panel,['bass','keys']))throw Error('Missing panel observations.')
+      for(const id of ['bass','keys']){
+        const notes=file.panel[id]
+        if(!Array.isArray(notes)||notes.length!==file.units[id].slots.length||
+            Array.from(notes).some(r=>!fields(r,aspects)||!aspects.every(k=>P.states.includes(r[k]))))
+          throw Error('Invalid panel observation.')
+      }
+    }
     if(file.units['monotribe-a'].alias===file.units['monotribe-b'].alias)
       throw Error('Use distinct MONOTRIBE aliases.')
     return file
   }
-  function dated({units},date){
-    return validateReview({format:'revival-review/1',date,units:Object.fromEntries(
+  function panelSheet({units}){
+    return Object.fromEntries(units.filter(r=>['bass','keys'].includes(r.id)).map(r=>[r.id,
+      r.slots.map(()=>Object.fromEntries(aspects.map(k=>[k,'unknown'])))]))
+  }
+  function dated({units,panel},date){
+    const detailed=panel&&Object.values(panel).some(positions=>positions.some(r=>Object.values(r).some(v=>v!=='unknown')))
+    const extra=detailed?{panel:structuredClone(panel)}:{}
+    return validateReview({format:detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
       units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
   }
   function compareDates(a,b){
@@ -23718,12 +23767,19 @@ globalThis.PreservationDrill=(()=>{
       // A later blank does not erase older evidence. A conflict remains visible
       // even if a later review lists every slot as recorded.
       const pair=(one,two)=>one===two?one:one+' → '+two
-      return {name,working:pair(prev.working,next.working),startup:pair(prev.startup,next.startup),
+      const panel=[]
+      if(['bass','keys'].includes(id)&&(a.panel||b.panel)){
+        for(let i=0;i<prev.slots.length;i++)for(const k of aspects){
+          const state=pair(a.panel?.[id][i][k]??'unknown',b.panel?.[id][i][k]??'unknown')
+          if(state!=='unknown')panel.push((i+1)+' '+k+' '+state)
+        }
+      }
+      return {name,panel,working:pair(prev.working,next.working),startup:pair(prev.startup,next.startup),
         slots:prev.slots.map((v,i)=>pair(v,next.slots[i]))}
     })
     return {from:a.date,to:b.date,rows}
   }
-  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates})
+  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,aspects})
 })()
 </script>
 <script>

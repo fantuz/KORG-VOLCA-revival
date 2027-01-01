@@ -1,5 +1,20 @@
 # Independent firmware research
 
+## 1 January 2027 · What a Keys recording can establish
+
+The [volca keys manual](https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf#page=1) describes eight sequence memories and excludes PEAK and TEMPO from recorded knob motion. The [MIDI implementation chart](https://cdn.korg.com/us/support/download/files/d9a276cdfce7ff88c32a38ba6f3ba8aa.pdf#page=1) lists incoming cutoff as CC44. Neither reference establishes which static panel values a particular unit recalls at startup. An [owner discussion](https://www.reddit.com/r/volcas/comments/14nad6v/) even names cutoff as an exception and describes differing recall behaviour. Treat those comments as a question to test. The published controls are a firmer reference for building a player.
+
+| Observation in existing evidence | What remains unknown |
+| --- | --- |
+| A controller log includes CC44 | Whether the instrument received it, recorded motion or saved the change |
+| A video shows motion with an audible sweep | Whether movement came from a live input, an envelope or stored motion |
+| A dated photo shows panel tuning | The values in another slot or after a restart |
+| A saved Solo patch opens in Studio | Hardware board contents, calibration, identity and independent recovery |
+
+For each Keys or Bass unit, match the alias, slot and observation date before comparing records. Keep oscillator grouping, waveform, tuning, incoming controllers and motion separate. A startup record is unit-wide. The [extended review](../workstation/guide-2.42.md#private-recovery-evidence) retains a disagreement and leaves absent evidence unknown. Export both dated files privately. A version 1 review has no observations for these new fields.
+
+A useful next comparison would pair existing, unedited recordings of the same slot at recall and startup with a time-aligned external input log. Check CC44 and PEAK separately. Leave the source unresolved when the panel or MIDI input is outside the recording. No write, reset, firmware transfer or hardware restore was attempted.
+
 ## 1 January 2027 · Compare observations without treating them as memory images
 
 The [volca bass manual](https://cdn.korg.com/us/support/download/files/c8dc45a2465c108921a3bfbcf71e6386.pdf#page=1) describes eight sequence positions. Its [MIDI chart](https://cdn.korg.com/us/support/download/files/5b722ac465bb10f1907528e571968f4e.pdf#page=1) lists slide time, expression and gate time as MIDI-only controls. An [owner report](https://www.sweetwater.com/store/detail/VolcaBass--korg-volca-bass-analog-bass-synth-module-and-sequencer/reviews) distinguishes retained oscillator grouping from other panel choices. Treat that report as a test proposal. The chart establishes received controls, not what a numbered memory stores.

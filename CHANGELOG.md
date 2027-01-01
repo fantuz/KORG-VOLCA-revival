@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 2.42](workstation/guide-2.42.md) · VOLCA Keys Solo
+
+[Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Test results](workstation/results-2.42.md) · [Release and downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.42.0)
+
+- Play three-note chords, switch between six oscillator configurations and save a sound with detune, modulation and delay. The original Keys motion viewer keeps its address.
+- Compare MONOTRIBE Warmth with a level-matched dry voice. Check slide timing on Bass. Resume audio with a fresh note after sleep on all three instruments.
+- Prepare a longer section of a fixed show and compare the scheduled bar, audio frame and wall clock after a stall.
+- Compare dated Bass and Keys observations. Recheck Windows file access after verification. Build both Mac packages alongside Windows, Linux and the offline ZIP in one release workflow.
+
 ## [Studio 2.41](workstation/guide-2.41.md) · Web and validation builds
 
 [Playing guide](workstation/guide-2.41.md) · [Measurements and limits](workstation/results-2.41.md) · [Temporary downloads](workstation/results-2.41.md#validation-downloads) · [Checksums](workstation/SHA256SUMS-2.41.txt)

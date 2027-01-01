@@ -82,6 +82,15 @@ class HandoffTests(unittest.TestCase):
                    event="workflow_dispatch",path=handoff.RUN_FILE,conclusion="success")
         with patch.object(handoff,"gh",return_value=json.dumps(run)):
             self.assertEqual(handoff.identity(1),self.sha)
+        combined = dict(run, event="push", path=".github/workflows/recovery.yml",
+                        head_commit=dict(id=self.sha, message="Studio 2.42 [studio-full] (#1)"))
+        with patch.object(handoff, "gh", return_value=json.dumps(combined)):
+            self.assertEqual(handoff.identity(1), self.sha)
+        for change in (dict(head_commit={}), dict(head_commit=dict(id="b"*40, message="[studio-full]")),
+                       dict(head_commit=dict(id=self.sha, message="unrelated\n[studio-full]")),
+                       dict(head_branch="topic"), dict(event="workflow_dispatch"), dict(conclusion="failure")):
+            with patch.object(handoff, "gh", return_value=json.dumps(dict(combined, **change))), self.assertRaises(ValueError):
+                handoff.identity(1)
         for change in (dict(head_branch="topic"),dict(head_repository=dict(full_name="fork/other")),
                        dict(path="other.yml"),dict(conclusion="failure"),dict(event="push"),dict(id=2)):
             with patch.object(handoff,"gh",return_value=json.dumps(dict(run,**change))),self.assertRaises(ValueError):

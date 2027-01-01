@@ -139,6 +139,7 @@ if(typeof document!=='undefined'){
     '<div id="inventoryNote" role="status"></div><div id="inventoryRows"></div>',
     '<div id="inventoryDateTools" hidden><label>Observation date <input type="date" id="reviewDate"></label> <button id="saveReview">Save private review</button></div>',
     '<p>Keep the same unit aliases. Compare two dated reviews locally. These show observation status only. An unknown entry leaves earlier evidence unresolved.</p>',
+    '<div id="panelObservations"></div>',
     '<button id="openReviews">Compare two reviews…</button><input hidden multiple type="file" id="datedReviews" accept=".json">',
     '<div id="dateNote" role="status"></div><div id="dateRows"></div></details>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
@@ -200,6 +201,28 @@ if(typeof document!=='undefined'){
         choice.onchange=()=>{row.startup=choice.value}
         add(line,'span',null,'Working '+row.working+' · Saved '+row.saved+' · '+row.missing+' unknown · '+row.partial+' partial · '+row.conflicts+' conflicts')
       }
+      review.panel=PreservationDrill.panelSheet(review)
+      const panel=$('panelObservations')
+      panel.replaceChildren()
+      for(const [id,positions] of Object.entries(review.panel)){
+        const details=add(panel,'details')
+        add(details,'summary',null,(id==='bass'?'Bass':'Keys')+' · Optional panel observations')
+        add(details,'p',null,'Record coverage for each saved position. Leave undocumented settings unknown. These entries appear in the private dated review only.')
+        const position=add(add(details,'label',null,'Position '),'select')
+        positions.forEach((_,i)=>position.add(new Option('M'+(i+1),i)))
+        const controls=add(details,'div')
+        position.onchange=()=>{
+          const row=positions[+position.value]
+          controls.replaceChildren()
+          for(const label of PreservationDrill.aspects){
+            const choice=add(add(controls,'label',null,label+' '),'select')
+            for(const state of Preservation.states)choice.add(new Option(state,state))
+            choice.value=row[label]
+            choice.onchange=()=>{row[label]=choice.value}
+          }
+        }
+        position.onchange()
+      }
       $('inventorySave').hidden=false
       $('reviewDate').value=''
       $('inventoryDateTools').hidden=false
@@ -233,6 +256,7 @@ if(typeof document!=='undefined'){
         const row=add(rows,'details')
         const count=r.slots.filter(v=>v!=='recorded').length
         add(row,'summary',null,r.name+' · Working '+r.working+' · Startup '+r.startup+' · '+count+' saved positions to review')
+        if(r.panel.length)add(row,'p',null,r.panel.join(' · '))
         add(row,'p',null,r.slots.map((s,i)=>(i+1)+' '+s).join(' · '))
       }
     }catch{if(ticket===generation)note.textContent='Choose two valid private reviews from different dates with matching unit aliases. Previous comparison unchanged.'}

@@ -71,6 +71,17 @@ class RecoveryTest(unittest.TestCase):
         self.assertFalse((self.root / "result.partial/application").exists())
         self.assertEqual(recovery.restore(self.snapshot, self.digest, self.root / "separate"), self.before)
 
+    @unittest.skipUnless(os.name == "nt", "Windows sharing semantics")
+    def test_final_reader_and_verification_reader_preserve_the_copy(self):
+        final = recovery_fixture.during_copy(self.snapshot, self.digest, self.destination, last_block=True)
+        self.assertEqual(final["bytesAtOpen"], 4)
+        late = recovery_fixture.verification_reader(self.snapshot, self.digest, self.root / "verify-busy")
+        for result in (final, late):
+            self.assertEqual(result["code"], 32)
+            self.assertTrue(result["snapshotPreserved"] and result["partialVerified"])
+            self.assertFalse(result["promoted"])
+        self.assertEqual(recovery.restore(self.snapshot, self.digest, self.root / "clean"), self.before)
+
     def test_reader_appears_while_the_executable_is_streaming(self):
         if os.name == "nt":
             receipt = recovery_fixture.during_copy(self.snapshot, self.digest, self.destination)

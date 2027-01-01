@@ -1,0 +1,47 @@
+.keys{--accent:#ffd180;--mint:#93e3da;background:radial-gradient(ellipse at 50% -20%,#574535,#101012 75%)}
+.keys .shell{background:linear-gradient(145deg,#4a4038,#242526)}
+.keys .rack section{min-width:0;gap:10px}
+.keys .rack h2{font-size:16px}
+.keys .rack .vcf{background:linear-gradient(135deg,#f3ddad,#d0ab6b)}
+.keys .vcf h2{border-color:#90764b}
+.keys .knobs{margin:auto 0;gap:4px;padding-top:3px}
+.keys .knobs label{gap:3px}
+.keys .dial{--d:61px}
+.keys .vcf .dial{--d:73px;--mint:#b13a10}
+.keys .vcf .knobs:last-child .dial{--d:48px}
+.keys .slider{grid-template-columns:7ch minmax(20px,1fr) 4ch}
+.keys #rate+output{text-transform:none;line-height:1.1}
+.keys .slider:has(#rate){grid-template-columns:4ch minmax(20px,1fr) 9ch}
+.keys .slider input{accent-color:#8ad2c5}
+.keys .vcf .slider input{accent-color:#a43813}
+.keys .vcos{display:flex;gap:6px}
+.keys .vcos span{flex:1;padding:5px 0;text-align:center;border-radius:4px;background:#11181a;border:1px solid #4b5554;color:#838f89;font:12px var(--mono)}
+.keys .vcos span.lit{color:#ffdd88;border-color:#ca8948;background:#412d19}
+.keys .pads button[aria-pressed=true]{color:#231b11;background:#ffda91}
+.keys .pads button{border-color:#dcb476;font-size:12px}
+.keys #keys{height:116px}
+.keys .screen div{flex-wrap:wrap;gap:3px}
+.keys #pitch{color:#f9d187;white-space:nowrap}
+@media(max-width:680px){
+ .keys .rack section{padding:9px 6px;gap:6px}
+ .keys .rack select{padding:2px;font-size:11px}
+ .keys .rack label{gap:2px}
+ .keys .slider{grid-template-columns:auto 4ch;height:auto}
+ .keys .slider:has(#rate){grid-template-columns:auto 9ch}
+ .keys .slider input{grid-column:1/-1;grid-row:2}
+ .keys .knobs label{font-size:10px}
+ .keys .dial,.keys .vcf .dial,.keys .vcf .knobs:last-child .dial{--d:45px}
+ .keys .rack h2{font-size:14px;gap:2px}
+ .keys h2 span,.keys .knobs output{font-size:10px}
+ .keys .pads button{padding:4px}
+ .keys .screen div{font-size:10px}
+ .keys .rack select#voice{min-width:92px}
+ .keys .rack label:has(#voice){flex-wrap:wrap}
+ .keys h1{font-size:31px}
+}
+@media(min-width:961px) and (max-height:820px){
+ .keys .rack section{gap:5px;padding:8px 14px}
+ .keys .dial,.keys .vcf .dial{--d:49px}
+ .keys .vcf .knobs:last-child .dial{--d:39px}
+ .keys #keys{height:85px}
+}

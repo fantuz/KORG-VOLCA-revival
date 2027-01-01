@@ -1,5 +1,11 @@
 # Volca Keys · Chord variations
 
+**[Play VOLCA Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)** · [Playing guide and controllers](../workstation/guide-2.42.md) · [Sound checks](../workstation/results-2.42.md)
+
+[![Three notes held in Poly mode on VOLCA Keys Solo](../workstation/keys-2.42.png)](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)
+
+The standalone instrument shares its input and patch controls with the two other Solo instruments. The original [Keys motion viewer](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) remains available for sequence comparisons.
+
 **[Pattern library · 0.5](../librarian/README.md)** keeps the original chord pitches, off-grid timing, ties, explicit rests, tempo division and motion anchors. In the [studio](../librarian/studio.html) follow the cutoff curve on *Afterglow* and inspect its unsaved sequence. Keep the panel notes and incoming expression [alongside the score](../recovery/recall.md).
 
 **[Test firmware 03 · Flux and motion](../firmware/performance.md)** schedules off-grid chord attacks, tied voices, rests, cutoff and delay time together in Thumb code. A seek restores the motion target without replaying a missed chord. Timing and interpolation are experimental. Open the [four-bar listening demo](../firmware/session.html) locally to hear the phrase.

@@ -132,18 +132,50 @@ globalThis.TribeVoice=(()=>{
       }
     }
   }
+  // Keep a dry twin in phase. Estimate loudness over the same blocks, then
+  // crossfade to a bounded RMS match. The comparison never edits the patch.
+  class MatchedVoice{
+    constructor(rate,p){
+      this.warm=new Engine(rate,p)
+      this.dry=new Engine(rate,{...p,warmth:0})
+      this.buf=new Float32Array(128)
+      this.rate=rate;this.target=this.mix=this.a=this.b=0;this.gain=1
+    }
+    command(e){
+      if(typeof e.bypass==='boolean'){this.target=+e.bypass;return}
+      this.warm.command(e)
+      this.dry.command(e.patch?{patch:{...e.patch,warmth:0}}:e)
+      if(e.panic){this.a=this.b=0;this.gain=1}
+    }
+    render(out){
+      if(this.buf.length!==out.length)this.buf=new Float32Array(out.length)
+      const dry=this.buf
+      this.warm.render(out);this.dry.render(dry)
+      let a=0,b=0
+      for(let i=0;i<out.length;i++){a+=out[i]*out[i];b+=dry[i]*dry[i]}
+      const smooth=1-Math.exp(-out.length/(this.rate*.2))
+      this.a+=smooth*(a/out.length-this.a);this.b+=smooth*(b/out.length-this.b)
+      const gain=this.b>1e-7&&this.a>1e-7?Math.min(2,Math.max(.5,Math.sqrt(this.a/this.b))):1
+      const ramp=1/(this.rate*.015),trim=1/(this.rate*.03)
+      for(let i=0;i<out.length;i++){
+        this.mix+=Math.max(-ramp,Math.min(ramp,this.target-this.mix))
+        this.gain+=trim*(gain-this.gain)
+        if(this.mix)out[i]+=this.mix*(Math.max(-.95,Math.min(.95,dry[i]*this.gain))-out[i])
+      }
+    }
+  }
   function worklet(){
-    return Engine.toString()+`
+    return Engine.toString()+'\n'+MatchedVoice.toString()+`
       class Voice extends AudioWorkletProcessor {
         constructor(options){
           super()
-          this.engine=new Engine(sampleRate,options.processorOptions)
+          this.engine=new MatchedVoice(sampleRate,options.processorOptions)
           this.port.onmessage=e=>this.engine.command(e.data)
         }
         process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
       }
       registerProcessor('tribe-voice',Voice)`
   }
-  return {defaults,menus,patches,mapping,validate,read,pitchAt,keys,Engine,worklet,patchFile}
+  return {defaults,menus,patches,mapping,validate,read,pitchAt,keys,Engine,MatchedVoice,worklet,patchFile}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
