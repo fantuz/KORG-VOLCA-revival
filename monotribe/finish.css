@@ -1,0 +1,36 @@
+/* A screen-print inspired by the yellow MONOTRIBE V2 overlay. */
+#tribeYellow,#rackPlayer #tribeYellow{display:inline-flex;align-items:center;gap:7px;background:#222429;color:#fff2c9;border:1px solid #716951;box-shadow:0 2px #1115;padding:6px 10px;letter-spacing:.03em;white-space:nowrap;font:600 13px system-ui,sans-serif}
+#tribeYellow:before{content:"";width:12px;height:12px;border-radius:50%;background:#ffda1a;box-shadow:inset 0 1px 1px #fff9,0 0 0 1px #0008}
+#tribeYellow[aria-pressed=true],#rackPlayer #tribeYellow[aria-pressed=true]{background:#ffdc28;color:#191910;border-color:#181918;box-shadow:inset 0 0 0 2px #ffe980,0 2px #1116}
+#tribeYellow[aria-pressed=true]:before{background:#202022;box-shadow:inset 0 0 0 3px #191919,inset 0 0 0 5px #ffdc28}
+#rackPlayer:not([data-face=monotribe]) #tribeYellow{display:none}
+body[data-tribe-finish=yellow]{--yellow-panel:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(116deg,#ffe641,#ffd900 52%,#f7c400);--carbon:#1d1e20}
+.monotribe[data-tribe-finish=yellow] .shell{background:var(--yellow-panel);color:var(--carbon);border:5px solid #18191a;box-shadow:0 1px #595a5a,inset 0 2px #fff9,inset 0 -3px #ad8402,0 22px 48px #000a}
+.monotribe[data-tribe-finish=yellow] :is(.top p,.shell label,.shell h2,.shell h2 span,#range,.tips,.tips kbd,.knobs output){color:var(--carbon);border-color:var(--carbon)}
+.monotribe[data-tribe-finish=yellow] .shell h1 b{background:#191a1d;color:#ffdc21;border-color:#191a1d}
+.monotribe[data-tribe-finish=yellow] .rack{background:#26251d;border:2px solid #26251d;gap:2px}
+.monotribe[data-tribe-finish=yellow] .shell .rack section{background:linear-gradient(116deg,#ffe536,#ffda00 74%,#f7cf00)}
+.monotribe[data-tribe-finish=yellow] .shell .rack section.vcf{background:linear-gradient(145deg,#fff195,#ffdf36 60%)}
+.monotribe[data-tribe-finish=yellow] .rack h2{border-bottom:2px solid var(--carbon);letter-spacing:.14em}
+.monotribe[data-tribe-finish=yellow] .rack .dial:before{background:radial-gradient(circle at 36% 25%,#515257,#282a2d 42%,#101113 77%);box-shadow:inset 0 2px 1px #fff4,0 4px 6px #5d46058a}
+.monotribe[data-tribe-finish=yellow] .playing{border-top:2px solid #242527}
+.monotribe[data-tribe-finish=yellow] #keys{background:#16171b;box-shadow:0 1px #fff7}
+.monotribe[data-tribe-finish=yellow] .shell #dryMatch:not([aria-pressed=true]){background:#28292b;color:#fff5c8;border-color:#0b0c0e}
+.monotribe[data-tribe-finish=yellow] .rack .slider input{accent-color:#202020}
+.monotribe[data-tribe-finish=yellow] .shell :focus-visible{outline-color:#6a2dab}
+[data-tribe-finish=yellow] .machine{border:4px solid #151719;background:var(--yellow-panel);box-shadow:0 1px #57585a,0 20px 45px #0007}
+[data-tribe-finish=yellow] .machine .transport{background:var(--yellow-panel);border-bottom:3px solid #18191b}
+[data-tribe-finish=yellow] .machine .transport :is(h1,.caption,.cap),[data-tribe-finish=yellow] .machine .ribbonPanel :is(h2,.cap,.ribbonFoot,label){color:var(--carbon);text-shadow:none}
+[data-tribe-finish=yellow] .machine .transport h1:after{background:#1e2020}
+[data-tribe-finish=yellow] .machine .ribbonPanel{background:var(--yellow-panel);border-bottom:2px solid var(--carbon)}
+[data-tribe-finish=yellow] .machine .ribbonPanel select{color:#f2f0e9}
+[data-tribe-finish=yellow] .machine .ribbonPanel button:disabled{opacity:.75}
+[data-tribe-finish=yellow] .machine .sequencer{background:#252627;margin:5px;border-radius:4px}
+[data-tribe-finish=yellow] .machine .timeline{border-top:5px solid #fcd415}
+[data-tribe-finish=yellow] .machine #edit{border-left:2px solid #fcda19}
+[data-tribe-finish=yellow] #rackPlayer[data-face=monotribe]{--accent:#ffdc28;--aqua:#ffed8d}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe]{background:var(--yellow-panel);padding:12px;border:3px solid #111317;border-radius:8px}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe] .rackTools b{color:var(--carbon)}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe] .rackDials label{background:#282827;color:#fef7d9}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe] .controlDesk{background:#151819}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe] .rackWatch{color:var(--carbon)}

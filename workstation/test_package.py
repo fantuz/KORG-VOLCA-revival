@@ -31,9 +31,9 @@ class PackageTests(unittest.TestCase):
                     "Intel-2.11-vs-2.12.json", "Intel-repeat-2.11-vs-2.12.json", "Repeat-2.11-vs-2.12.json", "Hosted-2.11-vs-2.12.json", "Windows-2.11-vs-2.12.json", "Rehearsal-2.12.json", "output-check.md", "queued-phrases.md", "coverage_compare.md",
                     "Intel-2.10-vs-2.11.json", "Intel-repeat-2.10-vs-2.11.json", "Repeat-2.10-vs-2.11.json", "Hosted-2.10-vs-2.11.json", "Windows-2.10-vs-2.11.json", "Rehearsal-2.11.json", "late-additions.md", "clock-stability.md", "reconnect.md", "coverage_review.md",
                     "Intel-2.7-vs-2.8.json", "Windows-2.7-vs-2.8.json", "Hosted-2.7-vs-2.8.json", "Repeat-2.7-vs-2.8.json", "first-audio.md", "stalls-2.9.md", "service_history.md", "install_check.md", "README.md", "distribution.md",
-                    "restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html", "solo.html", "bass.html", "keys-solo.html", "beats.html",
+                    "restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html", "solo.html", "bass.html", "keys-solo.html", "beats.html", "kick-solo.html", "nubass.html", "drum.html",
                     "native.md", "ribbon-relay.png", "monotribe-scenes.md", "monotribe-original.md", "mac-timing-2.27.md", "mac-timing-2.28.md", "mac-timing-2.29.md", "guide-2.29.md", "active-step-2.29.png",
-                    "guide-2.49.md", "guide-2.48.md", "guide-2.47.md", "guide-2.46.md", "guide-2.45.md", "guide-2.44.md", "guide-2.43.md", "guide-2.42.md", "guide-2.41.md", "guide-2.40.md", "guide-2.39.md", "guide-2.38.md", "guide-2.37.md", "guide-2.36.md", "guide-2.35.md", "guide-2.34.md", "guide-2.33.md", "guide-2.32.md", "guide-2.31.md", "ranges-2.31.png", "ranges-2.31.json", "mac-timing-2.31.md",
+                    "guide-2.50.md", "guide-2.49.md", "guide-2.48.md", "guide-2.47.md", "guide-2.46.md", "guide-2.45.md", "guide-2.44.md", "guide-2.43.md", "guide-2.42.md", "guide-2.41.md", "guide-2.40.md", "guide-2.39.md", "guide-2.38.md", "guide-2.37.md", "guide-2.36.md", "guide-2.35.md", "guide-2.34.md", "guide-2.33.md", "guide-2.32.md", "guide-2.31.md", "ranges-2.31.png", "ranges-2.31.json", "mac-timing-2.31.md",
                     "guide-2.30.md", "compare-2.30.png", "mac-timing-2.30.md",
                     "monotribe-recovery.md", "guide-2.28.md", "scene-take-2.28.png", "calibration.md", "monotribe-studio.md", "monotribe-overdub.md",
                     "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "timing_compare.md", "Controller-study.mid",
@@ -62,8 +62,11 @@ class PackageTests(unittest.TestCase):
                 if not url.startswith(("https://", "#")):
                     path, query, mode = url.partition("#")[0].partition("?")
                     if query:
-                        self.assertEqual(path, "studio.html")
-                        self.assertIn(mode, modes)
+                        if mode == "finish=yellow":
+                            self.assertIn(path, {"solo.html","monotribe.html"})
+                        else:
+                            self.assertEqual(path, "studio.html")
+                            self.assertIn(mode, modes)
                     self.assertIn(path, payload.keys(), msg=f"{name} links to missing {path}")
 
     def test_companion_navigation_works_after_extraction(self):
@@ -77,6 +80,9 @@ class PackageTests(unittest.TestCase):
                 for link in links:
                     if not link.startswith(("https://", "#")):
                         self.assertIn(link.partition("#")[0], list(payload))
+        for kind, title in (("kick", "Kick"), ("nubass", "NuBass"), ("drum", "Drum")):
+            name = "kick-solo.html" if kind == "kick" else kind + ".html"
+            self.assertEqual((bundle.SITE.parent / name).read_text(encoding="utf-8"), bundle.player(kind, title))
         self.assertIn(b'href="studio.html#librarian"', payload["fm.html"])
         self.assertIn(b'href="virtual-restore.md"', payload["restore.html"])
         self.assertIn(b"](coverage_map.md)", payload["librarian.md"])

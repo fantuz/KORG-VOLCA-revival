@@ -1,13 +1,13 @@
 'use strict'
-// Hear a single 4/4 destination without committing a change, advancing the
+// Hear a single arrangement bar without committing a change, advancing the
 // transport or opening a MIDI output. Each audition owns its audio source.
 globalThis.SceneCue=(()=>{
-  async function prepare(ctx,p,scene,bpm=p.bpm){
-    const q=Score.snapshot(p)
-    q.scene=scene;q.chaining=false;q.bpm=bpm;delete q.timing
-    const blob=await StudioMix.render(q,-1,1,1)
+  const range=KickCapture.range
+  async function prepare(ctx,p,scene,bpm=p.bpm,occurrence=0){
+    const {q,bar,time,seconds,meter}=range(p,scene,bpm,occurrence)
+    const blob=await StudioMix.render(q,-1,bar,bar)
     const buffer=await ctx.decodeAudioData(await blob.arrayBuffer())
-    return {buffer,seconds:240/bpm}
+    return {buffer,seconds,meter,bar,time}
   }
   function source(ctx,output,clip,repeat=false){
     const node=ctx.createBufferSource()
@@ -36,9 +36,10 @@ globalThis.SceneCue=(()=>{
       const r=FMCapture.slot(p,j,i)
       return r?(p.fmTakes.indexOf(r)+1)+'/'+(j-r.at+1):'–'
     }))
+    if(p.kickSolo)row('Kick',scenes.map((_,i)=>i===p.kickSolo.scene?'Solo':'–'))
     target.replaceChildren(table)
   }
-  return {prepare,source,overview}
+  return {range,prepare,source,overview}
 })()
 ;(()=>{
   const dialog=$('soloReview'),status=$('soloStatus'),stop=$('soloStop')
@@ -75,7 +76,7 @@ globalThis.SceneCue=(()=>{
       sceneNode=SceneCue.source(owner,monitorBus,clip)
       $('soloHear').textContent='Stop destination'
       sceneNode.onended=()=>{if(sceneId===id)stopScene()}
-      status.textContent='Proposed scene '+S.letters[scene]+' · one 4/4 bar with tail. Project unchanged.'
+      status.textContent='Proposed scene '+S.letters[scene]+' · bar '+clip.bar+' · '+clip.meter+' with tail. Project unchanged.'
     }catch{if(id===sceneId){stopScene();status.textContent='Could not preview this destination.'}}
   }
   function interrupted(){if(watched&&watched.state!=='running')cancel()}

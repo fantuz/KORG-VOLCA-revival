@@ -1,5 +1,25 @@
 # Independent firmware research
 
+## Studio 2.50 · What a Drum transfer can cover
+
+The [community firmware’s transfer notes](https://github.com/hj-oja/vdcf/blob/3a302eca6543febaa8db9bce133413cfcf6d006c/README.md#L225-L269) describe item-by-item verification. A later error can leave the earlier items replaced. This is specific to that documented custom build. Keep the exact firmware artifact, build identifier, transfer type, unit label and original before-state evidence separate. A release label alone can be ambiguous. See [community provenance](community.md).
+
+| Scope in those notes | Items represented | What remains outside that scope |
+| --- | --- | --- |
+| CPRT | One selected timbre | Triggers, motion and the other parts. A polyphonic group can mask the member's actual timbre. |
+| CKIT, CPRG, CALL | Edited kit, program or the pair in that order | Other saved slots |
+| MKIT, MPRG, MALL | Sixteen saved kits, sixteen saved programs or both banks in that order | Unsaved edits, globals, boot code, calibration and firmware |
+
+If the first program fails during MALL, treat all sixteen kits as potentially replaced. Record the stopping item separately from the unreached suffix. Neither a header error nor a lost connection identifies a completed prefix reliably. The [paper rehearsal](drum_transfer.py) accepts explicit item stops and confirmed completion only. It deliberately rejects unknown boundaries. The [test](test_drum_transfer.py) uses invented slot labels, exercises 69 stop positions across seven scopes and checks restoration of each prefix from its own prior copy. Run `python -m unittest recovery.test_drum_transfer` or `python -m recovery.drum_transfer`. No audio, MIDI, hardware or vendor file is needed. This does not establish physical rollback. Never feed SYNC data to an audio monitor or the dry-strike comparison.
+
+### Corroboration and observation limits
+
+- [KORG Drum 1.14](https://www.korg.com/us/support/download/software/0/809/4244/) documents single-channel note handling and song position fixes. The earlier 1.11 notes cover CC assignments. Record the channel mode and a physical part number along with any MIDI OUT observation. A [mirrored instruction sheet](https://uglyduck.vajn.icu/Korg_Volca_FM/fw/docs/volca_drum_firmware_update_EN_0114.pdf) identifies a filename. An exact search did not yield an independent matching SHA-256 for the complete 1.14 WAV.
+- [KORG NuBass 1.07](https://www.korg.com/us/support/download/software/0/820/4364/) distinguishes the return to local tempo from 1.06 Active Sensing and 1.04 song position changes. Incoming 0xFE and 0xF2 observations on an OUT kit cannot establish how the instrument receives or acts on those messages. The existing [independent WAV match](fingerprints.md) concerns a file.
+- The [US MONOTRIBE 2.11 distribution](https://www.korg.com/us/support/download/software/0/310/1473/) and [Japanese distribution](https://www.korg.com/jp/support/download/software/0/310/652/) have different containers. The [inventory](catalog.json#L310-L360) records a 1,803,648-byte M4A and a 9,828,404-byte WAV. Neither exact payload digest search located an independent match this round. Different encodings cannot be compared by file hash to infer device content. A yellow overlay, panel preference or MIDI profile supplies no OS evidence.
+
+For hardware observations use two labeled, isolated passes with the same channel, duration and travel. Store aggregate differences separately from the original reports. An absent field in an older observation is unknown. A session with no events does not prove a hardware limitation. No interface, unit, firmware update, physical backup or restore was exercised.
+
 ## Studio 2.49 · Three distinct checks for Kick 1.05
 
 | Question | Evidence | Remaining uncertainty |

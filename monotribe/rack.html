@@ -2,6 +2,14 @@
       <label>Wave<select id="wave"></select></label><label>Octave<select id="octave"></select></label>
       <div class="knobs" data-knobs="noise,glide"></div>
     </section>
+    <section><h2>VCA <span>Out</span></h2>
+      <div class="screen">
+        <canvas id="scope" width="460" height="108" aria-label="Live voice waveform"></canvas>
+        <div><span id="power">STANDBY</span><strong id="pitch">—</strong></div>
+      </div>
+      <label>Envelope<select id="env"></select></label>
+      <div class="knobs" data-knobs="level,drums"></div>
+    </section>
     <section class="vcf"><h2>VCF <span>12 dB / oct</span></h2>
       <div class="knobs" data-knobs="cutoff,peak"></div>
       <label class="slider">Warmth <input type="range" id="warmth" min="0" max="100"><output for="warmth"></output></label>
@@ -12,12 +20,4 @@
       <label>Wave<select id="mod"></select></label><label>Mode<select id="mode"></select></label>
       <label>Target<select id="target"></select></label>
       <div class="knobs" data-knobs="rate,depth"></div>
-    </section>
-    <section><h2>VCA <span>Out</span></h2>
-      <div class="screen">
-        <canvas id="scope" width="460" height="108" aria-label="Live voice waveform"></canvas>
-        <div><span id="power">STANDBY</span><strong id="pitch">—</strong></div>
-      </div>
-      <label>Envelope<select id="env"></select></label>
-      <div class="knobs" data-knobs="level,drums"></div>
     </section>

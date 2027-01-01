@@ -45,6 +45,23 @@ class RestartAfterReader(TestCase):
         self.assertTrue(follow["projectPreserved"])
         self.assertEqual(follow["owners"], [{"state": "unknown"}])
 
+    def test_unexpected_reader_in_either_clear_window_preserves_denial_and_observes_again(self):
+        for phase in ("before-control", "after-control"):
+            for code in (5, 32, 33):
+                out = StringIO()
+                with patch.object(fixture.guard, "release_samples", return_value={"codes": [0, code]}), \
+                        patch.object(fixture.file_users, "snapshot", return_value={"state": "unknown"}) as snap, \
+                        patch.object(fixture.guard, "quiet_samples", return_value={"codes": [0, 32, 0]}), \
+                        redirect_stdout(out), self.assertRaisesRegex(ValueError, "outside controlled"):
+                    fixture.restart_samples(Path("program"), 0, "reopen-final", phase)
+                rows = list(map(json.loads, out.getvalue().splitlines()))
+                self.assertEqual(rows[0]["denied"]["codes"], [0, code])
+                self.assertEqual(rows[0]["phase"], phase)
+                self.assertEqual(snap.call_count, int(code != 5))
+                if code != 5:
+                    self.assertEqual(rows[1]["later"]["codes"], [0, 32, 0])
+                    self.assertEqual(rows[1]["snapshot"]["state"], "unknown")
+
     def test_four_new_controls_retain_original_refusals(self):
         result = self.trial()
         self.assertTrue(result["preserved"])

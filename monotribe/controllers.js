@@ -90,11 +90,11 @@ globalThis.MidiDesk=(()=>{
   // Aggregate observations only. Never retain SysEx, MIDI IDs, event order,
   // wall-clock timestamps or a performance that could be replayed.
   function fingerprint(meta){
-    const report={format:'studio-midi-observation/1',...meta,channels:{},clock:0,start:0,stop:0,continue:0,position:{count:0}}
+    const report={format:'studio-midi-observation/1',...meta,channels:{},clock:0,start:0,stop:0,continue:0,activeSense:0,position:{count:0}}
     function add(data){
       const [s,k,v]=data
       if(data.length===1){
-        const key={248:'clock',250:'start',251:'continue',252:'stop'}[s]
+        const key={248:'clock',250:'start',251:'continue',252:'stop',254:'activeSense'}[s]
         if(key)report[key]++
         return
       }
@@ -116,7 +116,50 @@ globalThis.MidiDesk=(()=>{
     }
     return {report,add}
   }
-  return {spec,create,fingerprint,shape}
+  function observation(r){
+    const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=4294967295
+    const keys=['format','model','port','unit','firmware','kit','channels','clock','start','continue','stop']
+    if(!shape(r,keys.concat(Object.hasOwn(r??{},'activeSense')?['activeSense']:[],Object.hasOwn(r??{},'position')?['position']:[]))||
+       r.format!=='studio-midi-observation/1'||!['keys','beats','fm','monotribe','kick','bass','nubass','drum'].includes(r.model)||
+       ![r.port,r.unit,r.firmware,r.kit].every(short)||![r.clock,r.start,r.continue,r.stop].every(count)||!plain(r.channels))
+      throw Error('Choose an exported hardware observation.')
+    const valid=(n,min,max)=>String(+n)===n&&Number.isInteger(+n)&&+n>=min&&+n<=max
+    const range=(row,n)=>shape(row,['min','max','count'])&&count(row.count)&&row.count>0&&
+      count(row.min)&&count(row.max)&&row.min<=row.max&&row.max<=n
+    if(r.activeSense!==undefined&&!count(r.activeSense))throw Error('Invalid sensing count.')
+    if(r.position!==undefined&&!(shape(r.position,['count'])&&r.position.count===0)&&!range(r.position,16383))
+      throw Error('Invalid position summary.')
+    for(const [ch,x] of Object.entries(r.channels)){
+      if(!valid(ch,1,16)||!plain(x)||!shape(x,['notes','releases','bends','cc',...(x.notes?['low','high']:[])])||
+         ![x.notes,x.releases,x.bends].every(count)||x.notes&&(!seven(x.low)||!seven(x.high)||x.low>x.high)||
+         !plain(x.cc)||Object.entries(x.cc).some(([cc,v])=>!valid(cc,0,127)||!range(v,127)))
+        throw Error('Invalid observed channel.')
+    }
+    return r
+  }
+  function compare(a,b){
+    function fields(raw){
+      const r=observation(raw),m=new Map()
+      for(const k of ['model','unit','firmware','kit','port','clock','start','continue','stop'])m.set(k,String(r[k]??'–'))
+      const describe=x=>x.count?x.min+'–'+x.max+' ×'+x.count:'0'
+      m.set('activeSense',String(r.activeSense??'unreported'))
+      m.set('position',r.position?describe(r.position):'unreported')
+      for(const [ch,row] of Object.entries(r.channels)){
+        const prefix='Ch '+ch+' '
+        m.set(prefix+'notes',row.notes?row.low+'–'+row.high+' ×'+row.notes:'0')
+        m.set(prefix+'releases',String(row.releases));m.set(prefix+'bends',String(row.bends))
+        for(const [cc,v] of Object.entries(row.cc))m.set(prefix+'CC '+cc,describe(v))
+      }
+      return m
+    }
+    const left=fields(a),right=fields(b),changes=[]
+    for(const key of new Set([...left.keys(),...right.keys()])){
+      const before=left.get(key)??'unseen',after=right.get(key)??'unseen'
+      if(before!==after)changes.push({key,before,after})
+    }
+    return {format:'studio-observation-comparison/1',changes}
+  }
+  return {spec,create,fingerprint,shape,observation,compare}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.MidiDesk
 if(typeof document!=='undefined'){
@@ -154,6 +197,10 @@ if(typeof document!=='undefined'){
           <button data-scan>Start observation</button><button data-report disabled>Export observations</button>
         </div>
         <div data-observed>No observations yet.</div>
+        <div class="deskLine"><button data-load-a>Open reference A</button><input type="file" hidden data-obs-a accept=".json">
+          <button data-load-b disabled>Compare file B</button><input type="file" hidden data-obs-b accept=".json">
+          <button data-compare-current>Compare stopped observation</button><button data-diff disabled>Save differences</button></div>
+        <div data-compared role="status">Compare two local reports. Unseen means absent from this observation.</div>
       </details>`
     watch.after(ui)
     const el=k=>ui.querySelector('[data-'+k+']'),hint=s=>el('hint').textContent=s
@@ -179,6 +226,7 @@ if(typeof document!=='undefined'){
         lines.push('Ch '+ch+' · '+row.notes+' on / '+row.releases+' off · '+row.bends+' bends'+(counts.length?' · '+counts.join(' · '):''))
       }
       if(r.clock||r.start||r.stop||r.continue)lines.push('Clock '+r.clock+' · Start '+r.start+' · Continue '+r.continue+' · Stop '+r.stop)
+      if(r.activeSense)lines.push('Active Sensing ×'+r.activeSense)
       if(r.position.count)lines.push('Song position ['+r.position.min+'–'+r.position.max+'] ×'+r.position.count)
       el('observed').textContent=r.port+' · '+(active?'Listening':'Stopped')+'\n'+(lines.join('\n')||'No supported messages observed.')
     }
@@ -279,6 +327,38 @@ if(typeof document!=='undefined'){
       active=true;el('scan').textContent='Stop observation';el('report').disabled=true;report()
     }
     el('report').onclick=()=>MidiDesk.save(model+'-observed-midi.json',observation.report)
+    let baseline,second,diff,reading=0
+    function compareWith(next){
+      if(!baseline)throw Error('Open a reference observation first.')
+      const result=MidiDesk.compare(baseline,next)
+      second=next;diff=result
+      el('compared').textContent=result.changes.length?result.changes.map(x=>x.key+' · '+x.before+' → '+x.after).join('\n'):
+        'Same reported counts, labels and ranges. Device identity is unknown.'
+      el('diff').disabled=false
+    }
+    for(const side of ['a','b']){
+      el('load-'+side).onclick=()=>el('obs-'+side).click()
+      el('obs-'+side).onchange=async e=>{
+        const f=e.target.files[0],id=++reading;e.target.value=''
+        if(!f)return
+        try{
+          if(f.size>262144)throw Error('Observation file too large.')
+          const r=MidiDesk.observation(JSON.parse(await f.text()))
+          if(id!==reading)return
+          if(side==='a'){
+            baseline=r;second=diff=null
+            el('diff').disabled=true;el('load-b').disabled=false
+            el('compared').textContent='Reference · '+r.model+' '+(r.unit||r.port)+' · Open B or use the stopped observation.'
+          }else compareWith(r)
+        }catch(err){if(id===reading)el('compared').textContent=err instanceof SyntaxError?'Invalid observation file.':err.message}
+      }
+    }
+    el('compare-current').onclick=()=>{
+      reading++
+      if(active||!observation){el('compared').textContent='Capture and stop an observation first.';return}
+      try{compareWith(observation.report)}catch(e){el('compared').textContent=e.message}
+    }
+    el('diff').onclick=()=>{if(diff&&second)MidiDesk.save(model+'-comparison.json',diff)}
     render();loadBank()
     return {process,reset,profile,apply,spec,ui,rearm:()=>{core.reset();render()},forgetPort:()=>{lastPort=''},get armed(){return core.armed}}
   }

@@ -247,7 +247,7 @@ class InstallTests(unittest.TestCase):
         (source / "docs/Prism-Circuit.mid").write_bytes(b"prism")
         (source / "desktop").mkdir()
         (source / "desktop/package.json").write_text(json.dumps(dict(version=pack.VERSION)))
-        for resource in ["studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "docs/beats.html", "desktop/solo_wake.cjs", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
+        for resource in ["studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "docs/beats.html", "docs/kick-solo.html", "docs/nubass.html", "docs/drum.html", "desktop/solo_wake.cjs", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
             (source / resource).write_text(resource)
         self.enterContext(patch.object(pack, "ROOT", source))
         self.enterContext(patch.object(checks, "check_runner", return_value=upgrade.WINDOWS))
@@ -320,7 +320,7 @@ class InstallTests(unittest.TestCase):
             (target / checks.WIN_EXE).touch()
             (target / "unins000.exe").touch()
             (app / "package.json").write_text(json.dumps(dict(version=self.registration)))
-            for item in ["studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "docs/beats.html", "desktop/solo_wake.cjs", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
+            for item in ["studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "docs/beats.html", "docs/kick-solo.html", "docs/nubass.html", "docs/drum.html", "desktop/solo_wake.cjs", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
                 (app / Path(item).name).write_text(item)
             if path.name == old:
                 (app / "studio.html").write_text("NOTICE.md")
@@ -523,6 +523,16 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(read.call_count, 6)
         with patch.object(Path, "read_text", return_value="invalid"), self.assertRaises(ValueError):
             setup_steps.read_exit_stamp(marker)
+
+    def test_delayed_exit_stamp_keeps_the_original_timestamp(self):
+        with patch.object(Path, "read_text", side_effect=[PermissionError()] * 5 + ["12345"]), \
+                patch.object(setup_steps.time, "sleep") as pause:
+            self.assertEqual(setup_steps.read_exit_stamp(Path("only-the-driver-stamp")), 12345)
+        self.assertEqual([call.args[0] for call in pause.call_args_list], [.01, .02, .04, .08, .16])
+        with patch.object(Path, "read_text", side_effect=FileNotFoundError()), \
+                patch.object(setup_steps.time, "sleep") as pause, self.assertRaises(FileNotFoundError):
+            setup_steps.read_exit_stamp(Path("only-the-driver-stamp"))
+        pause.assert_not_called()
 
     def test_observer_rechecks_only_roles_still_busy(self):
         self.read_probe.side_effect = [32, 0, 33, 32, 0, 0]
@@ -1575,7 +1585,7 @@ class InstallTests(unittest.TestCase):
         for changed in (False, True):
             with ZipFile(path, "w") as z:
                 z.writestr("Studio/" + checks.WIN_EXE, b"placeholder")
-                for src in ("studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "docs/beats.html", "desktop/solo_wake.cjs", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
+                for src in ("studio.html", "docs/monotribe.html", "docs/solo.html", "docs/bass.html", "docs/keys-solo.html", "docs/beats.html", "docs/kick-solo.html", "docs/nubass.html", "docs/drum.html", "desktop/solo_wake.cjs", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
                     data = (pack.ROOT / src).read_bytes()
                     if changed and src == "desktop/main.cjs":
                         data += b"!"

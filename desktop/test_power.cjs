@@ -22,7 +22,7 @@ async function launch(platform='darwin',mode='normal',files={}){
         return StudioBenchmark.matchedPlan(platform,'arm64')
       if(expression==='StudioBenchmark.liveWindow'){history.push(['trace',held.size]);return []}
       const rehearsal=expression.match(/^StudioBenchmark\.rehearse\((.+)\)$/)
-      if(rehearsal)history.push(['probe',held.size,JSON.parse(rehearsal[1]).buffer])
+      if(rehearsal)history.push(['probe',held.size,JSON.parse(rehearsal[1]).buffer,JSON.parse(rehearsal[1]).cycles])
       else if(expression.startsWith('StudioBenchmark.'))history.push(['probe',held.size])
       return false
     }
@@ -44,6 +44,7 @@ async function launch(platform='darwin',mode='normal',files={}){
   }
   const env=mode==='install'?{STUDIO_INSTALL_CHECK:'1'}:{STUDIO_LONG_MODE:'balanced'}
   if(['before','after'].includes(mode))env.STUDIO_BUFFER_CONTROL=mode
+  if(mode==='short'){env.STUDIO_BUFFER_CONTROL='before';env.STUDIO_SHORT_PAIR='1'}
   const readFileSync=(path,encoding)=>{
     assert.equal(encoding,'utf8')
     const file=require('node:path').basename(path)
@@ -147,6 +148,9 @@ test('Mac packaging checks hold during muted measurements and skip installation-
   assert.equal(history.filter(x=>x[0]==='probe'&&x[1]===1).length,10)
   assert.deepEqual(history.filter(x=>x[0]==='trace'),[['trace',1]])
   assert.deepEqual((await launch('darwin','install')).history,[])
+  const both=await launch('darwin','short')
+  assert.deepEqual(both.history.filter(x=>x[0]==='probe'&&x[2]).map(x=>x.slice(2)),
+    [['interactive',1],['playback',1],['playback',8],['interactive',8]])
   for(const order of ['before','after']){
     const paired=await launch('darwin',order)
     const long=paired.history.filter(x=>x[0]==='probe'&&x[2])

@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.49.0'
+const releaseVersion = '2.50.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -38,8 +38,10 @@ const soloURL = pathToFileURL(join(__dirname, 'solo.html')).href
 const beatsURL = pathToFileURL(join(__dirname, 'beats.html')).href
 const keysURL = pathToFileURL(join(__dirname, 'keys-solo.html')).href
 const bassURL = pathToFileURL(join(__dirname, 'bass.html')).href
+const players = new Set([liveURL, soloURL, beatsURL, keysURL, bassURL,
+  ...['kick-solo.html','nubass.html','drum.html'].map(name=>pathToFileURL(join(__dirname,name)).href)])
 async function openLive(target=liveURL) {
-  if (target!==liveURL && target!==soloURL && target!==bassURL && target!==keysURL && target!==beatsURL) return
+  if (!players.has(target)) return
   const companion=companions.get(target)
   if (companion && !companion.isDestroyed()) {
     companion.show()
@@ -56,7 +58,7 @@ async function openLive(target=liveURL) {
   companions.set(target,secondary)
   const web = secondary.webContents
   function focusStudio(url) {
-    if (!smoke && (url===liveURL || url===soloURL || url===bassURL || url===keysURL || url===beatsURL))
+    if (!smoke && players.has(url))
       return openLive(url).catch(() => dialog.showErrorBox('MONOTRIBE', 'Could not open the packaged instrument.'))
     if (!smoke && window && !window.isDestroyed() &&
         (url === page || url === pathToFileURL(join(__dirname,'studio.html')).href ||
@@ -107,7 +109,7 @@ function openStudio() {
     web.once('destroyed', () => holdAudio(false))
   }
   web.setWindowOpenHandler(({url}) => {
-    if (!smoke && (url === liveURL || url === soloURL || url === bassURL || url === keysURL || url === beatsURL) && web.getURL() === page)
+    if (!smoke && players.has(url) && web.getURL() === page)
       openLive(url).catch(() => dialog.showErrorBox('MONOTRIBE', 'Could not open the packaged instrument.'))
     return { action: 'deny' }
   })
@@ -140,7 +142,7 @@ app.whenReady().then(async () => {
   local.setPermissionRequestHandler((web, permission, callback) => callback(allow(web, permission)))
   local.webRequest.onBeforeRequest((details, callback) => {
     const url = details.url
-    callback({cancel: url !== page && url !== liveURL && url !== soloURL && url !== bassURL && url !== keysURL && url !== beatsURL && !url.startsWith('blob:') && !url.startsWith('data:')})
+    callback({cancel: url !== page && !players.has(url) && !url.startsWith('blob:') && !url.startsWith('data:')})
   })
   await openStudio()
   if (!smoke) {
@@ -231,6 +233,23 @@ app.whenReady().then(async () => {
       const drum=new KickVoice.Engine(48000,kit)
       drum.command({note:36,velocity:110});drum.render(output)
       if(kit.pitch!==79||!output.some(v=>Math.abs(v)>.08))throw Error('Kick Solo failed')
+    }
+    // Verify the shared take and its independent native voice in the packaged renderer.
+    {
+      const song=Score.make(),t=RackTape
+      let ms=0
+      const session=t.recorder(result=>song.rackRecording=result,()=>ms)
+      session.arm([3,7,8].map(slot=>({slot,channel:slot,velocity:100,patch:t.voice(slot).defaults})),120)
+      for(const slot of [3,7,8]){
+        session.event(slot,{type:'on',key:'first',note:48,velocity:95,midi:true});ms+=6
+      }
+      session.event(3,{type:'set',id:'drive',value:82});ms+=65;session.stop()
+      KickCapture.place(song,song.rackRecording,0)
+      const returned=MidiFile.decode(MidiFile.encode(song)).project
+      if(returned.rackRecording.tracks[2].events[0].at!==12000||returned.kickSolo.events.length!==2||
+        !(await t.render(returned.rackRecording,24000)).some(v=>Math.abs(v)>.001)||
+        !new Int16Array(await (await StudioMix.render(returned,5,1,1)).arrayBuffer(),44).some(v=>Math.abs(v)>20))
+        throw Error('Rack take and native Kick playback failed')
     }
     // Exercise two independent Solo strips using only generated input.
     {
@@ -342,7 +361,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.49 synthetic rehearsal failed')
+      throw Error('Studio 2.50 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -357,7 +376,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.49 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.50 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -493,9 +512,14 @@ app.whenReady().then(async () => {
     // Run the packaged renderer with the same silent score as the web check.
     // Report an unavailable audio device or stalled clock separately.
     const control = process.env.STUDIO_BUFFER_CONTROL
-    const run = hint => window.webContents.executeJavaScript(
-      'StudioBenchmark.rehearse(' + JSON.stringify({mode,buffer:hint}) + ')', true
+    const run = (hint, cycles=8) => window.webContents.executeJavaScript(
+      'StudioBenchmark.rehearse(' + JSON.stringify({mode,buffer:hint,cycles}) + ')', true
     ).catch(error => ({status: 'unavailable', mode, reason: error.message}))
+    if (process.env.STUDIO_SHORT_PAIR === '1') {
+      // Match the short Chromium pair on this host. Reverse the buffer
+      // order for the long pair to expose start-order effects.
+      receipt.shortPair = [await run('interactive',1),await run('playback',1)]
+    }
     if (control === 'before') receipt.bufferRehearsal = await run('playback')
     receipt.longRehearsal = await run('interactive')
     if (control === 'after') receipt.bufferRehearsal = await run('playback')

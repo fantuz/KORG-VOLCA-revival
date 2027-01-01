@@ -1,5 +1,13 @@
 # Release notes
 
+## Studio 2.50 · Multitrack recording and playable instruments
+
+- [Record the Rack](workstation/guide-2.50.md#record-the-rack) on one shared clock. Keep independent JSON, MIDI and audio exports. Save or recall the whole take from a song.
+- [Place a Kick bar](workstation/guide-2.50.md#place-kick), edit control points and keep close hits, velocity and accent separate. Compare a dry strike locally.
+- Play [NuBass](https://fantuz.github.io/KORG-VOLCA-revival/nubass.html), [Drum](https://fantuz.github.io/KORG-VOLCA-revival/drum.html) or [Kick](https://fantuz.github.io/KORG-VOLCA-revival/kick-solo.html) independently. Switch [MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html?finish=yellow) between graphite and V2 Yellow.
+- Compare two aggregate input observations, rehearse mixed-meter scenes, test alternate short and long Mac buffer orders and retain unexpected Windows lock evidence. See [checks and limitations](workstation/results-2.50.md).
+- Save the original project before upgrading. Studio 2.50 accepts older Rack setups. Older readers may reject new nine-strip setups or projects with Rack and Kick data.
+
 ## [Studio 2.49](workstation/guide-2.49.md) · MIDI Rack and Kick Solo
 
 [Play the Rack](https://fantuz.github.io/KORG-VOLCA-revival/?midi-rack) · [Try Kick](https://fantuz.github.io/KORG-VOLCA-revival/?kick-solo) · [Checks](workstation/results-2.49.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.49.0)

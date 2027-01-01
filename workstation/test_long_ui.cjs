@@ -128,7 +128,7 @@ async function main(){
     assert.equal(await save('#tcLongSave'),file,'Invalid files must leave the previous result intact.')
     await page.setViewportSize({width:360,height:720})
     assert.ok(await page.evaluate(()=>$('tcLong').scrollWidth<=$('tcLong').clientWidth+1),'Clock panel overflows at 360 px.')
-    if(cycles===1&&!reference){
+    if(cycles===1&&!reference&&!args.includes('--short-pair')){
       // Smoke-only display fixture. Never include it in the measured output.
       const archived=require('./rehearsals-2.10.json').find(({report})=>
         report.status==='ok'&&report.playbackMs-report.audioClockMs>1000).report
@@ -175,7 +175,7 @@ async function main(){
     assert.equal(await snapshot(),before,'Project, storage, MIDI or playback changed during rehearsal.')
     assert.deepEqual(errors,[])
     if(flag('json'))fs.writeFileSync(flag('json'),file,{flag:'wx'})
-    console.log(JSON.stringify(args.includes('--playback-buffer')?{format:'studio-buffer/1',receipt}:args.includes('--repeat-pair')?
+    console.log(JSON.stringify(args.includes('--short-pair')?{format:'studio-short-buffer/1',receipt}:args.includes('--playback-buffer')?{format:'studio-buffer/1',receipt}:args.includes('--repeat-pair')?
       {format:'studio-repeat-pair/1',enabled:!args.includes('--no-extra-read'),receipt}:args.includes('--no-extra-read')?{format:'studio-no-extra-read/1',receipt}:receipt))
     if(!args.includes('--observe'))assert.equal(receipt.status,'ok','Incomplete rehearsal, see result above.')
   }finally{await browser.close()}

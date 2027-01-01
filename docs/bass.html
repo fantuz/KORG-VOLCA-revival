@@ -102,7 +102,7 @@ details.controlDesk{font:14px/1.45 system-ui,sans-serif;text-align:left;padding:
 .controlDesk .deskLine [hidden]{display:none!important}
 .controlDesk .deskLine button:hover,.controlDesk .deskLine button[aria-pressed=true]{border-color:#ffcf79;color:#ffcf79}
 .controlDesk button:disabled{opacity:.55}
-.controlDesk [data-hint],.controlDesk [data-observed]{color:#8fe1cf;font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap;max-height:150px;overflow:auto}
+.controlDesk [data-hint],.controlDesk [data-compared],.controlDesk [data-observed]{color:#8fe1cf;font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap;max-height:150px;overflow:auto}
 .controlDesk details.deskEvidence{border:0;border-top:1px solid #435254;padding:8px 0 0;margin:4px 0;background:none}
 .controlDesk details.deskEvidence p{font-size:13px;color:#bfd1d1;margin:6px 0}
 
@@ -139,13 +139,76 @@ details.controlDesk{font:14px/1.45 system-ui,sans-serif;text-align:left;padding:
  .bass .pads button{padding:4px}.bass .rack select{font-size:11px;padding:2px}
  .bass .rack .knobs{gap:1px}.bass h1{font-size:29px}
 }
+/* Original control surfaces. Keep the tactile ranges and keyboard hit areas
+   independent of the finish, typography and the printed dial scales. */
+.shell{position:relative;border-radius:10px;box-shadow:inset 0 2px #ffffff30,inset 0 -7px #0c0d1088,0 4px #141619,0 26px 45px #0009}
+.shell:before,.shell:after{content:"";position:absolute;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,transparent 42%,#131416 45% 55%,transparent 58%),radial-gradient(circle at 32% 30%,#adb1b1,#4b4f51 61%,#16171b 70%);box-shadow:0 1px 0 #ffffff57}
+.shell:after{left:auto;right:7px}
+header nav{gap:6px 12px}
+header nav a{font-size:13px;margin:0}
+.top{padding:0 4px}
+.top h1{font-weight:820;font-style:italic;letter-spacing:-.055em}
+.top h1 b{letter-spacing:.12em;font-style:normal}
+.rack{border-radius:4px}
+.rack h2{font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.rack h2 span{font-weight:500;text-transform:none}
+.shell .rack .dial:before{background:radial-gradient(circle at 42% 34%,#484b4e,#212328 55%,#17181c 66%,#090a0d 68%);border:1px solid #16171b;box-shadow:0 3px 5px #0009,inset 0 1px 2px #fff8}
+.shell .rack .dial:after{background:#f8f3e5;height:31%;transform-origin:50% 120%}
+.shell .rack .dial{background:repeating-conic-gradient(from 220deg,currentColor 0 2deg,transparent 2deg 14deg)}
+.shell .rack .dial:focus-within{outline:2px solid #2ca4dc;outline-offset:4px}
+.shell .rack .dial input{z-index:1}
+.shell .screen{background:#101116;border:2px solid #08090c;color:#ff7053;border-radius:3px}
+.shell .screen strong{font-variant-numeric:tabular-nums;text-shadow:0 0 7px #ff371f}
+.shell .screen span:before,.shell .vcos span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff4d2e;box-shadow:0 0 7px #ff4420;margin-right:6px}
+.monotribe .shell,.beats .shell{background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 3px),linear-gradient(112deg,#33353a,#1b1c20 66%,#2b2d31);border-color:#525459}
+.monotribe .top h1{letter-spacing:-.065em;font-style:normal}
+.monotribe .rack,.beats .rack{gap:1px;background:#8b8b86;border:1px solid #93938f}
+.monotribe .rack section:not(.vcf),.beats .rack section{background:linear-gradient(140deg,#28292c,#1b1c20)}
+.monotribe .rack .vcf{background:linear-gradient(115deg,#e1e0d4,#bdbeb8)}
+.monotribe .rack .vcf h2,.monotribe .vcf output{color:#222326}
+.monotribe .pads button{color:#ffead4;border:1px solid #090a0c;border-top:3px solid #ff5534;background:linear-gradient(#48484a,#212328)}
+.monotribe .pads button.lit{background:#ff5b33;color:#101115}
+.monotribe .playing{border-top:1px solid #aaa9a4;padding:5px 0 8px;margin-top:18px}
+.monotribe #keys{height:96px;border-radius:3px;background:#101014;border:6px solid #101014}
+.monotribe #keys button:not(.black):not(.lit){background:#e4e4da;color:#18191a;box-shadow:none;border-radius:0;border:2px solid #18191c}
+.monotribe #keys button.black:not(.lit){box-shadow:none;border-radius:0;background:#17181c;border-bottom:2px solid #17181c}
+.bass .shell,.keys .shell{--ink:#242326;--print:#83240c;--base:#d9d9d5;--edge:#a6a8a9;--plate:#e2e2dd;--rail:#747578;
+ background:repeating-linear-gradient(0deg,#ffffff12 0 1px,#090a0a04 1px 3px),linear-gradient(123deg,var(--base),var(--edge) 72%,var(--base));border-color:var(--edge);color:var(--ink)}
+.keys .shell{--base:#efce93;--edge:#b68b4d;--plate:#ebc987;--rail:#8c683a;--print:#692209}
+:is(.keys,.bass) .shell :is(.top p,.patch,.top h1 b,.strip label,#range,.tips,kbd){color:var(--ink);border-color:var(--ink)}
+:is(.keys,.bass) .shell .rack{background:var(--rail);border:1px solid var(--rail);gap:1px}
+:is(.keys,.bass) .shell .rack section{background:linear-gradient(130deg,var(--plate),var(--base) 72%,#00000008),var(--base)}
+:is(.keys,.bass) .shell .rack :is(h2,h2 span,label){color:var(--ink);border-color:var(--rail)}
+:is(.keys,.bass) .rack .knobs output,:is(.keys,.bass) .rack .slider output{color:var(--print)}
+:is(.keys,.bass) .shell h2{font-size:15px;padding-bottom:5px}
+:is(.keys,.bass) .shell .rack select{background:#282728;border-radius:4px;color:#fff6e3}
+:is(.keys,.bass) .shell .rack input{accent-color:var(--print)}
+.bass .shell .rack .vcf .dial:before{background:radial-gradient(at 37% 30%,#6b6b6b,#272829 60%,#111 70%)}
+.bass .shell .rack .vcf .dial:after{background:#ff5936}
+:is(.keys,.bass) #keys{border-radius:3px;border:6px solid #171719;height:112px}
+:is(.keys,.bass) #keys button:not(.lit){border-radius:0;box-shadow:none}
+.keys #keys button:not(.black):not(.lit){background:linear-gradient(100deg,#fada94,#e6b967)}
+.bass #keys button:not(.black):not(.lit){background:linear-gradient(100deg,#eaeae4,#b7b8b5)}
+.beats .rack h2{color:#e8e5dc;border-color:#df5634}
+.beats .rack h2 span{color:#ff815b}
+.beats .rack output{color:#ffc4a7}
+@media(min-width:961px){.monotribe .rack{grid-template-columns:1fr 1fr 1.12fr 1fr}.monotribe .rack .vcf .knobs{margin:12px 0 0}}
+@media(max-width:520px){header nav{gap:4px 11px}header nav a{font-size:12px}.shell:before,.shell:after{width:6px;height:6px}.shell .rack h2{letter-spacing:.04em;font-size:14px}.shell .rack h2 span{font-size:10px}}
+
+.keys .take-panel{padding:10px;border-radius:4px;background:#332e29;color:#fff6e2;margin-bottom:8px}
+.keys .take-tools label{color:#fff6e2}
+.keys #pairInfo,.keys #takeInfo{color:#fff2cf}
+.keys .vcos span:before{background:#b05a45;box-shadow:none}
+.keys .vcos span.lit:before{background:#ff4829;box-shadow:0 0 6px #fa4027}
+.keys .rack .vcf .knobs{margin:12px auto}
+.keys .rack section{gap:6px}
 </style>
 </head>
 <body class="bass">
 <main>
 <header>
   <div class="identity"><svg width="30" height="28" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL</div>
-  <nav><a href="solo.html" target="_blank" rel="noopener">MONOTRIBE Solo ↗</a><a href="beats.html" target="_blank" rel="noopener">VOLCA Beats Solo ↗</a><a href="keys-solo.html" target="_blank" rel="noopener">VOLCA Keys Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
+  <nav><a href="solo.html" target="_blank" rel="noopener">MONOTRIBE Solo ↗</a><a href="beats.html" target="_blank" rel="noopener">VOLCA Beats Solo ↗</a><a href="keys-solo.html" target="_blank" rel="noopener">VOLCA Keys Solo ↗</a><a href="kick-solo.html" target="_blank" rel="noopener">Kick Solo ↗</a><a href="nubass.html" target="_blank" rel="noopener">NuBass Solo ↗</a><a href="drum.html" target="_blank" rel="noopener">Drum Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
 </header>
 <section class="shell" aria-label="Instrument">
   <div class="top">
@@ -417,11 +480,11 @@ globalThis.MidiDesk=(()=>{
   // Aggregate observations only. Never retain SysEx, MIDI IDs, event order,
   // wall-clock timestamps or a performance that could be replayed.
   function fingerprint(meta){
-    const report={format:'studio-midi-observation/1',...meta,channels:{},clock:0,start:0,stop:0,continue:0,position:{count:0}}
+    const report={format:'studio-midi-observation/1',...meta,channels:{},clock:0,start:0,stop:0,continue:0,activeSense:0,position:{count:0}}
     function add(data){
       const [s,k,v]=data
       if(data.length===1){
-        const key={248:'clock',250:'start',251:'continue',252:'stop'}[s]
+        const key={248:'clock',250:'start',251:'continue',252:'stop',254:'activeSense'}[s]
         if(key)report[key]++
         return
       }
@@ -443,7 +506,50 @@ globalThis.MidiDesk=(()=>{
     }
     return {report,add}
   }
-  return {spec,create,fingerprint,shape}
+  function observation(r){
+    const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=4294967295
+    const keys=['format','model','port','unit','firmware','kit','channels','clock','start','continue','stop']
+    if(!shape(r,keys.concat(Object.hasOwn(r??{},'activeSense')?['activeSense']:[],Object.hasOwn(r??{},'position')?['position']:[]))||
+       r.format!=='studio-midi-observation/1'||!['keys','beats','fm','monotribe','kick','bass','nubass','drum'].includes(r.model)||
+       ![r.port,r.unit,r.firmware,r.kit].every(short)||![r.clock,r.start,r.continue,r.stop].every(count)||!plain(r.channels))
+      throw Error('Choose an exported hardware observation.')
+    const valid=(n,min,max)=>String(+n)===n&&Number.isInteger(+n)&&+n>=min&&+n<=max
+    const range=(row,n)=>shape(row,['min','max','count'])&&count(row.count)&&row.count>0&&
+      count(row.min)&&count(row.max)&&row.min<=row.max&&row.max<=n
+    if(r.activeSense!==undefined&&!count(r.activeSense))throw Error('Invalid sensing count.')
+    if(r.position!==undefined&&!(shape(r.position,['count'])&&r.position.count===0)&&!range(r.position,16383))
+      throw Error('Invalid position summary.')
+    for(const [ch,x] of Object.entries(r.channels)){
+      if(!valid(ch,1,16)||!plain(x)||!shape(x,['notes','releases','bends','cc',...(x.notes?['low','high']:[])])||
+         ![x.notes,x.releases,x.bends].every(count)||x.notes&&(!seven(x.low)||!seven(x.high)||x.low>x.high)||
+         !plain(x.cc)||Object.entries(x.cc).some(([cc,v])=>!valid(cc,0,127)||!range(v,127)))
+        throw Error('Invalid observed channel.')
+    }
+    return r
+  }
+  function compare(a,b){
+    function fields(raw){
+      const r=observation(raw),m=new Map()
+      for(const k of ['model','unit','firmware','kit','port','clock','start','continue','stop'])m.set(k,String(r[k]??'–'))
+      const describe=x=>x.count?x.min+'–'+x.max+' ×'+x.count:'0'
+      m.set('activeSense',String(r.activeSense??'unreported'))
+      m.set('position',r.position?describe(r.position):'unreported')
+      for(const [ch,row] of Object.entries(r.channels)){
+        const prefix='Ch '+ch+' '
+        m.set(prefix+'notes',row.notes?row.low+'–'+row.high+' ×'+row.notes:'0')
+        m.set(prefix+'releases',String(row.releases));m.set(prefix+'bends',String(row.bends))
+        for(const [cc,v] of Object.entries(row.cc))m.set(prefix+'CC '+cc,describe(v))
+      }
+      return m
+    }
+    const left=fields(a),right=fields(b),changes=[]
+    for(const key of new Set([...left.keys(),...right.keys()])){
+      const before=left.get(key)??'unseen',after=right.get(key)??'unseen'
+      if(before!==after)changes.push({key,before,after})
+    }
+    return {format:'studio-observation-comparison/1',changes}
+  }
+  return {spec,create,fingerprint,shape,observation,compare}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.MidiDesk
 if(typeof document!=='undefined'){
@@ -481,6 +587,10 @@ if(typeof document!=='undefined'){
           <button data-scan>Start observation</button><button data-report disabled>Export observations</button>
         </div>
         <div data-observed>No observations yet.</div>
+        <div class="deskLine"><button data-load-a>Open reference A</button><input type="file" hidden data-obs-a accept=".json">
+          <button data-load-b disabled>Compare file B</button><input type="file" hidden data-obs-b accept=".json">
+          <button data-compare-current>Compare stopped observation</button><button data-diff disabled>Save differences</button></div>
+        <div data-compared role="status">Compare two local reports. Unseen means absent from this observation.</div>
       </details>`
     watch.after(ui)
     const el=k=>ui.querySelector('[data-'+k+']'),hint=s=>el('hint').textContent=s
@@ -506,6 +616,7 @@ if(typeof document!=='undefined'){
         lines.push('Ch '+ch+' · '+row.notes+' on / '+row.releases+' off · '+row.bends+' bends'+(counts.length?' · '+counts.join(' · '):''))
       }
       if(r.clock||r.start||r.stop||r.continue)lines.push('Clock '+r.clock+' · Start '+r.start+' · Continue '+r.continue+' · Stop '+r.stop)
+      if(r.activeSense)lines.push('Active Sensing ×'+r.activeSense)
       if(r.position.count)lines.push('Song position ['+r.position.min+'–'+r.position.max+'] ×'+r.position.count)
       el('observed').textContent=r.port+' · '+(active?'Listening':'Stopped')+'\n'+(lines.join('\n')||'No supported messages observed.')
     }
@@ -606,6 +717,38 @@ if(typeof document!=='undefined'){
       active=true;el('scan').textContent='Stop observation';el('report').disabled=true;report()
     }
     el('report').onclick=()=>MidiDesk.save(model+'-observed-midi.json',observation.report)
+    let baseline,second,diff,reading=0
+    function compareWith(next){
+      if(!baseline)throw Error('Open a reference observation first.')
+      const result=MidiDesk.compare(baseline,next)
+      second=next;diff=result
+      el('compared').textContent=result.changes.length?result.changes.map(x=>x.key+' · '+x.before+' → '+x.after).join('\n'):
+        'Same reported counts, labels and ranges. Device identity is unknown.'
+      el('diff').disabled=false
+    }
+    for(const side of ['a','b']){
+      el('load-'+side).onclick=()=>el('obs-'+side).click()
+      el('obs-'+side).onchange=async e=>{
+        const f=e.target.files[0],id=++reading;e.target.value=''
+        if(!f)return
+        try{
+          if(f.size>262144)throw Error('Observation file too large.')
+          const r=MidiDesk.observation(JSON.parse(await f.text()))
+          if(id!==reading)return
+          if(side==='a'){
+            baseline=r;second=diff=null
+            el('diff').disabled=true;el('load-b').disabled=false
+            el('compared').textContent='Reference · '+r.model+' '+(r.unit||r.port)+' · Open B or use the stopped observation.'
+          }else compareWith(r)
+        }catch(err){if(id===reading)el('compared').textContent=err instanceof SyntaxError?'Invalid observation file.':err.message}
+      }
+    }
+    el('compare-current').onclick=()=>{
+      reading++
+      if(active||!observation){el('compared').textContent='Capture and stop an observation first.';return}
+      try{compareWith(observation.report)}catch(e){el('compared').textContent=e.message}
+    }
+    el('diff').onclick=()=>{if(diff&&second)MidiDesk.save(model+'-comparison.json',diff)}
     render();loadBank()
     return {process,reset,profile,apply,spec,ui,rearm:()=>{core.reset();render()},forgetPort:()=>{lastPort=''},get armed(){return core.armed}}
   }

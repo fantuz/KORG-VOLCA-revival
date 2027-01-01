@@ -1,5 +1,13 @@
 # Desktop installation and upgrade checks
 
+## Studio 2.50 · Delayed Windows readers
+
+The [previous inventory](../workstation/installations-2.49.json) covers the six 2.49 packages. During the four Windows restart controls the fixture now distinguishes a denied read **before** the deliberate reader from one **after** its close. The first unexpected decision is printed immediately. A 32 or 33 code captures a fresh aggregate file-user snapshot and three further read observations before stopping. Those later observations never turn a refusal into a pass. Code 5 and other errors fail without reader attribution. A snapshot taken after a denial may already have missed the reader.
+
+A local Windows run exhausted six reads of the test driver's newly renamed exit marker. The owner was unknown. Keep six attempts for that marker with increasing waits of 10, 20, 40, 80 and 160 ms on permission errors only. The full delay is part of the measured observer delay. A persistent denial, missing timestamp or invalid value still fails. No application file check or installer refusal was relaxed.
+
+Use [the release thread](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) for actual runner evidence. The scripted recurrence tests include a temporary recovery followed by another denial. They cannot identify the owner of an earlier real-world lock.
+
 ## Studio 2.49 · Compare with 2.48
 
 The prior package inventory is [pinned to six downloads](../workstation/installations-2.48.json). Match all six receipts to the same source commit. For Windows Setup, compare the control reader's three open results with the later retry and restart samples. A clear sample immediately after releasing the handle cannot exclude another reader later. Preserve the stage, timestamp and code for each observation. [Lock investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/171).

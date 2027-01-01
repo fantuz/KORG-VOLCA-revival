@@ -37,6 +37,22 @@ def exercise_profile(driver, work, stage, folder, earlier):
         raise ValueError("Unexpected profile after launch or reopen")
 
 
+def restart_samples(exe, start, stage, phase):
+    """Capture late readers at the first unexpected denial, before opening another handle."""
+    row = guard.release_samples(exe, "executable", start)
+    if row["codes"] != [0, 0, 0]:
+        # No reader from this test is open in either clear window. Record
+        # the original decision even if the later measurements fail.
+        print(json.dumps(dict(fixture="restart-relock", stage=stage, phase=phase, denied=row)), flush=True)
+        if row["codes"][-1] in (32, 33):
+            snapshot = file_users.snapshot(exe)
+            later = guard.quiet_samples(exe, "executable", start)
+            print(json.dumps(dict(fixture="restart-relock-evidence", stage=stage, phase=phase,
+                                  snapshot=snapshot, later=later)), flush=True)
+        raise ValueError("Unexpected restart reader outside controlled window")
+    return row
+
+
 def restart_visits(driver, work, earlier, refused):
     """Only observe the old app, never turn a prior refusal into a retry."""
     exe = driver.executable
@@ -59,13 +75,13 @@ def restart_visits(driver, work, earlier, refused):
             print(json.dumps(dict(fixture="blocked-restart-evidence", stage=stage, owners=owners,
                                   later=later, projectPreserved=preserved)), flush=True)
             raise ValueError("New refusal after controlled reader closed")
-        clear = guard.release_samples(exe, "executable", start)
+        clear = restart_samples(exe, start, stage, "before-control")
         ordinary = file_users.snapshot(exe)
         # A fresh reader can acquire the file after a successful read.
         # Make a deterministic second conflict on the disposable installation.
         with exe.open("rb"):
             busy = guard.release_samples(exe, "executable", start)
-        fresh = guard.release_samples(exe, "executable", start)
+        fresh = restart_samples(exe, start, stage, "after-control")
         row = dict(stage=stage, gate=gate, clear=clear, reacquired=busy, fresh=fresh, ordinary=ordinary)
         visits.append(row)
         print(json.dumps(dict(fixture="restart-observation", **row)), flush=True)

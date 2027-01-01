@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.49</title>
+<title>Volca Revival Studio 2.50</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -20,6 +20,8 @@
 <link rel="stylesheet" href="fm_timeline.css">
 <link rel="stylesheet" href="../monotribe/controllers.css">
 <link rel="stylesheet" href="rack_player.css">
+<link rel="stylesheet" href="rack_recorder.css">
+<link rel="stylesheet" href="../monotribe/finish.css">
 </head>
 <body>
 <main>
@@ -87,6 +89,8 @@
   <button id="placeSolo" title="Import a Keys or BEATS take into the current song">Add Solo…</button>
   <button id="playFM">FM Solo</button>
   <button id="playKick">Kick Solo</button>
+  <button id="playNu">NuBass Solo</button>
+  <button id="playDrum">Drum Solo</button>
   <button id="openRack">MIDI Rack</button>
   <button hidden class="light" id="compareTake">Compare take</button>
   <button hidden id="takeOriginal" title="Download the original Solo take"></button>
@@ -177,7 +181,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.49</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.50</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -511,6 +515,7 @@
     <label>BPM <input id="fmBpm" type="number" min="40" max="240" step="1" value="120"></label>
     <label>Bars <select id="fmBars"></select></label>
     <label>Backing <select id="fmBacking"><option value="">Off</option></select></label>
+    <small id="fmPlan"></small>
     <output id="fmCount" aria-live="polite">Start on first note</output>
     <button id="fmReview">Takes…</button>
   </div>
@@ -1021,6 +1026,8 @@
 <script src="../beats/capture.js"></script>
 <script src="solo_parts.js"></script>
 <script src="fm_capture.js"></script>
+<script src="rack_tape.js"></script>
+<script src="kick_capture.js"></script>
 <script src="project.js"></script>
 <script src="../monotribe/studio.js"></script>
 <script src="library.js"></script>
@@ -1043,14 +1050,18 @@
 <script src="benchmark.js"></script>
 <script src="long_rehearsal.js"></script>
 <script src="solo_playback.js"></script>
+<script src="../kick/voice.js"></script>
+<script src="../nubass/voice.js"></script>
+<script src="../drum/voice.js"></script>
 <script src="solo_transport.js"></script>
 <script src="app.js"></script>
 <script src="solo_panel.js"></script>
 <script src="../monotribe/midi_watch.js"></script>
 <script src="../monotribe/controllers.js"></script>
 <script src="fm_solo.js"></script>
-<script src="../kick/voice.js"></script>
+<script src="rack_recorder.js"></script>
 <script src="rack_player.js"></script>
+<script src="../monotribe/finish.js"></script>
 <script src="panel.js"></script>
 <script src="tribe_motion.js"></script>
 <script src="tribe_original.js"></script>

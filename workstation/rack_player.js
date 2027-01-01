@@ -2,21 +2,24 @@
 // instruments share it. Routes are explicit, distinct (port, channel) pairs.
 'use strict'
 ;(()=>{
+  const page=document.body.dataset.player
   const models=[
-    ['keys','VOLCA Keys',KeysVoice,'keys-voice',1],
-    ['bass','VOLCA Bass',BassVoice,'bass-voice',2],
-    ['beats','VOLCA Beats',BeatsVoice,'beats-solo',10],
-    ['kick','VOLCA Kick',KickVoice,'kick-voice',3],
-    ['fm','VOLCA FM',FMSolo,'',4],
-    ['monotribe','MONOTRIBE A',TribeVoice,'tribe-voice',5],
-    ['monotribe','MONOTRIBE B',TribeVoice,'tribe-voice',6]
+    ['keys','VOLCA Keys',globalThis.KeysVoice,'keys-voice',1],
+    ['bass','VOLCA Bass',globalThis.BassVoice,'bass-voice',2],
+    ['beats','VOLCA Beats',globalThis.BeatsVoice,'beats-solo',10],
+    ['kick','VOLCA Kick',globalThis.KickVoice,'kick-voice',3],
+    ['fm','VOLCA FM',globalThis.FMSolo,'',4],
+    ['monotribe','MONOTRIBE A',globalThis.TribeVoice,'tribe-voice',5],
+    ['monotribe','MONOTRIBE B',globalThis.TribeVoice,'tribe-voice',6],
+    ['nubass','VOLCA NuBass',globalThis.NuVoice,'nubass-voice',7],
+    ['drum','VOLCA Drum',globalThis.DrumVoice,'drum-voice',8]
   ]
   const dlg=document.createElement('dialog')
   dlg.id='rackPlayer';dlg.setAttribute('aria-labelledby','rackName')
   dlg.innerHTML=`
     <section class="rackHead">
       <div><small>VOLCA STUDIO &nbsp; / &nbsp; PERFORMANCE</small><h2 id="rackName">MIDI Rack</h2></div>
-      <button id="rackExpand">Show rack</button><button id="rackMidi">Enable MIDI</button>
+      ${page?'':'<button type="button" id="tribeYellow" aria-pressed="false">V2 Yellow</button>'}<button id="rackExpand">Show rack</button><button id="rackMidi">Enable MIDI</button>
       <button id="rackPanic">Panic</button><button id="rackClose" aria-label="Close player">Close</button>
     </section>
     <div class="rackMain">
@@ -39,6 +42,7 @@
   const letters='awsedftgyhuj'
   let focus,solo=false,slots=[],access,pending=false,epoch=0,owner,ready,scope,animation,load=0,noise
   const bound=new Map(),held=new Map()
+  const tape=RackRecorder(dlg,()=>slots,()=>solo?focus:null,wake,()=>owner,panic)
   function select(slot){
     focus=slot
     for(const s of slots){
@@ -46,13 +50,15 @@
       s.tab.setAttribute('aria-pressed',String(s===slot))
       if(s!==slot&&s.desk.armed)s.desk.reset()
     }
-    $('rackName').textContent=solo?'Kick Solo':'MIDI Rack'
+    $('rackName').textContent=solo?slot.label.slice(6)+' Solo':'MIDI Rack'
     dlg.classList.toggle('single',solo)
-    $('rackExpand').hidden=!solo;$('rackFiles').hidden=solo;$('rackRoutes').hidden=solo
+    dlg.dataset.face=slot.model
+    $('rackExpand').hidden=!solo||!!page;$('rackFiles').hidden=solo;$('rackRoutes').hidden=solo
     slot.paint()
   }
   function strip([model,label,V,processor,channel],index){
-    const fm=model==='fm',beats=model==='beats',kick=model==='kick'
+    const fm=model==='fm',beats=model==='beats',kick=model==='kick',drum=model==='drum'
+    const pitched=kick||drum||model==='nubass',hit=beats||drum
     const names=fm?V.names:Object.keys(V.patches||V.kits)
     const preset=i=>fm?V.preset(i):{...V.defaults,...(V.patches||V.kits)[names[i]]}
     const row=document.createElement('div'),panel=document.createElement('section')
@@ -78,11 +84,13 @@
     names.forEach((name,i)=>choice.add(new Option(name,i)));choice.add(custom)
     panel.querySelector('b').textContent=label
     const display=panel.querySelector('output'),canvas=panel.querySelector('canvas')
-    const s={row,tab,panel,canvas,model,V,processor,label,ch,port,patch:preset(0),velocity:100,muted:false,
+    const s={index,row,tab,panel,canvas,model,V,processor,label,ch,port,patch:preset(0),velocity:100,muted:false,
       hint:'',pedal:false,voices:new Map(),pads:new Map(),node:null,gain:null,input:null}
     const post=data=>s.node?.port.postMessage(data)
     s.keys=V.keys?.(post,()=>{},()=>{},()=>s.patch)
+    const record=e=>tape.event(index,e)
     s.panic=()=>{
+      record({type:'clear'})
       s.keys?.clear();post({panic:true})
       for(const voice of s.voices.values())voice.synth.stop()
       s.voices.clear();s.pedal=false
@@ -103,28 +111,31 @@
         synth.hit(s.gain,owner.currentTime,180,note,s.velocity,'keys',{voice:'fm',patch:s.patch,cutoff:106,decay:63,color:64})
         s.voices.set(id,{synth,midi})
       }else if(kick)post({note,velocity})
-      else if(beats){
-        const pad=V.notes.indexOf(note)
+      else if(hit){
+        const pad=drum?V.pad(note):V.notes.indexOf(note)
         if(pad<0)return
         post({pad,velocity})
       }else s.keys.down(id,note,velocity,midi)
+      record({type:'on',key:id,note,velocity,midi})
       display.textContent=pitch(note)+'  /  '+velocity
-      const pad=s.pads.get(note)
+      const pad=s.pads.get(drum?V.notes[V.pad(note)]:note)
       if(pad){
         pad.classList.add('lit')
-        if(beats||kick){clearTimeout(pad.timer);pad.timer=setTimeout(()=>pad.classList.remove('lit'),135)}
+        if(hit||kick){clearTimeout(pad.timer);pad.timer=setTimeout(()=>pad.classList.remove('lit'),135)}
       }
     }
     s.lift=(id,note)=>{
+      record({type:'off',key:id})
       if(fm){
         if(s.pedal&&s.voices.get(id)?.midi)s.voices.get(id).released=true
         else drop(id)
       }else s.keys?.up(id)
-      if(!kick&&!beats)s.pads.get(note)?.classList.remove('lit')
+      if(!kick&&!hit)s.pads.get(note)?.classList.remove('lit')
     }
     const read=id=>fm?id==='velocity'?s.velocity:s.patch.operators[+id.slice(2)-1].level:s.patch[id]
     const controls=new Map()
     function write(id,value){
+      if(read(id)!==value)record({type:'set',id,value})
       if(id==='velocity')s.velocity=value
       else{
         if(fm)s.patch.operators[+id.slice(2)-1].level=value
@@ -144,8 +155,8 @@
       if(!fm)post(beats?{kit:patch}:{patch})
     }
     choice.onchange=()=>s.replace(preset(+choice.value),choice.value)
-    for(const b of panel.querySelectorAll('.kickSave,.kickLoad'))b.hidden=!kick
-    field('kickSave').onclick=()=>MidiDesk.save('Kick-Solo.voice.json',{format:'volca-kick-voice/1',patch:s.patch})
+    for(const b of panel.querySelectorAll('.kickSave,.kickLoad'))b.hidden=!pitched
+    field('kickSave').onclick=()=>MidiDesk.save(model+'-Solo.voice.json',{format:'volca-'+model+'-voice/1',patch:s.patch})
     field('kickLoad').onclick=()=>field('kickFile').click()
     field('kickFile').onchange=async e=>{
       const file=e.target.files[0],id=++load;e.target.value=''
@@ -153,20 +164,30 @@
       try{
         if(file.size>8192)throw Error()
         const p=V.read(JSON.parse(await file.text()))
-        if(id===load&&dlg.open){s.replace(p);say('Kick patch opened.')}
-      }catch{if(id===load)say('Invalid Kick patch. Current sound unchanged.')}
+        if(id===load&&dlg.open&&!tape.armed){s.replace(p);say(label+' patch opened.')}
+      }catch{if(id===load)say('Invalid patch. Current sound unchanged.')}
     }
     const watch=field('rackWatch')
     s.monitor=MidiWatch(watch,{64:'sustain',120:'panic',121:'reset',123:'panic'},ch)
-    s.desk=MidiDesk.mount(watch,{model,V,port,channel:ch,read,write,change:n=>{
+    s.desk=MidiDesk.mount(watch,{model,V,port,channel:ch,read,write,locked:()=>tape.armed,change:n=>{
       if(!n)throw Error('Select a numbered FM channel before exporting a Rack profile.')
       if(conflict(s,s.input,n))throw Error('Channel already in use on this port.')
       ch.value=n;ch.onchange()
     }})
     const spec=s.desk.spec
+    s.initial={profile:s.desk.profile(),patch:preset(0),muted:false,velocity:100}
+    if(drum){
+      const tabs=document.createElement('div')
+      tabs.className='partTabs';field('rackDials').before(tabs)
+      V.names.forEach((name,i)=>tabs.append(button((i+1)+' · '+name,()=>{
+        for(const item of field('rackDials').children)item.hidden=!!item.dataset.part&&+item.dataset.part!==i+1
+        for(const [j,b] of [...tabs.children].entries())b.setAttribute('aria-pressed',String(i===j))
+      })))
+    }
     for(const id of spec.targets){
       const tag=document.createElement('label'),name=document.createElement('span')
       name.textContent=spec.name(id)
+      if(drum)tag.dataset.part=id.match(/[1-6]$/)?.[0]||''
       const options=V.menus?.[id],ctrl=document.createElement(options?'select':'input'),num=document.createElement('span')
       if(options)options.forEach((v,i)=>ctrl.add(new Option(v,i)))
       else{
@@ -180,10 +201,10 @@
         const value=read(id)
         ctrl.value=options?options.indexOf(value):value
         num.textContent=options?'':value
-        if(kick)tag.style.setProperty('--angle',2.8*value+'deg')
+        if(pitched&&!options)tag.style.setProperty('--angle',2.8*value+'deg')
       })
       tag.append(name,num,ctrl)
-      if(kick){
+      if(pitched&&!options){
         const dial=document.createElement('i')
         tag.insertBefore(dial,ctrl)
         let drag
@@ -196,9 +217,10 @@
       }
       field('rackDials').append(tag)
     }
-    s.notes=beats?V.notes:Array.from({length:12},(_,i)=>(kick?36:48)+i)
+    if(drum)field('partTabs').firstChild.click()
+    s.notes=hit?V.notes:Array.from({length:12},(_,i)=>(kick?36:48)+i)
     s.notes.forEach((n,i)=>{
-      const b=button(beats?V.names[i]:pitch(n),e=>{if(e.detail===0)tap(s,n)})
+      const b=button(hit?V.names[i]:pitch(n),e=>{if(e.detail===0)tap(s,n)})
       const cap=document.createElement('small');cap.textContent=letters[i].toUpperCase();b.append(cap)
       b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(s,'p'+e.pointerId,n)}
       b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>release('p'+e.pointerId)
@@ -214,6 +236,8 @@
       if(status===255||op===11&&(n===120||n>=123))return s.panic()
       if(data.length!==3)return
       const id='m'+n
+      if((fm||s.keys)&&op===11&&(n===64||n===121))record({type:n===64?'pedal':'reset',value:v})
+      if(s.keys&&op===14)record({type:'bend',value:n+128*v})
       if(op===9&&v)s.strike(id,n,v,true)
       else if(op===8||op===9)s.lift(id,n)
       else if(fm&&op===11&&(n===64||n===121)){
@@ -250,11 +274,11 @@
       bus.connect(scope);scope.connect(ctx.destination)
       noise=ctx.createBuffer(1,1,ctx.sampleRate)
       ctx.onstatechange=()=>{
-        if(ctx===owner&&ctx.state!=='running'){panic();say('Audio paused. Play a pad to resume.')}
+        if(ctx===owner&&ctx.state!=='running'){tape.stop('audio');panic();say('Audio paused. Play a pad to resume.')}
       }
       const modules=new Map()
       ready=Promise.all(slots.map(async s=>{
-        if(solo&&s.model!=='kick')return
+        if(solo&&s!==focus)return
         if(s.processor){
           if(!modules.has(s.processor))modules.set(s.processor,ctx.audioWorklet.addModule(
             'data:text/javascript;charset=utf-8,'+encodeURIComponent(s.V.worklet())))
@@ -271,14 +295,16 @@
     return owner===ctx&&ctx.state==='running'&&dlg.open
   }
   async function press(slot,id,n){
-    release(id)
+    const previous=held.get(id)
+    if(previous?.live){held.delete(id);previous.slot.lift(id,previous.n)}
+    else release(id)
     const item={slot,n}
     held.set(id,item)
     try{
       const running=await wake()
       if(held.get(id)!==item)return
       if(!running){held.delete(id);return}
-      item.live=true
+      item.live=true;item.began=performance.now()
       slot.strike(id,n,110)
       // A short tap can end before the first worklet is ready. Let the
       // attack sound briefly unless a panic, new tap or disconnect won.
@@ -289,6 +315,13 @@
     const item=held.get(id)
     if(!item)return
     if(!item.live){item.released=true;return}
+    // A pointer click inside one worklet block must still sound. MIDI
+    // releases bypass this gesture-only minimum and retain their timing.
+    const left=40-(performance.now()-item.began)
+    if(left>0&&item.slot.keys){
+      if(!item.timer)item.timer=setTimeout(()=>{if(held.get(id)===item){held.delete(id);item.slot.lift(id,item.n)}},left)
+      return
+    }
     held.delete(id);item.slot.lift(id,item.n)
   }
   async function tap(s,n){
@@ -319,6 +352,7 @@
   }
   function unroute(s){
     const old=s.input
+    if(old&&tape.has(s.index))tape.stop('input')
     s.input=null;s.port.value=''
     s.desk.reset();s.monitor.reset();s.panic()
     if(old&&!slots.some(t=>t.input===old)){
@@ -355,7 +389,7 @@
     for(const s of slots){
       if(s.input&&!list.includes(s.input)){unroute(s);say('Input disconnected. Reselect the returning port.')}
       s.port.replaceChildren(new Option('No input',''),...list.map(p=>new Option(p.name||'MIDI input',p.id)))
-      s.port.disabled=solo&&s!==focus;s.port.value=s.input?.id||''
+      s.port.disabled=tape.armed||solo&&s!==focus;s.port.value=s.input?.id||''
     }
   }
   function disconnect(){
@@ -367,8 +401,9 @@
     $('rackMidi').textContent='Enable MIDI'
   }
   $('rackMidi').onclick=async()=>{
+    if(tape.armed)tape.stop('input')
     if(pending||access){disconnect();say('MIDI off.');return}
-    if(ports.input||ports.output||ports.buses?.length){say('Disconnect Studio routes before enabling Rack MIDI.');return}
+    if(!page&&(ports.input||ports.output||ports.buses?.length)){say('Disconnect Studio routes before enabling Rack MIDI.');return}
     const ticket=++epoch
     try{
       pending=true;$('rackMidi').textContent='Cancel'
@@ -394,7 +429,7 @@
     }
     say(matches+' matched · '+skips+' unavailable, ambiguous or conflicting. Choose remaining inputs manually.')
   }
-  $('rackSave').onclick=()=>MidiDesk.save('Studio-MIDI-Rack.json',{format:'studio-midi-rack/1',slots:slots.map(s=>({
+  $('rackSave').onclick=()=>MidiDesk.save('Studio-MIDI-Rack.json',{format:'studio-midi-rack/2',slots:slots.map(s=>({
     profile:{...s.desk.profile(),port:(s.input?.name||s.hint||s.desk.profile().port).slice(0,120)},
     patch:s.patch,muted:s.muted,velocity:s.velocity
   }))})
@@ -405,8 +440,10 @@
     try{
       if(f.size>262144)throw Error()
       const data=JSON.parse(await f.text())
-      if(!MidiDesk.shape(data,['format','slots'])||data.format!=='studio-midi-rack/1'||
-        !Array.isArray(data.slots)||data.slots.length!==slots.length)throw Error()
+      const legacy=data?.format==='studio-midi-rack/1'
+      if(!MidiDesk.shape(data,['format','slots'])||!legacy&&data.format!=='studio-midi-rack/2'||
+        !Array.isArray(data.slots)||data.slots.length!==(legacy?7:slots.length))throw Error()
+      if(legacy)data.slots.push(...slots.slice(7).map(s=>s.initial))
       // Validate every slot before disturbing a live route or sounding note.
       const rows=data.slots.map((r,i)=>{
         const s=slots[i]
@@ -418,43 +455,45 @@
         if(!profile.channel)throw Error()
         return {...r,profile,patch}
       })
-      if(id!==load||!dlg.open||solo)return
+      if(id!==load||!dlg.open||solo||tape.armed)return
       for(const [i,r] of rows.entries()){
         const s=slots[i];unroute(s);s.hint=r.profile.port;s.ch.value=r.profile.channel
         s.desk.apply(r.profile,true);s.velocity=r.velocity;s.replace(r.patch);s.mute(r.muted)
       }
-      say('Seven sounds restored. Review channel assignments, then match ports or select inputs manually.')
+      say('Nine sounds restored. Review channel assignments, then match ports or select inputs manually.')
     }catch{if(id===load)say('Invalid rack. Current sounds and routes unchanged.')}
   }
   function shutAudio(){
-    panic()
+    tape.stop('audio');panic()
     const ctx=owner
     owner=scope=noise=ready=null
     for(const s of slots){s.node?.disconnect();s.node=s.gain=null}
     ctx?.close().catch(()=>{})
   }
-  function shutdown(){load++;disconnect();shutAudio();cancelAnimationFrame(animation)}
-  function open(single){
-    if(playing||recorder?.active||recordPending||ports.input){message('Stop playback and recording, then disconnect the Studio input.');return}
-    if(dialogOpen())return
-    if(!slots.length)slots=models.map(strip)
-    solo=single;select(single?slots[3]:slots[0])
+  function shutdown(){load++;tape.stop('audio');disconnect();shutAudio();cancelAnimationFrame(animation)}
+  function open(single,index=3){
+    if(!page&&(playing||recorder?.active||recordPending||ports.input)){message('Stop playback and recording, then disconnect the Studio input.');return}
+    if(!page&&dialogOpen())return
+    if(!slots.length)slots=models.flatMap((m,i)=>!page||page===m[0]?[strip(m,i)]:[])
+    solo=single;select(single?slots.find(s=>s.index===index):slots[0])
+    tape.open()
     say(single?'Play a pad. Drag the knobs vertically or use the sliders. Double-click a knob to reset it.':
       'Choose a sound, then play a pad or enable MIDI. Profiles and rack files stay on your device.')
-    dlg.showModal();waveform()
+    if(page)dlg.show();else dlg.showModal()
+    waveform()
   }
-  $('rackPanic').onclick=()=>{panic();say('All voices released.')}
+  $('rackPanic').onclick=()=>{tape.stop('stop');panic();say('All voices released.')}
   $('rackExpand').onclick=()=>{
-    // A Kick-only context has no other processors. Replace it before opening
+    // A single-player context has no other processors. Replace it before opening
     // the other strips, leaving their previously saved patches intact.
-    disconnect();shutAudio();solo=false;select(focus);say('Rack open. Enable MIDI to select inputs.')
+    disconnect();shutAudio();solo=false;select(focus);tape.open();say('Rack open. Enable MIDI to select inputs.')
   }
   $('rackClose').onclick=()=>dlg.close()
   dlg.addEventListener('close',shutdown)
   window.addEventListener('studio-suspend',()=>{
     if(dlg.open){disconnect();shutAudio();say('Audio and MIDI paused. Play a pad or enable MIDI again.')}
   })
-  window.addEventListener('blur',panic)
+  window.addEventListener('blur',()=>{tape.stop('audio');panic()})
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden&&dlg.open){disconnect();shutAudio();say('Paused. Play a pad or enable MIDI again.')}
   })
@@ -464,9 +503,17 @@
     if(i>=0&&i<focus.notes.length&&e.key.length===1){e.preventDefault();press(focus,'k'+e.code,focus.notes[i])}
   })
   window.addEventListener('keyup',e=>{if(dlg.open)release('k'+e.code)})
+  if(page){
+    $('rackClose').textContent='Studio'
+    $('rackClose').setAttribute('aria-label','Open Studio')
+    $('rackClose').onclick=()=>{$('studioHome').click()}
+    open(true,RackTape.ids.indexOf(page));return
+  }
   $('playKick').onclick=()=>open(true)
+  $('playNu').onclick=()=>open(true,7)
+  $('playDrum').onclick=()=>open(true,8)
   $('openRack').onclick=()=>open(false)
   const params=new URLSearchParams(location.search)
-  if(params.has('kick-solo')||params.has('midi-rack'))
-    window.addEventListener('DOMContentLoaded',()=>open(params.has('kick-solo')),{once:true})
+  const target=[3,7,8].find(i=>params.has(RackTape.ids[i]+'-solo'))
+  if(target||params.has('midi-rack'))window.addEventListener('DOMContentLoaded',()=>open(!!target,target),{once:true})
 })()

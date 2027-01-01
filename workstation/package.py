@@ -12,13 +12,13 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.49.0"
+VERSION = "2.50.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
 SOURCE = f"https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v{VERSION}/"
 SITE = "https://fantuz.github.io/KORG-VOLCA-revival/"
-COMPANIONS = ("restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html", "solo.html", "bass.html", "keys-solo.html", "beats.html")
+COMPANIONS = ("restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html", "solo.html", "bass.html", "keys-solo.html", "beats.html", "kick-solo.html", "nubass.html", "drum.html")
 DOCS = {
     **{"docs/" + name: name for name in COMPANIONS},
     "workstation/native.md": "native.md",
@@ -28,6 +28,7 @@ DOCS = {
     "monotribe/scenes.md": "monotribe-scenes.md",
     "recovery/monotribe_original.md": "monotribe-original.md",
     "workstation/mac-timing-2.31.md": "mac-timing-2.31.md",
+    "workstation/guide-2.50.md": "guide-2.50.md",
     "workstation/guide-2.49.md": "guide-2.49.md",
     "workstation/guide-2.48.md": "guide-2.48.md",
     "workstation/guide-2.47.md": "guide-2.47.md",
@@ -278,7 +279,7 @@ See crash.md to keep two optional recovery points in this profile.
 See instrument_records.md for Kick, Beats and each Monotribe.
 Compare performance under sustained load with load.md.
 
-Open keys-solo.html or beats.html to capture up to eight bars. Use Compare take to add the second instrument and edit control points. Place and repeat bars, edit ranges and play VOLCA FM Solo in studio.html. Record FM takes, save multiple Keys and BEATS takes and render with a lead-in. See guide-2.48.md. Open MIDI Rack or Kick Solo in studio.html to play seven parts and learn controller assignments. See guide-2.49.md.
+Open keys-solo.html or beats.html to capture up to eight bars. Use Compare take to add the second instrument and edit control points. Place and repeat bars, edit ranges and play VOLCA FM Solo in studio.html. Record FM takes, save multiple Keys and BEATS takes and render with a lead-in. See guide-2.48.md. Open MIDI Rack or Kick Solo in studio.html to play seven parts and learn controller assignments. See guide-2.49.md. Open MIDI Rack to record nine instruments. Play Kick, NuBass or Drum Solo from their own pages. See guide-2.50.md.
 Open bass.html or solo.html to play VOLCA Bass or MONOTRIBE with a MIDI keyboard, ribbon or computer keys. See guide-2.41.md for both instruments.
 Open monotribe.html for MONOTRIBE Live. In Studio choose Try Ribbon Relay,
 then Monotribes and Live original to audition the source or export its WAV.
@@ -330,6 +331,8 @@ def document(source):
     text = (ROOT / source).read_text(encoding="utf-8")
     local = {**DOCS, "studio.html": "studio.html", "workstation/index.html": "studio.html"}
     site_links = {SITE + name: name for name in COMPANIONS}
+    for name in ("solo.html","monotribe.html"):
+        site_links[SITE + name + "?finish=yellow"] = name + "?finish=yellow"
     site_links[SITE + "monotribe.html#scenes"] = "monotribe.html#scenes"
     site_links[SITE + "#librarian"] = "studio.html#librarian"
     if source.endswith(".html"):

@@ -3,8 +3,9 @@
 'use strict'
 globalThis.SoloTransport=(()=>{
   const P=globalThis.SoloPlayback,K=globalThis.KeysVoice,B=globalThis.BeatsVoice
+  const D=globalThis.KickVoice||require('../kick/voice')
   const cache=new WeakMap(),modules=new WeakMap()
-  const owns=(p,i)=>i===3?!!p.keysTake&&SoloParts.route(p,'keys').native:
+  const owns=(p,i)=>i===22?!!p.kickSolo:i===3?!!p.keysTake&&SoloParts.route(p,'keys').native:
     i>=12&&i<=21&&!!p.beatsTake&&SoloParts.route(p,'beats').native
   // Take timestamps are microseconds. Cache only immutable source events.
   // At a seek chase state, never a prior drum transient or delay buffer.
@@ -88,6 +89,29 @@ globalThis.SoloTransport=(()=>{
       return packet
     }
   }
+  class KickPlayer{
+    constructor(plan,V){this.engine=new V(plan.rate,plan.patch)}
+    command(e){this.engine.command(e)}
+  }
+  class KickSequence{
+    constructor(rate){this.rate=rate}
+    step(p,{scene,position},when,elapsed,chase=false){
+      const t=p.kickSolo,pos=position%t.steps
+      const cell=scene===t.scene?KickCapture.plan(t).steps[pos]:null
+      const start=Math.round(when*this.rate),end=Math.round((when+elapsed(24))*this.rate)
+      const packet={start,end,events:[]}
+      const emit=(tick,e)=>packet.events.push({...e,frame:Math.min(end-1,Math.max(start,Math.round((when+elapsed(tick))*this.rate)))})
+      // Seek to the last patch, never re-trigger the previous transient.
+      // On ordinary repeats change the controls without cutting the tail.
+      if(chase||this.take!==t)packet.reset=cell?.patch??t.patch
+      else if(scene!==this.scene||this.pos+1!==position||cell&&pos===0)emit(0,{patch:cell?.patch??t.patch})
+      for(const e of cell?.moves??[])emit(e.offset,{patch:e.patch})
+      for(const e of Score.playEvents(p,scene,22,position))emit(e.offset,{note:e.note,velocity:e.velocity})
+      packet.events.sort((a,b)=>a.frame-b.frame)
+      this.take=t;this.scene=scene;this.pos=position
+      return packet
+    }
+  }
   class Kernel{
     constructor(rate,keys,Player,Voice){
       this.keys=keys;this.rate=rate;this.Player=Player;this.Voice=Voice
@@ -121,12 +145,12 @@ globalThis.SoloTransport=(()=>{
   }
   function code(){
     return 'const K='+K.Engine.toString()+';\n'+B.samples.toString()+'\nconst B='+B.Engine.toString()+
-      ';\n'+P.Player.toString()+'\n'+Kernel.toString()+`
+      ';\nconst D='+D.Engine.toString()+';\n'+KickPlayer.toString()+'\n'+P.Player.toString()+'\n'+Kernel.toString()+`
       class SoloSequence extends AudioWorkletProcessor{
         constructor(options){
           super()
           const keys=options.processorOptions.keys
-          this.kernel=new Kernel(sampleRate,keys,Player,keys?K:B)
+          this.kernel=new Kernel(sampleRate,keys,keys==='kick'?KickPlayer:Player,keys==='kick'?D:keys?K:B)
           this.port.onmessage=e=>{
             if(!e.data)this.closed=true
             else this.kernel.queue.push(e.data)
@@ -149,6 +173,11 @@ globalThis.SoloTransport=(()=>{
   class Track{
     constructor(rate,p,offline,k=SoloParts.kind(p)){
       this.kind=k
+      if(k==='kick'){
+        this.sequence=new KickSequence(rate);this.tracks=[22]
+        if(offline)this.kernel=new Kernel(rate,true,KickPlayer,D.Engine)
+        return
+      }
       p=SoloParts.select(p,k)
       this.sequence=new Sequence(rate)
       const keys=!!p.keysTake
@@ -159,7 +188,7 @@ globalThis.SoloTransport=(()=>{
       if(!this.node){
         const count=this.tracks.length
         this.node=new AudioWorkletNode(graph.ctx,'solo-sequence',{numberOfInputs:0,numberOfOutputs:count,
-          outputChannelCount:Array(count).fill(1),processorOptions:{keys:!!p.keysTake}})
+          outputChannelCount:Array(count).fill(1),processorOptions:{keys:this.kind==='kick'?'kick':!!p.keysTake}})
         this.tracks.forEach((i,n)=>this.node.connect(graph.parts[i].input,n))
       }
       this.node.port.postMessage(this.sequence.step(p,c,when,elapsed,chase))
@@ -169,11 +198,11 @@ globalThis.SoloTransport=(()=>{
       this.node.port.postMessage(null);this.node.port.close();this.node.disconnect();this.node=null
     }
     offline(ctx,p,c,when,elapsed,connect,tail=false){
-      p=SoloParts.select(p,this.kind)
+      if(this.kind!=='kick')p=SoloParts.select(p,this.kind)
       const packet=this.sequence.step(p,c,when,elapsed)
       if(tail){
-        if(p.keysTake)packet.events.push({frame:packet.end,release:true})
-        packet.end+=ctx.sampleRate
+        if(this.kind==='keys')packet.events.push({frame:packet.end,release:true})
+        packet.end+=ctx.sampleRate*(this.kind==='kick'?2:1)
       }
       this.kernel.queue.push(packet)
       const data=this.tracks.map(()=>new Float32Array(packet.end-packet.start))
@@ -195,15 +224,15 @@ globalThis.SoloTransport=(()=>{
       get node(){return this.tracks.values().next().value?.node},
       close(){for(const t of this.tracks.values())t.close();this.tracks.clear()}
     }
-    for(const k of SoloParts.kinds){
-      if(!owns(p,k==='keys'?3:12))continue
-      if(group!==-1&&group!==(k==='keys'?1:4))continue
+    for(const k of [...SoloParts.kinds,'kick']){
+      if(!owns(p,k==='kick'?22:k==='keys'?3:12))continue
+      if(group!==-1&&group!==(k==='kick'?5:k==='keys'?1:4))continue
       if(!bus.tracks.has(k))bus.tracks.set(k,new Track(graph.ctx.sampleRate,p,graph.offline,k))
       const track=bus.tracks.get(k)
       if(graph.offline)track.offline(graph.ctx,p,c,when,elapsed,i=>graph.parts[i].input,tail)
-      else track.live(graph,SoloParts.select(p,k),c,when,elapsed,chase)
+      else track.live(graph,k==='kick'?p:SoloParts.select(p,k),c,when,elapsed,chase)
     }
   }
-  return {owns,Sequence,Kernel,Track,step,prepare,code}
+  return {owns,KickSequence,Sequence,Kernel,Track,step,prepare,code}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloTransport
