@@ -305,6 +305,7 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
  nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:1;max-width:330px}
  nav a{grid-column:span 3;text-align:center;padding:6px 0}
  nav button{grid-column:span 2}
+ nav #tribeYellow{grid-column:1/-1;justify-content:center}
  nav button,.tools button,.switch button{padding:6px 8px;font-size:12px}
  nav button{padding-inline:2px}
  #export span{display:none}
