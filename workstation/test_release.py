@@ -9,6 +9,16 @@ from . import package
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_browser_comparisons_target_the_package_version(self):
+        workflow = (package.ROOT / ".github/workflows/studio-web.yml").read_text(encoding="utf8")
+        commands = [line.split() for line in workflow.splitlines()
+                    if line.strip().startswith("node workstation/") and '"$candidate"' in line]
+        self.assertEqual(len(commands), 7)
+        self.assertNotRegex(workflow, r"--studio[0-9]+")
+        flag = "--studio" + package.PUBLIC.replace(".", "")
+        for script in {command[1] for command in commands}:
+            self.assertIn(flag, (package.ROOT / script).read_text(encoding="utf8"), script)
+
     def test_draft_uses_the_staged_inventory_and_pinned_guides(self):
         native = release.native_files()
         self.assertEqual(set(native), {"Windows-X64", "macOS-X64", "macOS-ARM64", "Linux-X64"})

@@ -75,6 +75,7 @@ on:
       - 'workstation/samples.js'
       - 'workstation/synth.js'
       - '.github/workflows/recovery.yml'
+      - '.github/workflows/studio-web.yml'
 permissions:
   contents: read
 jobs:
