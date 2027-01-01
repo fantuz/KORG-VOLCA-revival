@@ -175,11 +175,12 @@ if(typeof document!=='undefined')(()=>{
       if(backing.value!==''){
         request=++prepId
         preparing=true;lock(true);$('fmCount').textContent='Preparing backing…'
-        const clip=await SceneCue.prepare(owner,p,+backing.value,bpm)
+        const [scene,bar]=backing.value.split(':').map(Number)
+        const clip=await SceneCue.prepare(owner,p,scene,bpm,bar)
         if(request!==prepId||!dlg.open)return
         backingClip=clip;preparing=false
       }
-      record.arm(bpm,+$('fmBars').value,patch,$('fmExpressive').checked)
+      record.arm(bpm,+$('fmBars').value,patch,$('fmExpressive').checked,backingClip?.time)
       lock(true);bank.hidden=true
       $('fmCount').textContent='Armed · play a note'
       recordTimer=setInterval(()=>{
@@ -492,7 +493,19 @@ if(typeof document!=='undefined')(()=>{
     if(playing||recorder?.active||recordPending){message('Stop playback and recording before opening FM Solo.');return}
     if(ports.input){message('Disconnect Studio input before playing FM Solo.');return}
     $('fmTarget').value=S.voices(part).includes('fm')?part:1
-    $('fmBpm').value=p.bpm;bank.hidden=!loose
+    while(backing.options.length>9)backing.remove(9)
+    if(p.chaining)Array.from(p.chain).forEach((letter,i)=>{
+      if(p.chain.indexOf(letter)<i)backing.add(new Option('Scene '+letter+' · bar '+(i+1),S.letters.indexOf(letter)+':'+(i+1)))
+    })
+    backing.onchange=()=>{
+      if(!backing.value){$('fmPlan').textContent='';return}
+      const [scene,occurrence]=backing.value.split(':').map(Number)
+      const {time,bar,meter,seconds}=SceneCue.range(p,scene,+$('fmBpm').value||p.bpm,occurrence)
+      $('fmPlan').textContent='Bar '+bar+' · '+meter+' · '+seconds.toFixed(3)+' s · '+(p.timing?.length?'project timing':'take tempo')+
+        (time.events.length>1?' · '+time.events.length+' tempo segments':'')+' · one loop per 16-step take bar'
+    }
+    $('fmBpm').onchange=()=>{if(+$('fmBpm').value>=40&&+$('fmBpm').value<=240)backing.onchange()}
+    $('fmBpm').value=p.bpm;backing.onchange();bank.hidden=!loose
     refreshBank();draw();keyboard();waveform();dlg.showModal()
   }
   if(new URLSearchParams(location.search).has('fm-solo'))

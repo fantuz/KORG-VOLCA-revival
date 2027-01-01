@@ -215,7 +215,7 @@ globalThis.StudioStems = (() => {
           await write(wav(frames))
           // Persist oscillator, delay and drum state across dry render blocks.
           const solo=SoloParts.enabled(p)&&item.tracks.some(i=>SoloTransport.owns(p,i))?
-            new SoloTransport.Track(rate,p,true,item.tracks.includes(3)?'keys':'beats'):null
+            new SoloTransport.Track(rate,p,true,item.tracks.includes(22)?'kick':item.tracks.includes(3)?'keys':'beats'):null
           let carry=[]
           for(let first=0;first<steps.length;first+=block){
             check(signal)

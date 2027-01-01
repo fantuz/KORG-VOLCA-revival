@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.49'
-  document.title='Volca Revival Studio 2.49 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.50'
+  document.title='Volca Revival Studio 2.50 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -160,7 +160,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
-  if(globalThis.StudioAutomation?.armed||playing&&(p.fmTakes||src.at(-1).fmTakes||p.soloBank||src.at(-1).soloBank||p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
+  if(globalThis.StudioAutomation?.armed||playing&&(p.kickSolo||src.at(-1).kickSolo||p.fmTakes||src.at(-1).fmTakes||p.soloBank||src.at(-1).soloBank||p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)

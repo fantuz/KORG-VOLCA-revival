@@ -1482,6 +1482,8 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsCaptu
 if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
   require('./solo_parts.js')
   require('./fm_capture.js')
+  require('./rack_tape.js')
+  require('./kick_capture.js')
   require('../keys/capture.js')
   require('../beats/capture.js')
   require('./samples.js')
@@ -1731,6 +1733,8 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const tape=!legacy&&p&&Object.hasOwn(p,'rackRecording')
+    const kick=!legacy&&p&&Object.hasOwn(p,'kickSolo')
     const fm=!legacy&&p&&Object.hasOwn(p,'fmTakes')
     const bank=!legacy&&p&&Object.hasOwn(p,'soloBank')
     const placement=!legacy&&p&&Object.hasOwn(p,'soloPlacement')
@@ -1743,6 +1747,7 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(tape?{rackRecording:null}:{}),...(kick?{kickSolo:null}:{}),
       ...(fm?{fmTakes:null}:{}),...(bank?{soloBank:null}:{}),...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
@@ -1757,6 +1762,10 @@ globalThis.Score = (() => {
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
+    try{
+      if(tape)RackTape.validate(p.rackRecording)
+      if(kick)KickCapture.validate(p.kickSolo)
+    }catch{check(false)}
     if(fm){
       try{FMCapture.validateBank(p)}catch{check(false)}
     }
@@ -2284,6 +2293,10 @@ globalThis.Score = (() => {
   // Bare events() remains available for the grid editor and legacy readers.
   function playEvents(p,scene,i,n,limit=Infinity,options={}){
     if(n===null||n>=limit)return []
+    if(i===22&&p.kickSolo){
+      const hits=KickCapture.events(p,scene,n,options.midi)
+      if(hits)return hits
+    }
     if(i<3&&p.fmTakes){
       const hits=FMCapture.events(p,scene,i,n,limit,options.chase)
       if(hits)return hits

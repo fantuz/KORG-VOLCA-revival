@@ -1,5 +1,20 @@
 # Reproducing this checkpoint
 
+## Studio 2.50
+
+```sh
+python -m monotribe.page
+python -m workstation.bundle
+python -m recovery.restore_page
+python -m unittest workstation.test_package workstation.test_release desktop.test_locks239 monotribe.test_page
+node --test workstation/test_rack250.cjs workstation/test_controllers249.cjs desktop/test_power.cjs
+node workstation/test_rack250_ui.cjs docs/
+node workstation/test_rack250_ui.cjs docs/ --firefox
+node workstation/test_rack250_ui.cjs docs/ --edge
+```
+
+Use installed Playwright browsers and the browser edition’s directory with a trailing slash. The extracted ZIP uses `--offline`. The test uses fake MIDI ports, disposable browser storage and a muted destination. Verify [timing and preservation separately](workstation/results-2.50.md).
+
 ## Studio 2.49
 
 ```sh

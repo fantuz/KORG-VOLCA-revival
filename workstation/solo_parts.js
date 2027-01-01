@@ -5,7 +5,7 @@ globalThis.SoloParts=(()=>{
   const kind=p=>p.keysTake?'keys':'beats'
   const take=(p,k=kind(p))=>p[k+'Take']
   const length=t=>Math.round((t.bars||1)*240000000/t.bpm)
-  const enabled=p=>!!(p.soloNative||p.soloPair?.keys.native||p.soloPair?.beats.native)
+  const enabled=p=>!!(p.kickSolo||p.soloNative||p.soloPair?.keys.native||p.soloPair?.beats.native)
   function route(p,k){
     return p.soloPair?.[k]??{native:!!p.soloNative,grid:!!p.soloGrid,frozen:!!p.soloStatic}
   }

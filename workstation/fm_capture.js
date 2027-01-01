@@ -36,9 +36,16 @@ globalThis.FMCapture=(()=>{
     return t
   }
   function recorder(save,now=()=>performance.now()){
-    let t,start,last=0
-    const time=()=>Math.max(last,Math.round((now()-start)*1000))
-    function arm(bpm,bars,patch,follow){
+    let t,start,last=0,grid
+    // With scene backing convert the bar's tempo segments to the portable
+    // sixteen-step FM format. Each backing loop occupies one take bar.
+    const time=()=>{
+      const ms=now()-start
+      const us=grid?grid.tickAt(ms/1000)/grid.ticks*240000000/t.bpm:ms*1000
+      return Math.max(last,Math.round(us))
+    }
+    function arm(bpm,bars,patch,follow,map=null){
+      grid=map
       check(!t&&int(bpm,40,240)&&int(bars,1,8)&&StudioSynth.validate('fm',patch)&&patch.operators.length===6)
       start=null;last=0
       t={format,bpm,bars,patch:structuredClone(patch),follow,notes:[],controls:[],reason:'stop'}

@@ -1,5 +1,9 @@
 # MONOTRIBE Solo
 
+[Play V2 Yellow](https://fantuz.github.io/KORG-VOLCA-revival/solo.html?finish=yellow) · [Play graphite](https://fantuz.github.io/KORG-VOLCA-revival/solo.html?finish=graphite)
+
+Use **V2 Yellow** in the toolbar to switch and remember a local finish. It also works in [Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html?finish=yellow) and both [Rack](https://fantuz.github.io/KORG-VOLCA-revival/?midi-rack) panels. The finish leaves sound and MIDI alone. See the [2.50 guide](../workstation/guide-2.50.md#switch-the-monotribe-finish).
+
 [Connect a modified instrument to Solo](../workstation/guide-2.48.md#connect-your-hardware) · Check the channel, the last CC and its destination before recording.
 
 [Play Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Keyboard and MIDI guide](../workstation/guide-2.41.md) · [Sequence with MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Timing and tone tests](https://github.com/fantuz/KORG-VOLCA-revival/issues/310)

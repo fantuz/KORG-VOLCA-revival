@@ -59,12 +59,13 @@ test('Profiles are portable copies, strictly bounded and model-specific',()=>{
 })
 test('Fingerprint records observed ranges by channel, never a sequence or system-exclusive bytes',()=>{
   const f=D.fingerprint({model:'kick'})
-  for(const m of [[248],[250],[251],[252],[242,1,2],[242,5,1],[240,4,247],[176,70,119],[176,70,2],[177,70,27],[145,45,60],[145,45,0],[225,0,64]])f.add(m)
+  for(const m of [[248],[250],[251],[252],[254],[242,1,2],[242,5,1],[240,4,247],[176,70,119],[176,70,2],[177,70,27],[145,45,60],[145,45,0],[225,0,64]])f.add(m)
   assert.deepEqual(f.report.channels[1].cc[70],{min:2,max:119,count:2})
   assert.deepEqual(f.report.channels[2],{notes:1,releases:1,bends:1,cc:{70:{min:27,max:27,count:1}},low:45,high:45})
   assert.equal(f.report.clock+f.report.start+f.report.continue+f.report.stop,4)
   assert.deepEqual(f.report.position,{count:2,min:133,max:257})
-  assert.equal(Object.keys(f.report).length,8)
+  assert.equal(f.report.activeSense,1)
+  assert.equal(Object.keys(f.report).length,9)
 })
 test('Kick is tuned, bounded, deterministic, responsive to all ten controls and silent after panic',()=>{
   function hit(patch,n=36,rate=48000){

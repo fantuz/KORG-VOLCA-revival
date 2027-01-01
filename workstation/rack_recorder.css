@@ -1,0 +1,66 @@
+/* Shared input and tape strip */
+body[data-player]{min-height:100vh;margin:0;padding:16px 0 32px;background:radial-gradient(ellipse at top,#323941,#0c1015 74%)}
+.playerLinks{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:0 auto 17px}
+.playerLinks a{color:#d5dbe4;font-size:14px;text-underline-offset:4px}
+body[data-player] #rackPlayer{position:relative;inset:auto;margin:auto;max-height:none;box-shadow:0 15px 35px #0008}
+.rackRecorder{font:13px/1.5 system-ui,sans-serif;color:#dce1e5;margin:0 0 12px;border:1px solid #49515a;border-radius:6px;background:#101317;padding:6px 10px}
+.rackRecorder summary{cursor:pointer;font-weight:650;color:#fff0e4}
+#tapeSummary{margin-left:7px;font:12px var(--mono);color:var(--aqua)}
+.rackRecorder label{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+#tapeArms,.rackRecorder .rackTools{display:flex;align-items:center;gap:6px 11px;flex-wrap:wrap;margin-top:8px}
+#rackPlayer .rackRecorder input[type=number]{width:76px;font:13px var(--mono);padding:5px}
+#rackPlayer #kickTime{width:115px}
+#rackPlayer .rackRecorder input{accent-color:var(--accent)}
+#rackPlayer .rackRecorder :is(button,select){max-width:100%;padding:6px 9px}
+#rackPlayer #rackRecord{color:#ff9888;border-color:#c56450}
+#rackPlayer #rackRecord[aria-pressed=true]{background:#e6443e;color:white}
+#kickDetach{margin-top:8px}
+#tapeNote{font-size:13px;margin:7px 0;color:#afe1d7}
+#rackPlayer [hidden]{display:none!important}
+.partTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:6px 0 13px}
+#rackPlayer .partTabs button{padding:6px 0}
+#rackPlayer .partTabs [aria-pressed=true]{background:var(--accent);color:#161719}
+#rackPlayer[data-face=kick]{--accent:#72cfff;--aqua:#a1dcff;--rim:#3d659c}
+#rackPlayer[data-face=nubass]{--accent:#b7ed70;--aqua:#b6efab;--rim:#456034}
+#rackPlayer[data-face=drum]{--accent:#ffc358;--aqua:#ffdfa5;--rim:#a26332}
+#rackPlayer.single{border:1px solid var(--rim);border-radius:10px;box-shadow:inset 0 2px #ffffff21,inset 0 -6px #11141c,0 18px 50px #04060b8c;
+ background:repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px),linear-gradient(118deg,#35373c,#15161b 70%,#242731)}
+#rackPlayer.single .rackHead{border-bottom:2px solid var(--accent);padding-bottom:10px}
+#rackPlayer.single #rackName{letter-spacing:-.04em;font-weight:820;font-size:30px}
+#rackPlayer.single .rackTools>b{letter-spacing:.1em;font:700 15px var(--mono)}
+#rackPlayer.single .rackScreen{border:2px solid var(--rim);border-radius:4px;box-shadow:inset 0 5px 14px #070709}
+#rackPlayer.single .rackScreen output{font:700 19px var(--mono);color:var(--accent);text-shadow:0 0 12px var(--accent)}
+#rackPlayer .rackDials:has(i){gap:3px;padding:5px;background:#0f1115;border:1px solid #51545c;border-radius:5px}
+#rackPlayer .rackDials:has(i) label{border-top:2px solid var(--rim);border-radius:2px;background:linear-gradient(145deg,#2d3036,#191b20);color:#f3f2e8;font:600 12px/1.25 var(--mono);padding:9px;letter-spacing:-.03em}
+#rackPlayer .rackDials:has(i) label:focus-within{border-color:var(--accent)}
+#rackPlayer .rackDials:has(i) input{height:14px;padding:0;margin:2px 0 0}
+#rackPlayer .rackDials:has(i) label>span+span{color:var(--accent)}
+#rackPlayer .rackDials i{margin:11px 0;outline:1px solid #41454a;outline-offset:3px;box-shadow:0 0 0 4px #090a0e,0 4px 10px #08090c}
+#rackPlayer .rackDials i:before{background:var(--accent)}
+#rackPlayer .rackDials i:after{content:"";position:absolute;inset:-9px;background:repeating-conic-gradient(from 220deg,#e1e2e4 0 2deg,transparent 2deg 14deg);border-radius:50%;mask:radial-gradient(closest-side,transparent 89%,#000 91%),conic-gradient(from 220deg,#000 281deg,transparent 281deg);mask-composite:intersect;transform:rotate(calc(140deg - var(--angle)));pointer-events:none}
+#rackPlayer[data-face=drum] .rackPads{grid-template-columns:repeat(6,minmax(0,1fr))}
+#rackPlayer[data-face=drum] .rackPads button:not(.lit){background:linear-gradient(#494744,#2e2c29);color:#ffd585;border-top:3px solid #fba935}
+#rackPlayer[data-face=nubass] .rackScreen{background:repeating-linear-gradient(90deg,transparent 0 9px,#090d0988 9px 11px),radial-gradient(ellipse at 66% 50%,#237152,#071a13 60%)}
+#rackPlayer[data-face=kick] .rackDials label:nth-child(7),#rackPlayer[data-face=kick] .rackDials label:nth-child(8),#rackPlayer[data-face=kick] .rackDials label:nth-child(9){background:linear-gradient(120deg,#23436b,#132644)}
+#rackPlayer[data-face=kick] .rackDials label:nth-child(7) i{background:radial-gradient(at 38% 30%,#78b7e3,#295997 75%)}
+#rackPlayer .rackPanel:is([data-model=kick],[data-model=nubass]) .rackPads{gap:2px;padding:5px;background:#101115;border:1px solid #54575a}
+#rackPlayer .rackPanel:is([data-model=kick],[data-model=nubass]) .rackPads button{border-radius:2px;border-bottom:3px solid var(--rim);border-top:3px solid var(--accent)}
+#fmPlayer{background:linear-gradient(135deg,#282736,#12141d 64%);border-radius:9px;border-top:3px solid #f5759d}
+#fmPlayer h2 span,#fmPlayer .fmChoice label{color:#fa90b7}
+#fmPlayer input{accent-color:#f876a9}
+#fmOperators>div{border-top:2px solid #69cfe0;border-radius:3px;background:#272b3e}
+#fmPlayer #fmPlan{color:#93dfef}
+@media(min-width:851px){
+ #rackPlayer[data-face=drum] .rackDials{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #rackPlayer[data-face=nubass] .rackDials{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #rackPlayer .rackSide:not(:has(.rackRow[hidden])){max-height:620px;overflow:auto;padding-right:4px}
+}
+@media(max-width:550px){
+ #rackPlayer .partTabs,#rackPlayer[data-face=drum] .rackPads{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #rackPlayer .rackDials:has(i){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #rackPlayer .rackDials:has(i) label{padding:7px}
+ #rackPlayer .rackDials:has(i) label span{font-size:11px}
+ #rackPlayer .rackTools b{font-size:14px}
+ #rackPlayer.single .rackScreen output{font-size:14px}
+ #rackPlayer .rackPanel{min-width:0}
+}

@@ -42,13 +42,13 @@ async function run(){
     await click('rackExpand');await click('rackMidi')
     await page.waitForFunction(()=>rackMidi.textContent==='Disable MIDI')
     await page.evaluate(()=>{window.firstPort=receive;connect('b');window.secondPort=receive})
-    for(let i=0;i<7;i++)await change(i,[1,6].includes(i)?'b':'a')
+    for(let i=0;i<9;i++)await change(i,[1,6].includes(i)?'b':'a')
     await page.evaluate(()=>{
       firstPort(144,60,90);secondPort(145,46,70);firstPort(153,36,110);firstPort(146,40,99)
-      firstPort(147,72,100);firstPort(148,45,81);secondPort(149,42,60)
+      firstPort(147,72,100);firstPort(148,45,81);secondPort(149,42,60);firstPort(150,48,70);firstPort(151,50,111)
     })
     assert.deepEqual(await page.locator('.rackScreen output').allTextContents(),[
-      'C4  /  90','A♯2  /  70','C2  /  110','E2  /  99','C5  /  100','A2  /  81','F♯2  /  60'])
+      'C4  /  90','A♯2  /  70','C2  /  110','E2  /  99','C5  /  100','A2  /  81','F♯2  /  60','C3  /  70','D3  /  111'])
     if(process.argv.includes('--capture')){
       await panel(0);await get('.controlDesk > summary').click()
       await page.locator('#rackPlayer').screenshot({path:'build/verified249/rack.png'})
@@ -85,7 +85,7 @@ async function run(){
     assert.deepEqual(proof.channels[3].cc[90],{count:3,min:0,max:127})
     assert.equal(proof.channels[1].notes,1);assert.equal(proof.clock,1)
     const file=await output(page.locator('#rackSave'))
-    assert.equal(file.slots.length,7);assert.equal(file.slots[3].profile.bindings[90],'drive')
+    assert.equal(file.slots.length,9);assert.equal(file.slots[3].profile.bindings[90],'drive')
     assert.equal(file.slots[3].patch.drive,72)
     const bad=structuredClone(file);bad.slots[6].patch.noise=1000
     await load('rackFile',bad)
@@ -95,10 +95,10 @@ async function run(){
     assert.equal(await slot(3,'.rackPort').inputValue(),'')
     assert.equal(await slot(0,'.rackPort').inputValue(),'a')
     await load('rackFile',file)
-    await page.waitForFunction(()=>rackStatus.textContent.includes('Seven sounds'))
+    await page.waitForFunction(()=>rackStatus.textContent.includes('Nine sounds'))
     assert.equal(await slot(0,'.rackPort').inputValue(),'')
     await click('rackMatch')
-    assert.match(await page.textContent('#rackStatus'),/0 matched · 7 unavailable/)
+    assert.match(await page.textContent('#rackStatus'),/0 matched · 9 unavailable/)
     await page.evaluate(()=>{disconnect();connect('c')})
     await click('rackMatch')
     assert.equal(await slot(3,'.rackPort').inputValue(),'c')

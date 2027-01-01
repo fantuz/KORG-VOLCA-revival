@@ -384,6 +384,42 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
 #jitterStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));gap:12px;margin:14px 0;color:var(--muted)}
 #jitterStats strong{display:block;color:var(--paper);font:18px var(--mono);margin-top:4px}
 #inputJitter svg{width:100%;height:88px;background:#101415;color:var(--mint)}
+/* A screen-print inspired by the yellow MONOTRIBE V2 overlay. */
+#tribeYellow,#rackPlayer #tribeYellow{display:inline-flex;align-items:center;gap:7px;background:#222429;color:#fff2c9;border:1px solid #716951;box-shadow:0 2px #1115;padding:6px 10px;letter-spacing:.03em;white-space:nowrap;font:600 13px system-ui,sans-serif}
+#tribeYellow:before{content:"";width:12px;height:12px;border-radius:50%;background:#ffda1a;box-shadow:inset 0 1px 1px #fff9,0 0 0 1px #0008}
+#tribeYellow[aria-pressed=true],#rackPlayer #tribeYellow[aria-pressed=true]{background:#ffdc28;color:#191910;border-color:#181918;box-shadow:inset 0 0 0 2px #ffe980,0 2px #1116}
+#tribeYellow[aria-pressed=true]:before{background:#202022;box-shadow:inset 0 0 0 3px #191919,inset 0 0 0 5px #ffdc28}
+#rackPlayer:not([data-face=monotribe]) #tribeYellow{display:none}
+body[data-tribe-finish=yellow]{--yellow-panel:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(116deg,#ffe641,#ffd900 52%,#f7c400);--carbon:#1d1e20}
+.monotribe[data-tribe-finish=yellow] .shell{background:var(--yellow-panel);color:var(--carbon);border:5px solid #18191a;box-shadow:0 1px #595a5a,inset 0 2px #fff9,inset 0 -3px #ad8402,0 22px 48px #000a}
+.monotribe[data-tribe-finish=yellow] :is(.top p,.shell label,.shell h2,.shell h2 span,#range,.tips,.tips kbd,.knobs output){color:var(--carbon);border-color:var(--carbon)}
+.monotribe[data-tribe-finish=yellow] .shell h1 b{background:#191a1d;color:#ffdc21;border-color:#191a1d}
+.monotribe[data-tribe-finish=yellow] .rack{background:#26251d;border:2px solid #26251d;gap:2px}
+.monotribe[data-tribe-finish=yellow] .shell .rack section{background:linear-gradient(116deg,#ffe536,#ffda00 74%,#f7cf00)}
+.monotribe[data-tribe-finish=yellow] .shell .rack section.vcf{background:linear-gradient(145deg,#fff195,#ffdf36 60%)}
+.monotribe[data-tribe-finish=yellow] .rack h2{border-bottom:2px solid var(--carbon);letter-spacing:.14em}
+.monotribe[data-tribe-finish=yellow] .rack .dial:before{background:radial-gradient(circle at 36% 25%,#515257,#282a2d 42%,#101113 77%);box-shadow:inset 0 2px 1px #fff4,0 4px 6px #5d46058a}
+.monotribe[data-tribe-finish=yellow] .playing{border-top:2px solid #242527}
+.monotribe[data-tribe-finish=yellow] #keys{background:#16171b;box-shadow:0 1px #fff7}
+.monotribe[data-tribe-finish=yellow] .shell #dryMatch:not([aria-pressed=true]){background:#28292b;color:#fff5c8;border-color:#0b0c0e}
+.monotribe[data-tribe-finish=yellow] .rack .slider input{accent-color:#202020}
+.monotribe[data-tribe-finish=yellow] .shell :focus-visible{outline-color:#6a2dab}
+[data-tribe-finish=yellow] .machine{border:4px solid #151719;background:var(--yellow-panel);box-shadow:0 1px #57585a,0 20px 45px #0007}
+[data-tribe-finish=yellow] .machine .transport{background:var(--yellow-panel);border-bottom:3px solid #18191b}
+[data-tribe-finish=yellow] .machine .transport :is(h1,.caption,.cap),[data-tribe-finish=yellow] .machine .ribbonPanel :is(h2,.cap,.ribbonFoot,label){color:var(--carbon);text-shadow:none}
+[data-tribe-finish=yellow] .machine .transport h1:after{background:#1e2020}
+[data-tribe-finish=yellow] .machine .ribbonPanel{background:var(--yellow-panel);border-bottom:2px solid var(--carbon)}
+[data-tribe-finish=yellow] .machine .ribbonPanel select{color:#f2f0e9}
+[data-tribe-finish=yellow] .machine .ribbonPanel button:disabled{opacity:.75}
+[data-tribe-finish=yellow] .machine .sequencer{background:#252627;margin:5px;border-radius:4px}
+[data-tribe-finish=yellow] .machine .timeline{border-top:5px solid #fcd415}
+[data-tribe-finish=yellow] .machine #edit{border-left:2px solid #fcda19}
+[data-tribe-finish=yellow] #rackPlayer[data-face=monotribe]{--accent:#ffdc28;--aqua:#ffed8d}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe]{background:var(--yellow-panel);padding:12px;border:3px solid #111317;border-radius:8px}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe] .rackTools b{color:var(--carbon)}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe] .rackDials label{background:#282827;color:#fef7d9}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe] .controlDesk{background:#151819}
+[data-tribe-finish=yellow] .rackPanel[data-model=monotribe] .rackWatch{color:var(--carbon)}
 </style>
 </head>
 <body>
@@ -394,7 +430,7 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
     <a href="solo.html" target="_blank" rel="noopener">Play Solo ↗</a>
     <a href="bass.html" target="_blank" rel="noopener">Bass Solo ↗</a>
     <input id="file" type="file" accept=".json" hidden>
-    <button id="open">Open</button>
+    <button type="button" id="tribeYellow" aria-pressed="false">V2 Yellow</button><button id="open">Open</button>
     <button id="save">Save project</button>
     <button id="export" aria-haspopup="dialog">Export <span>↗</span></button>
   </nav>
@@ -3800,6 +3836,8 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsCaptu
 if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
   require('./solo_parts.js')
   require('./fm_capture.js')
+  require('./rack_tape.js')
+  require('./kick_capture.js')
   require('../keys/capture.js')
   require('../beats/capture.js')
   require('./samples.js')
@@ -4049,6 +4087,8 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const tape=!legacy&&p&&Object.hasOwn(p,'rackRecording')
+    const kick=!legacy&&p&&Object.hasOwn(p,'kickSolo')
     const fm=!legacy&&p&&Object.hasOwn(p,'fmTakes')
     const bank=!legacy&&p&&Object.hasOwn(p,'soloBank')
     const placement=!legacy&&p&&Object.hasOwn(p,'soloPlacement')
@@ -4061,6 +4101,7 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(tape?{rackRecording:null}:{}),...(kick?{kickSolo:null}:{}),
       ...(fm?{fmTakes:null}:{}),...(bank?{soloBank:null}:{}),...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
@@ -4075,6 +4116,10 @@ globalThis.Score = (() => {
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
+    try{
+      if(tape)RackTape.validate(p.rackRecording)
+      if(kick)KickCapture.validate(p.kickSolo)
+    }catch{check(false)}
     if(fm){
       try{FMCapture.validateBank(p)}catch{check(false)}
     }
@@ -4602,6 +4647,10 @@ globalThis.Score = (() => {
   // Bare events() remains available for the grid editor and legacy readers.
   function playEvents(p,scene,i,n,limit=Infinity,options={}){
     if(n===null||n>=limit)return []
+    if(i===22&&p.kickSolo){
+      const hits=KickCapture.events(p,scene,n,options.midi)
+      if(hits)return hits
+    }
     if(i<3&&p.fmTakes){
       const hits=FMCapture.events(p,scene,i,n,limit,options.chase)
       if(hits)return hits
@@ -8487,5 +8536,29 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeTrans
   if(location.hash==='#scenes')tryScenes()
 })()
 </script>
-</body>
+<script>// Presentation only. A link can preview a finish without writing a preference.
+'use strict'
+;(()=>{
+  const key='studio.monotribe.finish',button=document.getElementById('tribeYellow')
+  const requested=new URLSearchParams(location.search).get('finish')
+  const valid=value=>value==='yellow'||value==='graphite'
+  function paint(finish){
+    const yellow=finish==='yellow'
+    document.body.dataset.tribeFinish=yellow?'yellow':'graphite'
+    button.setAttribute('aria-pressed',String(yellow))
+    button.title=yellow?'Return to graphite':'Use the yellow V2 finish'
+  }
+  let saved
+  try{saved=localStorage.getItem(key)}catch{}
+  paint(valid(requested)?requested:saved)
+  button.addEventListener('click',()=>{
+    const next=button.getAttribute('aria-pressed')==='true'?'graphite':'yellow'
+    paint(next)
+    try{localStorage.setItem(key,next)}catch{}
+  })
+  window.addEventListener('storage',event=>{
+    if(event.key===key)paint(event.newValue)
+  })
+})()
+</script></body>
 </html>

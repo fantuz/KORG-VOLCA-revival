@@ -1,0 +1,63 @@
+/* Original control surfaces. Keep the tactile ranges and keyboard hit areas
+   independent of the finish, typography and the printed dial scales. */
+.shell{position:relative;border-radius:10px;box-shadow:inset 0 2px #ffffff30,inset 0 -7px #0c0d1088,0 4px #141619,0 26px 45px #0009}
+.shell:before,.shell:after{content:"";position:absolute;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,transparent 42%,#131416 45% 55%,transparent 58%),radial-gradient(circle at 32% 30%,#adb1b1,#4b4f51 61%,#16171b 70%);box-shadow:0 1px 0 #ffffff57}
+.shell:after{left:auto;right:7px}
+header nav{gap:6px 12px}
+header nav a{font-size:13px;margin:0}
+.top{padding:0 4px}
+.top h1{font-weight:820;font-style:italic;letter-spacing:-.055em}
+.top h1 b{letter-spacing:.12em;font-style:normal}
+.rack{border-radius:4px}
+.rack h2{font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.rack h2 span{font-weight:500;text-transform:none}
+.shell .rack .dial:before{background:radial-gradient(circle at 42% 34%,#484b4e,#212328 55%,#17181c 66%,#090a0d 68%);border:1px solid #16171b;box-shadow:0 3px 5px #0009,inset 0 1px 2px #fff8}
+.shell .rack .dial:after{background:#f8f3e5;height:31%;transform-origin:50% 120%}
+.shell .rack .dial{background:repeating-conic-gradient(from 220deg,currentColor 0 2deg,transparent 2deg 14deg)}
+.shell .rack .dial:focus-within{outline:2px solid #2ca4dc;outline-offset:4px}
+.shell .rack .dial input{z-index:1}
+.shell .screen{background:#101116;border:2px solid #08090c;color:#ff7053;border-radius:3px}
+.shell .screen strong{font-variant-numeric:tabular-nums;text-shadow:0 0 7px #ff371f}
+.shell .screen span:before,.shell .vcos span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff4d2e;box-shadow:0 0 7px #ff4420;margin-right:6px}
+.monotribe .shell,.beats .shell{background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 3px),linear-gradient(112deg,#33353a,#1b1c20 66%,#2b2d31);border-color:#525459}
+.monotribe .top h1{letter-spacing:-.065em;font-style:normal}
+.monotribe .rack,.beats .rack{gap:1px;background:#8b8b86;border:1px solid #93938f}
+.monotribe .rack section:not(.vcf),.beats .rack section{background:linear-gradient(140deg,#28292c,#1b1c20)}
+.monotribe .rack .vcf{background:linear-gradient(115deg,#e1e0d4,#bdbeb8)}
+.monotribe .rack .vcf h2,.monotribe .vcf output{color:#222326}
+.monotribe .pads button{color:#ffead4;border:1px solid #090a0c;border-top:3px solid #ff5534;background:linear-gradient(#48484a,#212328)}
+.monotribe .pads button.lit{background:#ff5b33;color:#101115}
+.monotribe .playing{border-top:1px solid #aaa9a4;padding:5px 0 8px;margin-top:18px}
+.monotribe #keys{height:96px;border-radius:3px;background:#101014;border:6px solid #101014}
+.monotribe #keys button:not(.black):not(.lit){background:#e4e4da;color:#18191a;box-shadow:none;border-radius:0;border:2px solid #18191c}
+.monotribe #keys button.black:not(.lit){box-shadow:none;border-radius:0;background:#17181c;border-bottom:2px solid #17181c}
+.bass .shell,.keys .shell{--ink:#242326;--print:#83240c;--base:#d9d9d5;--edge:#a6a8a9;--plate:#e2e2dd;--rail:#747578;
+ background:repeating-linear-gradient(0deg,#ffffff12 0 1px,#090a0a04 1px 3px),linear-gradient(123deg,var(--base),var(--edge) 72%,var(--base));border-color:var(--edge);color:var(--ink)}
+.keys .shell{--base:#efce93;--edge:#b68b4d;--plate:#ebc987;--rail:#8c683a;--print:#692209}
+:is(.keys,.bass) .shell :is(.top p,.patch,.top h1 b,.strip label,#range,.tips,kbd){color:var(--ink);border-color:var(--ink)}
+:is(.keys,.bass) .shell .rack{background:var(--rail);border:1px solid var(--rail);gap:1px}
+:is(.keys,.bass) .shell .rack section{background:linear-gradient(130deg,var(--plate),var(--base) 72%,#00000008),var(--base)}
+:is(.keys,.bass) .shell .rack :is(h2,h2 span,label){color:var(--ink);border-color:var(--rail)}
+:is(.keys,.bass) .rack .knobs output,:is(.keys,.bass) .rack .slider output{color:var(--print)}
+:is(.keys,.bass) .shell h2{font-size:15px;padding-bottom:5px}
+:is(.keys,.bass) .shell .rack select{background:#282728;border-radius:4px;color:#fff6e3}
+:is(.keys,.bass) .shell .rack input{accent-color:var(--print)}
+.bass .shell .rack .vcf .dial:before{background:radial-gradient(at 37% 30%,#6b6b6b,#272829 60%,#111 70%)}
+.bass .shell .rack .vcf .dial:after{background:#ff5936}
+:is(.keys,.bass) #keys{border-radius:3px;border:6px solid #171719;height:112px}
+:is(.keys,.bass) #keys button:not(.lit){border-radius:0;box-shadow:none}
+.keys #keys button:not(.black):not(.lit){background:linear-gradient(100deg,#fada94,#e6b967)}
+.bass #keys button:not(.black):not(.lit){background:linear-gradient(100deg,#eaeae4,#b7b8b5)}
+.beats .rack h2{color:#e8e5dc;border-color:#df5634}
+.beats .rack h2 span{color:#ff815b}
+.beats .rack output{color:#ffc4a7}
+@media(min-width:961px){.monotribe .rack{grid-template-columns:1fr 1fr 1.12fr 1fr}.monotribe .rack .vcf .knobs{margin:12px 0 0}}
+@media(max-width:520px){header nav{gap:4px 11px}header nav a{font-size:12px}.shell:before,.shell:after{width:6px;height:6px}.shell .rack h2{letter-spacing:.04em;font-size:14px}.shell .rack h2 span{font-size:10px}}
+
+.keys .take-panel{padding:10px;border-radius:4px;background:#332e29;color:#fff6e2;margin-bottom:8px}
+.keys .take-tools label{color:#fff6e2}
+.keys #pairInfo,.keys #takeInfo{color:#fff2cf}
+.keys .vcos span:before{background:#b05a45;box-shadow:none}
+.keys .vcos span.lit:before{background:#ff4829;box-shadow:0 0 6px #fa4027}
+.keys .rack .vcf .knobs{margin:12px auto}
+.keys .rack section{gap:6px}

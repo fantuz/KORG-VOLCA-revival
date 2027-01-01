@@ -17,6 +17,15 @@ KEYS = TARGET.with_name("keys-solo.html")
 BEATS = TARGET.with_name("beats.html")
 
 
+def finish(src, before):
+    skin = (HERE / "finish.css").read_text(encoding="utf-8")
+    code = (HERE / "finish.js").read_text(encoding="utf-8")
+    button = '<button type="button" id="tribeYellow" aria-pressed="false">V2 Yellow</button>'
+    return (src.replace(before, button + before, 1)
+            .replace("</style>", skin + "</style>", 1)
+            .replace("</body>", "<script>" + code + "</script></body>"))
+
+
 def instrument(kind="monotribe"):
     if kind not in ("monotribe", "bass", "keys", "beats"):
         raise ValueError("Unknown instrument")
@@ -35,6 +44,8 @@ def instrument(kind="monotribe"):
                  drums="" if volca else "<script>" + (HERE / "audio.js").read_text(encoding="utf-8") + "</script>",
                  other="".join(f'<a href="{url}" target="_blank" rel="noopener">{label} Solo ↗</a>'
                                for k, (label, url, _) in instruments.items() if k != kind))
+    for label, url in (("Kick", "kick-solo.html"), ("NuBass", "nubass.html"), ("Drum", "drum.html")):
+        parts["other"] += f'<a href="{url}" target="_blank" rel="noopener">{label} Solo ↗</a>'
     parts["comparison"] = "" if volca else "<script>" + (HERE / "comparison.js").read_text(encoding="utf-8") + "</script>"
     parts["comparePanel"] = "" if volca else (HERE / "compare.html").read_text(encoding="utf-8")
     if kind == "keys":
@@ -59,12 +70,13 @@ def instrument(kind="monotribe"):
         parts["instrument.js"] = ((root / "capture.js").read_text(encoding="utf-8") + "\n;"
                                   + (HERE / "take_controls.js").read_text(encoding="utf-8")
                                   + "\n;" + parts["instrument.js"])
+    parts["skin"] += (HERE / "faces.css").read_text(encoding="utf-8")
     for name, content in parts.items():
         token = "__" + name + "__"
         if src.count(token) != 1:
             raise ValueError("Missing or repeated instrument token " + token)
         src = src.replace(token, content)
-    return src
+    return finish(src, '<label class="patch">') if kind == "monotribe" else src
 
 
 def page():
@@ -94,7 +106,7 @@ def page():
             # Its sample and patch editors belong only to the workstation.
             content = "(function(document, module, require){\n" + content + "\n})()"
         src = src.replace(token, content)
-    return src
+    return finish(src, '<button id="open">')
 
 
 if __name__ == "__main__":
