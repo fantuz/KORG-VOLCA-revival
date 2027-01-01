@@ -183,7 +183,10 @@ def follow_sharing(paths, gate, start, *, denied=None):
     # fresh ten-second budget. Stop sampling a file on any change of code.
     coarse = (FOLLOW_END_MS - RECHECK_MS) // FOLLOW_INTERVAL_MS
     fine = (FINE_END_MS - FINE_START_MS) // FINE_INTERVAL_MS
-    for attempt in range(coarse + fine):
+    # 2.42 observed a second refusal at 2250 ms, then a free read at
+    # 2500 ms. Keep the acceptance deadline and final deadline unchanged.
+    early = 5
+    for attempt in range(coarse + fine + early):
         if all(row["result"] != "still-busy" for row in rows.values()):
             break
         elapsed = (time.monotonic() - start) * 1000
@@ -194,7 +197,10 @@ def follow_sharing(paths, gate, start, *, denied=None):
         # boundary, even when the last gate poll finished a little early.
         # Increase resolution around the previous 6766–7016 ms interval
         # only after refusal. Keep separate bounds even for a frozen clock.
-        if FINE_START_MS <= round(elapsed) < FINE_END_MS and fine:
+        if 2250 <= round(elapsed) < 2500 and early and attempt:
+            early -= 1
+            delay = 50
+        elif FINE_START_MS <= round(elapsed) < FINE_END_MS and fine:
             fine -= 1
             delay = FINE_INTERVAL_MS
         elif coarse:

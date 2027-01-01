@@ -556,7 +556,7 @@ globalThis.StudioBenchmark=(()=>{
             timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&canSchedule(timing,when,now,song,steps,load,loadSteps,j)){
               stepMs=round((when-now)*1000)
-              if(setup)setup.begin(j,now,stepMs)
+              if(setup)setup.begin(j,now,stepMs,performance.now())
               const preview=timing.preview,restarted=timing.observeStep(when,now)
               if(restarted){
                 // The marker sequence opens on step zero and its first
@@ -585,7 +585,7 @@ globalThis.StudioBenchmark=(()=>{
               }
               if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               schedule(song,graph,steps[j],steps.length-j,elapsed)
-              if(setup)setup.end(j)
+              if(setup)setup.end(j,performance.now())
               when+=elapsed(24)
               j++
               if(band)timing.previewNext(load,loadSteps[j])

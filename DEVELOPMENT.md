@@ -2,6 +2,27 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.43
+
+Use Python 3.12, Node 24 and the Playwright browsers from the workflows. The [results](workstation/results-2.43.md) describe the synthetic inputs and output limits. Generate the companions before bundling Studio.
+
+```sh
+python -m monotribe.page
+python -m workstation.bundle
+python -m recovery.restore_page
+python -m desktop.release
+python -m workstation.package
+node --test workstation/test_solo243.cjs workstation/test_keys242.cjs
+node workstation/test_solo243_ui.cjs docs/
+node workstation/test_solo243_ui.cjs docs/ --firefox
+node monotribe/test_solo_timing_ui.cjs docs/keys-solo.html chromium --wake
+node workstation/test_set239_ui.cjs studio.html
+node workstation/test_shifts242_ui.cjs firefox --varied
+python -m unittest desktop.test_install_check desktop.test_recover_windows desktop.test_locks238 desktop.test_locks239
+```
+
+Use the same wake command for bass.html and solo.html with chromium, msedge or firefox. The Electron build smoke test runs the shared Keys observer, separate from clean installation. Inspect unavailable observations explicitly. The varied show check retains bars 23 and 139, adding 370 and 415 ms pauses at 61 and 106. Use the [single release workflow](desktop/RELEASE.md) for all native packages.
+
 ## Studio 2.42
 
 The [measurements](workstation/results-2.42.md) list limits and the [playing guide](workstation/guide-2.42.md) explains the controls. Build from the root with Python 3.12 and Node 24. Use Playwright with its Chromium and Firefox browsers for the UI checks. No physical MIDI port is needed.

@@ -53,6 +53,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.extraReads=this.sceneReads=this.liveSceneReads=this.deepSceneReads=this.sceneDeferrals=0
     this.openingReads=this.fourthReads=this.rollReads=this.liveEarlyReads=0
     this.liveCandidate=null
+    this.busyBatch=null
     this.rollCandidate=false
     this.sceneCommit=false
     this.previewScene=this.sceneEntry=null
@@ -71,6 +72,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.previewGuards=0
     this.burstGuards=0
     this.sustainedGuards=0
+    this.batchReads=0
     this.rollPairGuards=0
     this.followGuards=0
     this.chordGuards=0
@@ -267,6 +269,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.rollPreview=false
     this.burstUntil=null
     this.sustainedUntil=null
+    this.busyBatch=null
     this.sustained=false
     this.lastSlowWake=null
     this.stepVoices=0
@@ -571,6 +574,7 @@ globalThis.StudioTiming=class StudioTiming {
   }
   cancelRollPair(){
     this.liveCandidate=null
+    this.busyBatch=null
     this.rollCandidate=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
@@ -613,6 +617,18 @@ globalThis.StudioTiming=class StudioTiming {
     if(due<now+window)return true
     const safe=!blocked&&next?.queued==null&&!next?.resumeBars?.length&&next?.position>0&&
       next.step!==0&&this.local(ports,writing)&&!ports?.notes&&score?.master
+    // On the Intel 2.42 trace, building a dense chord could itself consume
+    // the entire 400 ms reserve. Read one further local group after a costly
+    // batch, even if the callback interval is short. A route or scene change
+    // cancels it. Do not carry this allowance across a restart or manual cue.
+    const batch=this.busyBatch
+    if(!safe)this.busyBatch=null
+    if(safe&&batch&&this.mode==='balanced'&&batch.step===this.steps&&batch.score===score&&
+        batch.scene===next.scene&&batch.position===next.position&&this.sinceRestart>16&&
+        due<now+.640&&window>=.400){
+      this.busyBatch=null;this.batchReads++
+      return true
+    }
     // One local chord only. A shallow start and a busy passage with
     // consecutive slow polls have different exposure to the next stall.
     const candidate=this.liveCandidate
@@ -773,6 +789,7 @@ globalThis.StudioTiming=class StudioTiming {
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
     this.liveCandidate=null
+    this.busyBatch=null
     this.rollCandidate=false
     this.afterPair=this.fillPreview=false
     this.earlyChord=false
@@ -855,6 +872,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.sceneLead=this.sceneEntry!=null&&next.position>0&&audible>=6
     if(watch&&paired&&next.step!==0&&next.position&&audible>=6)
       this.liveCandidate={score,scene:next.scene,position:next.position,step:this.steps,audible}
+    if(running&&costly&&this.setupSeconds>=.075&&audible>=8&&next.position>0&&next.step!==0)
+      this.busyBatch={score,scene:next.scene,position:next.position,step:this.steps}
     if(running&&audible>=16)this.rollCandidate={scene:next.scene,position:next.position}
     this.pairStart=checkPair&&audible>=16
     this.fillPreview=fill&&audible>=16
@@ -987,6 +1006,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.chordGuards)rows.push(this.chordGuards+' busy chords protected after paired rolls at 208 ms')
     if(this.followGuards)rows.push(this.followGuards+' steps protected after dense starts at 75 ms')
     if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
+    if(this.batchReads)rows.push(this.batchReads+' early reads after expensive local groups')
     if(this.sustainedGuards)rows.push(this.sustainedGuards+' busy steps protected up to 400 ms')
     if(this.setupGuards)rows.push(this.setupGuards+' steps protected after slow voice setup')
     if(this.rollCoverSteps)rows.push(this.rollCoverSteps+' busy steps protected after costly rolls')

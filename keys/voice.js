@@ -157,18 +157,57 @@ globalThis.KeysVoice=(()=>{
       }
     }
   }
+  // Run both patches from the same note events. A is frozen until the
+  // musician explicitly replaces it. B always follows the live controls.
+  class Compare{
+    constructor(rate,p){
+      this.live=new Engine(rate,p);this.rate=rate;this.ref=null
+      this.mix=this.target=this.a=this.b=0;this.gain=1
+      this.buffer=new Float32Array(128)
+    }
+    command(e){
+      if(e.reference){
+        this.ref=new Engine(this.rate,e.reference)
+        if(this.live.gate)this.ref.command({notes:this.live.notes,trigger:true})
+        this.mix=this.target=this.a=this.b=0;this.gain=1
+        return
+      }
+      if(typeof e.compare==='boolean'){this.target=+(e.compare&&!!this.ref);return}
+      this.live.command(e)
+      if(this.ref&&!e.patch)this.ref.command(e)
+      if(e.panic){this.a=this.b=0;this.gain=1}
+    }
+    render(out){
+      this.live.render(out)
+      if(!this.ref)return
+      if(this.buffer.length!==out.length)this.buffer=new Float32Array(out.length)
+      const ref=this.buffer
+      this.ref.render(ref)
+      let a=0,b=0
+      for(let i=0;i<out.length;i++){a+=ref[i]**2;b+=out[i]**2}
+      const smooth=1-Math.exp(-out.length/(this.rate*.18))
+      this.a+=smooth*(a/out.length-this.a);this.b+=smooth*(b/out.length-this.b)
+      const gain=this.a>1e-7&&this.b>1e-7?Math.min(2,Math.max(.5,Math.sqrt(this.b/this.a))):1
+      const ramp=1/(this.rate*.015),trim=1/(this.rate*.03)
+      for(let i=0;i<out.length;i++){
+        this.mix+=Math.max(-ramp,Math.min(ramp,this.target-this.mix))
+        this.gain+=trim*(gain-this.gain)
+        if(this.mix)out[i]+=this.mix*(Math.min(.95,Math.max(-.95,ref[i]*this.gain))-out[i])
+      }
+    }
+  }
   function worklet(){
-    return Engine.toString()+`
+    return Engine.toString()+'\n'+Compare.toString()+`
       class Keys extends AudioWorkletProcessor {
         constructor(opts){
           super()
-          this.engine=new Engine(sampleRate,opts.processorOptions)
+          this.engine=new Compare(sampleRate,opts.processorOptions)
           this.port.onmessage=e=>this.engine.command(e.data)
         }
         process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
       }
       registerProcessor('keys-voice',Keys)`
   }
-  return {defaults,menus,labels,patches,mapping,convert,keys,validate,read,patchFile,pitchAt,Engine,worklet}
+  return {defaults,menus,labels,patches,mapping,convert,keys,validate,read,patchFile,pitchAt,Engine,Compare,worklet}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice

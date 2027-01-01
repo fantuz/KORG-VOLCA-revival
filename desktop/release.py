@@ -14,7 +14,7 @@ REPO = "https://github.com/fantuz/KORG-VOLCA-revival"
 VERSION = json.loads((HERE / "package.json").read_text(encoding="utf-8"))["version"]
 # Public links follow the last complete release while the web editor advances.
 # render() always constructs the candidate table from its verified inventory.
-PUBLISHED = "2.42.0"
+PUBLISHED = "2.43.0"
 TAG = "studio-v" + VERSION
 NOTES = HERE.parent / "workstation" / "RELEASE.md"
 GUIDE = HERE.parent / "workstation" / "distribution.md"

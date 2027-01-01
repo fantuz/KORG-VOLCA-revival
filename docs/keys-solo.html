@@ -138,13 +138,23 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
  .keys .vcf .knobs:last-child .dial{--d:39px}
  .keys #keys{height:85px}
 }
+
+.keys .take-panel{display:flex;gap:7px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:11px 0 4px}
+.take-tools,.sound-pair{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font:12px var(--mono)}
+#pairInfo,#takeInfo{font:12px/1.35 var(--mono);color:#e6dfd3}
+#takeInfo{flex-basis:100%;text-align:right;color:var(--mint)}
+#takeBpm{background:#191c20;color:inherit;border:1px solid #68645f;border-radius:4px;padding:7px;width:62px;font:inherit}
+#recordTake{color:#ffa478}
+#recordTake[aria-pressed=true]{background:#ff9966;color:#201912}
+.keys .take-panel button:disabled{opacity:.55}
+@media(max-width:700px){#takeInfo{text-align:left}.take-panel button{font-size:12px;padding:7px}.take-tools{gap:5px}}
 </style>
 </head>
 <body class="keys">
 <main>
 <header>
   <div class="identity"><svg width="30" height="28" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL</div>
-  <nav><a href="solo.html" target="_blank" rel="noopener">MONOTRIBE Solo ↗</a><a href="bass.html" target="_blank" rel="noopener">VOLCA Bass Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
+  <nav><a href="solo.html" target="_blank" rel="noopener">MONOTRIBE Solo ↗</a><a href="bass.html" target="_blank" rel="noopener">VOLCA Bass Solo ↗</a><a href="beats.html" target="_blank" rel="noopener">VOLCA Beats Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
 </header>
 <section class="shell" aria-label="Instrument">
   <div class="top">
@@ -189,6 +199,19 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
     </section>
 
   </div>
+<div class="take-panel">
+  <div class="sound-pair">
+    <button id="storeA" title="Keep a copy of the current sound as A">Store A</button>
+    <button id="hearA" disabled aria-pressed="false">Hear A</button>
+    <span id="pairInfo" aria-live="polite">Store a sound, then edit B.</span>
+  </div>
+  <div class="take-tools">
+    <label><input id="takeBpm" type="number" min="40" max="240" value="120" aria-label="Capture tempo"> BPM</label>
+    <button id="recordTake" aria-pressed="false">● Capture bar</button>
+    <button id="saveTake" disabled title="Download this take and choose Open in Studio">Save take ↓</button>
+  </div>
+  <span id="takeInfo" role="status">First key starts one bar in 4/4. Open the saved take in Studio.</span>
+</div>
   <div class="playing">
     <div class="strip">
       <label>Ribbon<select id="ribbon"></select></label>
@@ -744,23 +767,213 @@ globalThis.KeysVoice=(()=>{
       }
     }
   }
+  // Run both patches from the same note events. A is frozen until the
+  // musician explicitly replaces it. B always follows the live controls.
+  class Compare{
+    constructor(rate,p){
+      this.live=new Engine(rate,p);this.rate=rate;this.ref=null
+      this.mix=this.target=this.a=this.b=0;this.gain=1
+      this.buffer=new Float32Array(128)
+    }
+    command(e){
+      if(e.reference){
+        this.ref=new Engine(this.rate,e.reference)
+        if(this.live.gate)this.ref.command({notes:this.live.notes,trigger:true})
+        this.mix=this.target=this.a=this.b=0;this.gain=1
+        return
+      }
+      if(typeof e.compare==='boolean'){this.target=+(e.compare&&!!this.ref);return}
+      this.live.command(e)
+      if(this.ref&&!e.patch)this.ref.command(e)
+      if(e.panic){this.a=this.b=0;this.gain=1}
+    }
+    render(out){
+      this.live.render(out)
+      if(!this.ref)return
+      if(this.buffer.length!==out.length)this.buffer=new Float32Array(out.length)
+      const ref=this.buffer
+      this.ref.render(ref)
+      let a=0,b=0
+      for(let i=0;i<out.length;i++){a+=ref[i]**2;b+=out[i]**2}
+      const smooth=1-Math.exp(-out.length/(this.rate*.18))
+      this.a+=smooth*(a/out.length-this.a);this.b+=smooth*(b/out.length-this.b)
+      const gain=this.a>1e-7&&this.b>1e-7?Math.min(2,Math.max(.5,Math.sqrt(this.b/this.a))):1
+      const ramp=1/(this.rate*.015),trim=1/(this.rate*.03)
+      for(let i=0;i<out.length;i++){
+        this.mix+=Math.max(-ramp,Math.min(ramp,this.target-this.mix))
+        this.gain+=trim*(gain-this.gain)
+        if(this.mix)out[i]+=this.mix*(Math.min(.95,Math.max(-.95,ref[i]*this.gain))-out[i])
+      }
+    }
+  }
   function worklet(){
-    return Engine.toString()+`
+    return Engine.toString()+'\n'+Compare.toString()+`
       class Keys extends AudioWorkletProcessor {
         constructor(opts){
           super()
-          this.engine=new Engine(sampleRate,opts.processorOptions)
+          this.engine=new Compare(sampleRate,opts.processorOptions)
           this.port.onmessage=e=>this.engine.command(e.data)
         }
         process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
       }
       registerProcessor('keys-voice',Keys)`
   }
-  return {defaults,menus,labels,patches,mapping,convert,keys,validate,read,patchFile,pitchAt,Engine,worklet}
+  return {defaults,menus,labels,patches,mapping,convert,keys,validate,read,patchFile,pitchAt,Engine,Compare,worklet}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
 </script>
-<script>'use strict'
+<script>// A gesture is timed in microseconds. Studio, unlike Solo, schedules 96 ticks per quarter.
+'use strict'
+globalThis.KeysCapture=(()=>{
+  const V=typeof module==='object'&&module.exports?require('./voice'):globalThis.KeysVoice
+  const format='volca-keys-take/1',length=bpm=>Math.round(240000000/bpm)
+  function check(ok){if(!ok)throw Error('Invalid Keys Solo take.')}
+  function shape(o,keys){
+    check(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k)))
+  }
+  function int(x,a,b){check(Number.isInteger(x)&&x>=a&&x<=b)}
+  function validate(t){
+    shape(t,['format','bpm','patch','notes','pedal','expression','trimmed'])
+    check(t.format===format&&typeof t.expression==='boolean'&&typeof t.trimmed==='boolean')
+    int(t.bpm,40,240);V.validate(t.patch)
+    const end=length(t.bpm)
+    check(Array.isArray(t.notes)&&t.notes.length>0&&t.notes.length<=256)
+    let last=0
+    for(const e of t.notes){
+      shape(e,['at','pitch','velocity','up','end'])
+      int(e.pitch,0,16500);int(e.velocity,1,127);int(e.at,last,end-1)
+      int(e.up,e.at,end);int(e.end,e.up,end)
+      last=e.at
+    }
+    check(t.notes[0].at===0&&Array.isArray(t.pedal)&&t.pedal.length<=512)
+    last=0
+    for(const e of t.pedal){
+      shape(e,['at','value']);int(e.at,last,end);int(e.value,0,127);last=e.at
+    }
+    return t
+  }
+  function recorder(getPatch,finish,now=()=>performance.now()){
+    let take,start,limit,damper=0,bend=0,held=new Map(),sustained=[]
+    const elapsed=()=>start===null?0:Math.min(limit,Math.max(0,Math.round((now()-start)*1000)))
+    function arm(bpm){
+      int(bpm,40,240)
+      take={format,bpm,patch:null,notes:[],pedal:[],expression:false,trimmed:false}
+      held.clear();sustained=[];limit=length(bpm);start=null;damper=bend=0
+    }
+    function stop(cut=false){
+      if(!take)return
+      const t=take,at=elapsed()
+      take=null
+      if(!t.notes.length){finish(null);return}
+      t.trimmed=cut||held.size>0||sustained.length>0
+      for(const e of t.notes){e.up??=at;e.end??=at}
+      held.clear();sustained=[]
+      finish(validate(t))
+    }
+    function down(id,pitch,velocity=100){
+      if(!take)return
+      if(start===null){start=now();take.patch={...getPatch()}}
+      const at=take.notes.length?elapsed():0
+      if(at>=limit||take.notes.length>=256)return stop(true)
+      const e={at,pitch:Math.round(Math.min(165,Math.max(0,pitch))*100),velocity}
+      const list=held.get(id)||[]
+      held.set(id,[...list,e]);take.notes.push(e)
+    }
+    function up(id){
+      const list=held.get(id)
+      if(!take||!list)return
+      const e=list.shift()
+      if(!list.length)held.delete(id)
+      e.up=elapsed()
+      if(damper>=64&&id.startsWith('m'))sustained.push(e)
+      else e.end=e.up
+    }
+    function midi(data,channel){
+      if(!take)return
+      const [status,key,value]=data,type=status>>4,id='m'+key
+      if(status===255)return stop()
+      if(data.length!==3||(status&15)+1!==channel||![key,value].every(n=>Number.isInteger(n)&&n>=0&&n<=127))return
+      if(type===9&&value)down(id,key+12*Math.log2(16/getPatch().octave)+bend,value)
+      else if(type===9||type===8)up(id)
+      else if(type===14){bend=2*((value*128+key)-8192)/8192;expression()}
+      else if(type===11){
+        if(key===120||key>=123)return stop()
+        if(key===64||key===121){
+          if(take.pedal.length>=512)return stop(true)
+          if(key===121)bend=0
+          damper=key===64?value:0
+          const at=elapsed()
+          take.pedal.push({at,value:damper})
+          if(damper<64){for(const e of sustained)e.end=at;sustained=[]}
+        }else if(V.mapping[key])expression()
+      }
+    }
+    function expression(){if(take?.notes.length)take.expression=true}
+    function poll(){
+      if(!take)return null
+      const at=elapsed()
+      if(at>=limit){stop();return null}
+      return {count:take.notes.length,beat:1+Math.floor(4*at/limit)}
+    }
+    return {arm,stop,poll,down,up,midi,expression,get armed(){return !!take}}
+  }
+
+  // The source remains independent of the editable projection. Never replace a
+  // user's grid edits silently. Undoing the change makes the original audible.
+  function project(t,S){
+    validate(t)
+    const p=S.make(),{row,hits}=prepare(t,S)
+    p.name='Keys Solo take';p.bpm=t.bpm;p.chain='A'
+    p.keysTake=S.clone(t);p.scenes[0][3]=row
+    p.mix[3].cutoff=Math.round(t.patch.cutoff*1.27)
+    p.meta.notes='Keys Solo · '+hits.length+' attacks. Original patch, releases and pedal stored in the project.'
+    return S.validate(p)
+  }
+  const cache=new WeakMap()
+  function prepare(t,S){
+    // Takes are immutable source snapshots. Only the projection can be edited.
+    const scale=384/length(t.bpm)
+    const hits=t.notes.map(e=>{
+      const at=Math.min(383,Math.round(e.at*scale))
+      return {at,note:Math.min(127,Math.round(e.pitch/100)),velocity:e.velocity,gate:Math.max(1,Math.round(e.end*scale)-at)}
+    })
+    const row=S.empty(3)
+    for(let i=0;i<16;i++){
+      const group=hits.filter(h=>Math.floor(h.at/24)===i)
+      if(!group.length)continue
+      const pitches=[...new Set(group.map(h=>h.note))].sort((a,b)=>a-b)
+      const root=pitches[0],shape=pitches.map(n=>n-root).join()
+      const chord=Object.keys(S.chords).find(k=>S.chords[k].join()===shape)||'Single'
+      const first=group[0]
+      Object.assign(row.steps[i],{note:root,chord,offset:first.at%24,gate:Math.min(96,first.gate),velocity:first.velocity})
+    }
+    return {row,hits}
+  }
+  function source(p){
+    const t=p.keysTake
+    if(!t)return null
+    if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
+    const {row,hits}=cache.get(t),part=p.scenes[0][3]
+    return part.length===16&&row.steps.every((s,i)=>s.note===part.steps[i].note&&s.gate===part.steps[i].gate&&
+      s.chord===part.steps[i].chord&&s.velocity===part.steps[i].velocity&&s.offset===part.steps[i].offset)?hits:null
+  }
+  function events(p,n,limit,chase){
+    const hits=source(p)
+    if(!hits)return null
+    const at=n%16*24,output=[],part=p.scenes[0][3],i=n%16
+    for(const h of hits){
+      const offset=Math.max(0,h.at-at)
+      if(offset>=24||h.at<at&&(!chase||h.at+h.gate<=at))continue
+      const gate=Math.min(h.at+h.gate-at-offset,(limit-n)*24-offset)
+      if(gate>0)output.push({note:h.note,velocity:h.velocity,offset,gate,cutoff:part.locks[i]?.cutoff??part.steps[i].cutoff})
+    }
+    return output
+  }
+  return {format,validate,recorder,project,source,events,length}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysCapture
+
+;'use strict'
 ;(()=>{
   const $=id=>document.getElementById(id),bass=document.body.classList.contains('bass')
   const poly=document.body.classList.contains('keys'),tribe=!bass&&!poly
@@ -820,6 +1033,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
       if(epoch!==ticket)return
       node=new AudioWorkletNode(context,poly?'keys-voice':bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
         outputChannelCount:[1],processorOptions:patch})
+      if(reference){node.port.postMessage({reference});if(hearingA)node.port.postMessage({compare:true})}
       if(tribe&&bypass)node.port.postMessage({bypass})
       meter=context.createAnalyser()
       meter.fftSize=1024
@@ -874,7 +1088,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
   function showNote(e){
     active=e.note===undefined?null:e
     // Get the note to the worklet before relabelling or painting the panel.
-    post(e)
+    flushControls();post(e)
     displayKeys()
   }
   function displayKeys(){
@@ -910,7 +1124,92 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
     node?.port.postMessage({bypass})
   }
   if(tribe)$('dryMatch').onclick=()=>compareDry(!bypass)
-  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()},()=>patch)
+  let reference,hearingA=false,capture,lastTake,visualFrame
+  function showComparison(){
+    if(!reference)return
+    const count=Object.keys(reference).filter(id=>patch[id]!==reference[id]).length
+    $('pairInfo').textContent=(hearingA?'A · matched':'B · live')+' / '+count+' changes'
+    $('hearA').textContent=hearingA?'Hear B':'Hear A'
+    $('hearA').setAttribute('aria-pressed',String(hearingA))
+    $('hearA').disabled=!!capture?.armed
+  }
+  function listen(next){
+    hearingA=next
+    node?.port.postMessage({compare:next})
+    showComparison()
+  }
+  function takeButtons(){
+    const armed=capture.armed
+    $('recordTake').textContent=armed?'■ Stop':'● Capture bar'
+    $('recordTake').setAttribute('aria-pressed',String(armed))
+    $('takeBpm').disabled=armed
+    $('saveTake').disabled=armed||!lastTake
+    $('storeA').disabled=armed
+    $('hearA').disabled=armed||!reference
+  }
+  if(poly){
+    $('storeA').onclick=()=>{
+      reference={...patch};hearingA=false
+      node?.port.postMessage({reference})
+      showComparison()
+    }
+    $('hearA').onclick=()=>listen(!hearingA)
+    let timer
+    capture=KeysCapture.recorder(()=>patch,t=>{
+      clearInterval(timer)
+      if(t)lastTake=t
+      $('takeInfo').textContent=t?t.notes.length+' notes · '+t.pedal.length+' pedal changes. '+
+        (t.trimmed?'Held notes or input trimmed. ':'')+(t.expression?'Starting pitches and patch only. ':'')+
+        'Save take, then choose Open in Studio.':'Capture cancelled. No new notes.'
+      takeButtons()
+    })
+    $('recordTake').onclick=async()=>{
+      if(capture.armed)return capture.stop()
+      const bpm=+$('takeBpm').value
+      if(!Number.isInteger(bpm)||bpm<40||bpm>240){$('takeInfo').textContent='Choose 40 to 240 BPM.';return}
+      if(lastTake&&!confirm('Record over the last take? Save it first to keep a copy.'))return
+      $('recordTake').disabled=true
+      await unlock()
+      $('recordTake').disabled=false
+      if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON')return
+      panic();listen(false)
+      capture.arm(bpm);takeButtons()
+      $('takeInfo').textContent='Ready · Play the first note to start.'
+      timer=setInterval(()=>{
+        const r=capture.poll()
+        if(r?.count)$('takeInfo').textContent='Recording · Beat '+r.beat+' / 4 · '+r.count+' notes'
+      },35)
+    }
+    $('saveTake').onclick=()=>{
+      if(!lastTake)return
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(lastTake)],{type:'application/json'}))
+      a.download='Keys-Solo.take.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+    }
+  }
+  // Paint controller traffic at most once per frame. Flush the last value to
+  // audio before a fresh attack even when the browser has yet to repaint.
+  let dirty=false
+  function flushControls(){
+    if(dirty){node?.port.postMessage({patch});dirty=false}
+  }
+  function cc(k,v){
+    if(patch[k]===v)return
+    patch[k]=v;$(k).value=v
+    if(!visualFrame){
+      node?.port.postMessage({patch})
+      visualFrame=requestAnimationFrame(()=>{visualFrame=null;flushControls();refresh(false)})
+    }else if(!dirty){dirty=true;setTimeout(flushControls,4)}
+  }
+  const inputKeys=V.keys(showNote,hit,cc,()=>patch)
+  const keys=poly?{
+    down(id,pitch,v){capture.down(id,pitch,v);inputKeys.down(id,pitch,v)},
+    move(id,pitch){capture.expression();inputKeys.move(id,pitch)},
+    up(id){capture.up(id);inputKeys.up(id)},
+    clear(){capture.stop();inputKeys.clear()},
+    midi(data,ch){capture.midi(data,ch);inputKeys.midi(data,ch)},
+    retune(){inputKeys.retune()}
+  }:inputKeys
   function toggle(i){
     const key='wave'+i
     if(patch[key]==='off')patch[key]=muted[i-1]
@@ -919,7 +1218,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
   }
   if(bass)for(let i=1;i<=3;i++)$('mute'+i).onclick=()=>toggle(i)
   const choices=[...document.querySelectorAll('[data-voice]')]
-  function choose(voice){patch.voice=voice;refresh()}
+  function choose(voice){capture?.expression();patch.voice=voice;refresh()}
   choices.forEach(el=>el.onclick=()=>choose(el.dataset.voice))
   function panic(){
     fingers.clear();keys.clear()
@@ -927,7 +1226,8 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
     strikes.clear()
   }
   $('panic').onclick=()=>{panic();status('All notes released.')}
-  function refresh(){
+  function refresh(send=true){
+    if(poly)showComparison()
     const match=Object.keys(V.patches).find(k=>{
       const preset={...V.defaults,...V.patches[k]}
       return Object.keys(preset).every(id=>patch[id]===preset[id])
@@ -958,7 +1258,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
       choices.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.voice===patch.voice)))
       displayKeys()
     }
-    node?.port.postMessage({patch})
+    if(send){dirty=false;node?.port.postMessage({patch})}
   }
   for(const group of document.querySelectorAll('[data-knobs]')){
     for(const id of group.dataset.knobs.split(',')){
@@ -985,6 +1285,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
   for(const [id,choices] of Object.entries(V.menus))
     for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='eg'?'EG':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
   for(const id of Object.keys(patch))$(id).oninput=()=>{
+    capture?.expression()
     patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
     refresh()
     if(!tribe&&id==='octave')keys.retune()
@@ -993,7 +1294,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
   const custom=new Option('Custom','')
   custom.disabled=true
   $('preset').add(custom)
-  $('preset').onchange=()=>{panic();compareDry(false);patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
+  $('preset').onchange=()=>{panic();compareDry(false);if(poly)listen(false);patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
   $('savePatch').onclick=()=>{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify(V.patchFile(patch))],{type:'application/json'}))
@@ -1007,7 +1308,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
     try{
       if(f.size>16384)throw Error()
       const next=V.read(JSON.parse(await f.text()))
-      panic();compareDry(false);patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
+      panic();compareDry(false);if(poly)listen(false);patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
     }catch{status('Invalid patch. The current sound is unchanged.')}
   }
   const strip=$('keys')
@@ -1049,6 +1350,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
   for(const part of pads)$(part).onclick=()=>hit(part)
   document.addEventListener('keydown',e=>{
     if(e.code==='Escape')return panic()
+    if(e.target.id==='takeBpm')return
     if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
     const i=codes.indexOf(e.code)
     if(i!==-1){e.preventDefault();press(i)}
@@ -1074,9 +1376,9 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
     },
     receive:e=>{
       // A controller can send notes while the output device is asleep.
-      // Accept releases, but do not queue attacks for a later burst.
+      // The state change clears held notes once. Drop traffic until the clock advances.
       if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON'){
-        if(node)panic()
+        if(node&&active)panic()
         return
       }
       keys.midi(e.data,+channel.value)

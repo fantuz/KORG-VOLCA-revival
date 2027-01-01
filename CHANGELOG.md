@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 2.43](workstation/guide-2.43.md) · BEATS Solo and Keys capture
+
+[Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Checks](workstation/results-2.43.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.43.0)
+
+- Play ten drum parts and four kits. Set levels, sample speeds and stutter from the panel or MIDI. Save a kit for the standalone instrument.
+- Store patch A and play B with matched comparison. Capture one bar from Keys Solo, open it as a new Studio project and retain its source in Project MIDI.
+- Compare post-resume attacks and releases under controller traffic. Inspect elapsed time during expensive groups and allow one extra dense local read in Balanced.
+- Check recall, controller evidence and startup independently in private reviews. Distinguish an altered Windows recovery source from a busy file and test two restores across volumes.
+
 ## [Studio 2.42](workstation/guide-2.42.md) · VOLCA Keys Solo
 
 [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Test results](workstation/results-2.42.md) · [Release and downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.42.0)

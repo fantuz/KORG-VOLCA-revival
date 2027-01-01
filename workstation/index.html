@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.42</title>
+<title>Volca Revival Studio 2.43</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -25,7 +25,7 @@
  <div class="brand"><i aria-hidden="true"></i>Volca Revival <span>Studio</span></div>
  <label class="project"><input id="title" aria-label="Project name" maxlength="64" spellcheck="false"><span id="saved">Local draft</span></label>
  <div class="actions">
-  <button id="new">New</button><button id="open" title="Open a project, set list, MIDI file or library draft">Open</button><input type="file" hidden id="file" accept=".json,.mid,.midi">
+  <button id="new">New</button><button id="open" title="Open a Keys Solo take, project, set list, MIDI file or library draft">Open</button><input type="file" hidden id="file" accept=".json,.mid,.midi">
   <button id="details">Details</button>
   <button class="light" id="save"><svg viewBox="0 0 18 18"><path d="M9 1v11m-4-4 4 4 4-4M2 12v4h14v-4"/></svg>Save project</button>
   <button id="help" aria-label="Studio guide">?</button>
@@ -82,6 +82,8 @@
   <button data-rack="tribes">Monotribes</button>
   <button data-rack="all">All 23</button>
   <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
+  <button hidden id="takeOriginal" title="Download the original take including releases and pedal"></button>
+  <button hidden id="takePatch" title="Download the original patch for Keys Solo">Keys patch ↓</button>
   <button hidden id="openOriginal">Live original</button>
   <button hidden id="openMotion">Synth motion</button>
   <button id="linked" aria-pressed="false" title="Alternate eight positions between the Monotribes">Link tribes</button>
@@ -168,7 +170,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.42</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.43</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -177,7 +179,7 @@
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
   <a id="followMe" target="_blank" rel="noopener noreferrer" aria-label="Follow me on GitHub">Follow me ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openKeysSolo">VOLCA Keys Solo</button><button hidden id="openBass">VOLCA Bass Solo</button><button hidden id="openSolo">MONOTRIBE Solo</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openBeatsSolo">VOLCA Beats Solo</button><button hidden id="openKeysSolo">VOLCA Keys Solo</button><button hidden id="openBass">VOLCA Bass Solo</button><button hidden id="openSolo">MONOTRIBE Solo</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
 </main>
 <dialog id="preserve" aria-labelledby="preserveHeading">
  <div class="prLine"><h2 id="preserveHeading">Librarian &amp; Preservation</h2><button data-close id="prClose">Close</button></div>
@@ -865,6 +867,8 @@
 <script src="../monotribe/panel.js"></script>
 <script src="../monotribe/performance.js"></script>
 <script src="../monotribe/audio.js"></script>
+<script src="../keys/voice.js"></script>
+<script src="../keys/capture.js"></script>
 <script src="project.js"></script>
 <script src="../monotribe/studio.js"></script>
 <script src="library.js"></script>

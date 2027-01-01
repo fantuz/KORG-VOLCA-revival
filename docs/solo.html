@@ -97,7 +97,7 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
 <main>
 <header>
   <div class="identity"><svg width="30" height="28" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL</div>
-  <nav><a href="bass.html" target="_blank" rel="noopener">VOLCA Bass Solo ↗</a><a href="keys-solo.html" target="_blank" rel="noopener">VOLCA Keys Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
+  <nav><a href="bass.html" target="_blank" rel="noopener">VOLCA Bass Solo ↗</a><a href="beats.html" target="_blank" rel="noopener">VOLCA Beats Solo ↗</a><a href="keys-solo.html" target="_blank" rel="noopener">VOLCA Keys Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
 </header>
 <section class="shell" aria-label="Instrument">
   <div class="top">
@@ -1486,6 +1486,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       if(epoch!==ticket)return
       node=new AudioWorkletNode(context,poly?'keys-voice':bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
         outputChannelCount:[1],processorOptions:patch})
+      if(reference){node.port.postMessage({reference});if(hearingA)node.port.postMessage({compare:true})}
       if(tribe&&bypass)node.port.postMessage({bypass})
       meter=context.createAnalyser()
       meter.fftSize=1024
@@ -1540,7 +1541,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
   function showNote(e){
     active=e.note===undefined?null:e
     // Get the note to the worklet before relabelling or painting the panel.
-    post(e)
+    flushControls();post(e)
     displayKeys()
   }
   function displayKeys(){
@@ -1576,7 +1577,92 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
     node?.port.postMessage({bypass})
   }
   if(tribe)$('dryMatch').onclick=()=>compareDry(!bypass)
-  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()},()=>patch)
+  let reference,hearingA=false,capture,lastTake,visualFrame
+  function showComparison(){
+    if(!reference)return
+    const count=Object.keys(reference).filter(id=>patch[id]!==reference[id]).length
+    $('pairInfo').textContent=(hearingA?'A · matched':'B · live')+' / '+count+' changes'
+    $('hearA').textContent=hearingA?'Hear B':'Hear A'
+    $('hearA').setAttribute('aria-pressed',String(hearingA))
+    $('hearA').disabled=!!capture?.armed
+  }
+  function listen(next){
+    hearingA=next
+    node?.port.postMessage({compare:next})
+    showComparison()
+  }
+  function takeButtons(){
+    const armed=capture.armed
+    $('recordTake').textContent=armed?'■ Stop':'● Capture bar'
+    $('recordTake').setAttribute('aria-pressed',String(armed))
+    $('takeBpm').disabled=armed
+    $('saveTake').disabled=armed||!lastTake
+    $('storeA').disabled=armed
+    $('hearA').disabled=armed||!reference
+  }
+  if(poly){
+    $('storeA').onclick=()=>{
+      reference={...patch};hearingA=false
+      node?.port.postMessage({reference})
+      showComparison()
+    }
+    $('hearA').onclick=()=>listen(!hearingA)
+    let timer
+    capture=KeysCapture.recorder(()=>patch,t=>{
+      clearInterval(timer)
+      if(t)lastTake=t
+      $('takeInfo').textContent=t?t.notes.length+' notes · '+t.pedal.length+' pedal changes. '+
+        (t.trimmed?'Held notes or input trimmed. ':'')+(t.expression?'Starting pitches and patch only. ':'')+
+        'Save take, then choose Open in Studio.':'Capture cancelled. No new notes.'
+      takeButtons()
+    })
+    $('recordTake').onclick=async()=>{
+      if(capture.armed)return capture.stop()
+      const bpm=+$('takeBpm').value
+      if(!Number.isInteger(bpm)||bpm<40||bpm>240){$('takeInfo').textContent='Choose 40 to 240 BPM.';return}
+      if(lastTake&&!confirm('Record over the last take? Save it first to keep a copy.'))return
+      $('recordTake').disabled=true
+      await unlock()
+      $('recordTake').disabled=false
+      if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON')return
+      panic();listen(false)
+      capture.arm(bpm);takeButtons()
+      $('takeInfo').textContent='Ready · Play the first note to start.'
+      timer=setInterval(()=>{
+        const r=capture.poll()
+        if(r?.count)$('takeInfo').textContent='Recording · Beat '+r.beat+' / 4 · '+r.count+' notes'
+      },35)
+    }
+    $('saveTake').onclick=()=>{
+      if(!lastTake)return
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(lastTake)],{type:'application/json'}))
+      a.download='Keys-Solo.take.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+    }
+  }
+  // Paint controller traffic at most once per frame. Flush the last value to
+  // audio before a fresh attack even when the browser has yet to repaint.
+  let dirty=false
+  function flushControls(){
+    if(dirty){node?.port.postMessage({patch});dirty=false}
+  }
+  function cc(k,v){
+    if(patch[k]===v)return
+    patch[k]=v;$(k).value=v
+    if(!visualFrame){
+      node?.port.postMessage({patch})
+      visualFrame=requestAnimationFrame(()=>{visualFrame=null;flushControls();refresh(false)})
+    }else if(!dirty){dirty=true;setTimeout(flushControls,4)}
+  }
+  const inputKeys=V.keys(showNote,hit,cc,()=>patch)
+  const keys=poly?{
+    down(id,pitch,v){capture.down(id,pitch,v);inputKeys.down(id,pitch,v)},
+    move(id,pitch){capture.expression();inputKeys.move(id,pitch)},
+    up(id){capture.up(id);inputKeys.up(id)},
+    clear(){capture.stop();inputKeys.clear()},
+    midi(data,ch){capture.midi(data,ch);inputKeys.midi(data,ch)},
+    retune(){inputKeys.retune()}
+  }:inputKeys
   function toggle(i){
     const key='wave'+i
     if(patch[key]==='off')patch[key]=muted[i-1]
@@ -1585,7 +1671,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
   }
   if(bass)for(let i=1;i<=3;i++)$('mute'+i).onclick=()=>toggle(i)
   const choices=[...document.querySelectorAll('[data-voice]')]
-  function choose(voice){patch.voice=voice;refresh()}
+  function choose(voice){capture?.expression();patch.voice=voice;refresh()}
   choices.forEach(el=>el.onclick=()=>choose(el.dataset.voice))
   function panic(){
     fingers.clear();keys.clear()
@@ -1593,7 +1679,8 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
     strikes.clear()
   }
   $('panic').onclick=()=>{panic();status('All notes released.')}
-  function refresh(){
+  function refresh(send=true){
+    if(poly)showComparison()
     const match=Object.keys(V.patches).find(k=>{
       const preset={...V.defaults,...V.patches[k]}
       return Object.keys(preset).every(id=>patch[id]===preset[id])
@@ -1624,7 +1711,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       choices.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.voice===patch.voice)))
       displayKeys()
     }
-    node?.port.postMessage({patch})
+    if(send){dirty=false;node?.port.postMessage({patch})}
   }
   for(const group of document.querySelectorAll('[data-knobs]')){
     for(const id of group.dataset.knobs.split(',')){
@@ -1651,6 +1738,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
   for(const [id,choices] of Object.entries(V.menus))
     for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='eg'?'EG':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
   for(const id of Object.keys(patch))$(id).oninput=()=>{
+    capture?.expression()
     patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
     refresh()
     if(!tribe&&id==='octave')keys.retune()
@@ -1659,7 +1747,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
   const custom=new Option('Custom','')
   custom.disabled=true
   $('preset').add(custom)
-  $('preset').onchange=()=>{panic();compareDry(false);patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
+  $('preset').onchange=()=>{panic();compareDry(false);if(poly)listen(false);patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
   $('savePatch').onclick=()=>{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify(V.patchFile(patch))],{type:'application/json'}))
@@ -1673,7 +1761,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
     try{
       if(f.size>16384)throw Error()
       const next=V.read(JSON.parse(await f.text()))
-      panic();compareDry(false);patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
+      panic();compareDry(false);if(poly)listen(false);patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
     }catch{status('Invalid patch. The current sound is unchanged.')}
   }
   const strip=$('keys')
@@ -1715,6 +1803,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
   for(const part of pads)$(part).onclick=()=>hit(part)
   document.addEventListener('keydown',e=>{
     if(e.code==='Escape')return panic()
+    if(e.target.id==='takeBpm')return
     if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
     const i=codes.indexOf(e.code)
     if(i!==-1){e.preventDefault();press(i)}
@@ -1740,9 +1829,9 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
     },
     receive:e=>{
       // A controller can send notes while the output device is asleep.
-      // Accept releases, but do not queue attacks for a later burst.
+      // The state change clears held notes once. Drop traffic until the clock advances.
       if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON'){
-        if(node)panic()
+        if(node&&active)panic()
         return
       }
       keys.midi(e.data,+channel.value)

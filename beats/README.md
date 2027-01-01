@@ -1,5 +1,13 @@
 # Volca Beats · Four-pass fills
 
+**[Play VOLCA BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)** · [Kit and controller guide](../workstation/guide-2.43.md#play-a-kit) · [Preservation notes](../recovery/research.md)
+
+[![BEATS Solo mixer, kick, snare, toms, hats, sample controls and stutter](../workstation/beats-2.43.png)](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)
+
+The standalone instrument uses original synthesized and generated percussion. Choose channel 10 or match your input. Kit files stay separate from the sequencer.
+
+## Four-pass fills
+
 The offline demo creates a backbeat variation without adding any buttons or changing a stored sequence. Run `python -m beats.conditions` from the project root with Python 3.10+. It prints 23 drum triggers across 64 positions.
 
 | Pass | Kick | Open hat | Clap | Snare |

@@ -449,6 +449,36 @@ def verification_reader(snapshot, digest, destination):
     return dict(code=32, snapshotPreserved=True, partialVerified=True, promoted=False)
 
 
+def source_change(snapshot, digest, destination):
+    """Mutate only a disposable copy after the staged digest, never the backup."""
+    original = recovery.verify
+    before = original(snapshot, digest)
+    stage = destination.with_name(destination.name + ".partial")
+    with TemporaryDirectory(dir=snapshot.parent) as folder:
+        disposable = Path(folder).resolve(strict=True) / "copy"
+        recovery.restore(snapshot, digest, disposable)
+        marker = disposable / "profile" / "synthetic-change-243"
+
+        def verify(folder, expected):
+            result = original(folder, expected)
+            if folder == stage:
+                with marker.open("xb") as stream:
+                    stream.write(b"changed")
+            return result
+
+        with patch.object(recovery, "verify", verify):
+            try:
+                recovery.restore(disposable, digest, destination)
+            except recovery.SourceChanged:
+                pass
+            else:
+                raise ValueError("Changed source was accepted")
+        if (not marker.is_file() or destination.exists() or original(stage, digest) != before
+                or original(snapshot, digest) != before):
+            raise ValueError("Unexpected source change outcome")
+    return dict(snapshotPreserved=True, partialVerified=True, changed=True, promoted=False)
+
+
 def trial(work, archive, app, edition, unavailable, backup_root):
     separate_volumes(backup_root, work)
     role = "editor" if edition == "portable" else "metadata"
@@ -484,6 +514,20 @@ def trial(work, archive, app, edition, unavailable, backup_root):
     print(json.dumps(dict(fixture="last-block", edition=edition, bytesTotal=size, **final)), flush=True)
     late = verification_reader(snapshot, digest, work / "verification-reader")
     print(json.dumps(dict(fixture="verification-reader", edition=edition, **late)), flush=True)
+    # A successful open is only a sample. Observe both a quiet interval
+    # and a reader which returns after the first three clear reads.
+    exe = snapshot / "application" / install_check.WIN_EXE
+    start = time.monotonic()
+    initial = guard.release_samples(exe, "executable", start)
+    with exe.open("rb"):
+        repeated = guard.release_samples(exe, "executable", start)
+    clear = guard.release_samples(exe, "executable", start)
+    if initial["codes"] != [0, 0, 0] or repeated["codes"] != [32] or clear["codes"] != [0, 0, 0]:
+        raise ValueError("Unexpected verification reader observations")
+    print(json.dumps(dict(fixture="verification-return", edition=edition, initial=initial,
+                          repeated=repeated, clear=clear)), flush=True)
+    changed = source_change(snapshot, digest, work / "changed-source")
+    print(json.dumps(dict(fixture="source-change", edition=edition, **changed)), flush=True)
     # Only these disposable copies are faulted. Never launch the mixed tree.
     broken = resources / ("studio.html" if role == "editor" else "package.json")
     broken.write_bytes(broken.read_bytes()[:32])
@@ -516,6 +560,13 @@ def trial(work, archive, app, edition, unavailable, backup_root):
         destination = restored / "fresh"
         separate_volumes(snapshot, restored)
         result = recovery.restore(snapshot, digest, destination)
+        again = restored / "second"
+        repeated = recovery.restore(snapshot, digest, again)
+        if (repeated != before or recovery.verify(destination, digest) != before
+                or recovery.verify(again, digest) != before or recovery.verify(snapshot, digest) != before):
+            raise ValueError("Second fresh restore disagrees with the original")
+        print(json.dumps(dict(fixture="two-restores", edition=edition, sameSnapshot=True,
+                              distinctVolumes=True, bothVerified=True)), flush=True)
         if result != before:
             raise ValueError("Recovery changed application or profile contents")
         # Match the existing driver's fixed profile and project locations.

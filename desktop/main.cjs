@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.42.0'
+const releaseVersion = '2.43.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -35,10 +35,11 @@ let window
 const companions = new Map()
 const liveURL = pathToFileURL(join(__dirname, 'monotribe.html')).href
 const soloURL = pathToFileURL(join(__dirname, 'solo.html')).href
+const beatsURL = pathToFileURL(join(__dirname, 'beats.html')).href
 const keysURL = pathToFileURL(join(__dirname, 'keys-solo.html')).href
 const bassURL = pathToFileURL(join(__dirname, 'bass.html')).href
 async function openLive(target=liveURL) {
-  if (target!==liveURL && target!==soloURL && target!==bassURL && target!==keysURL) return
+  if (target!==liveURL && target!==soloURL && target!==bassURL && target!==keysURL && target!==beatsURL) return
   const companion=companions.get(target)
   if (companion && !companion.isDestroyed()) {
     companion.show()
@@ -55,7 +56,7 @@ async function openLive(target=liveURL) {
   companions.set(target,secondary)
   const web = secondary.webContents
   function focusStudio(url) {
-    if (!smoke && (url===liveURL || url===soloURL || url===bassURL || url===keysURL))
+    if (!smoke && (url===liveURL || url===soloURL || url===bassURL || url===keysURL || url===beatsURL))
       return openLive(url).catch(() => dialog.showErrorBox('MONOTRIBE', 'Could not open the packaged instrument.'))
     if (!smoke && window && !window.isDestroyed() &&
         (url === page || url === pathToFileURL(join(__dirname,'studio.html')).href ||
@@ -106,7 +107,7 @@ function openStudio() {
     web.once('destroyed', () => holdAudio(false))
   }
   web.setWindowOpenHandler(({url}) => {
-    if (!smoke && (url === liveURL || url === soloURL || url === bassURL || url === keysURL) && web.getURL() === page)
+    if (!smoke && (url === liveURL || url === soloURL || url === bassURL || url === keysURL || url === beatsURL) && web.getURL() === page)
       openLive(url).catch(() => dialog.showErrorBox('MONOTRIBE', 'Could not open the packaged instrument.'))
     return { action: 'deny' }
   })
@@ -139,7 +140,7 @@ app.whenReady().then(async () => {
   local.setPermissionRequestHandler((web, permission, callback) => callback(allow(web, permission)))
   local.webRequest.onBeforeRequest((details, callback) => {
     const url = details.url
-    callback({cancel: url !== page && url !== liveURL && url !== soloURL && url !== bassURL && url !== keysURL && !url.startsWith('blob:') && !url.startsWith('data:')})
+    callback({cancel: url !== page && url !== liveURL && url !== soloURL && url !== bassURL && url !== keysURL && url !== beatsURL && !url.startsWith('blob:') && !url.startsWith('data:')})
   })
   await openStudio()
   if (!smoke) {
@@ -163,6 +164,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', () => disarm(true))
   }
   if (!smoke) return
+  let keysWake
   if (process.env.STUDIO_SMOKE_RECEIPT) {
     await openLive()
     const companion=companions.get(liveURL)
@@ -187,7 +189,24 @@ app.whenReady().then(async () => {
     if (!await keysSolo.webContents.executeJavaScript(
       "typeof require==='undefined' && typeof KeysVoice.Engine==='function' && document.querySelectorAll('#keys button').length===18 && document.getElementById('input').disabled"))
       throw Error('Missing standalone VOLCA Keys instrument')
+    if (process.env.STUDIO_INSTALL_CHECK!=='1') {
+      // Silent observation. Missing output devices on hosted machines must
+      // stay visible without invalidating the independent package checks.
+      try {
+        const script=require('./solo_wake.cjs').script()
+        keysWake=await Promise.race([
+          keysSolo.webContents.executeJavaScript(script,true),
+          new Promise(resolve=>setTimeout(()=>resolve({unavailable:'probe timeout'}),20000))
+        ])
+      } catch (error) { keysWake={unavailable:error.message} }
+    }
     keysSolo.destroy()
+    await openLive(beatsURL)
+    const beatsSolo=companions.get(beatsURL)
+    if (!await beatsSolo.webContents.executeJavaScript(
+      "typeof require==='undefined' && typeof BeatsVoice.Engine==='function' && document.querySelectorAll('#drums .hit').length===10 && document.getElementById('input').disabled"))
+      throw Error('Missing standalone VOLCA Beats instrument')
+    beatsSolo.destroy()
   }
   if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop " + edition + "')"))
     throw Error('Missing desktop edition label')
@@ -287,7 +306,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.42 synthetic rehearsal failed')
+      throw Error('Studio 2.43 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -302,7 +321,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.42 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.43 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -425,6 +444,7 @@ app.whenReady().then(async () => {
   }
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron,
     chromium: process.versions.chrome, trials }
+  if (keysWake) receipt.keysWake=keysWake
   const mode = process.env.STUDIO_LONG_MODE
   if (!installOnly && process.env.STUDIO_SHOW_CHECK === '1') {
     receipt.show = await window.webContents.executeJavaScript('StudioShow.study()', true)

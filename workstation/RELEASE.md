@@ -1,34 +1,35 @@
-# VOLCA Keys Solo and MIDI wake recovery
+# VOLCA BEATS Solo and Keys capture
 
-[Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Play Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) · [Play MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Playing guide](../workstation/guide-2.42.md) · [Handbook](../workstation/README.md)
+[Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Play Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) · [Play MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Playing guide](../workstation/guide-2.43.md) · [Handbook](../workstation/README.md)
 
-Hold A, E and G in **Sunlit brass** to play a chord. Switch to Unison, Fifth or one of two ring modes. All seven Keys presets use the same MIDI, ribbon and patch controls as Bass and MONOTRIBE. The desktop packages bundle all three instruments alongside Studio and MONOTRIBE Live.
+Play a ten-part drum kit without opening a sequencer. In Keys Solo, compare two sounds over the same chord, then capture one bar and bring it into Studio with its original patch and pedal events. All four Solo instruments are included in the offline ZIP and desktop apps.
 
 ### Choose a download
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/volca-revival-studio_2.42.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/Volca-Revival-Studio-2.42.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.43.0/Volca-Revival-Studio-2.43-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.43.0/Volca-Revival-Studio-2.43.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.43.0/Volca-Revival-Studio-2.43.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.43.0/Volca-Revival-Studio-2.43.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.43.0/Volca-Revival-Studio-2.43.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.43.0/volca-revival-studio_2.43.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.43.0/Volca-Revival-Studio-2.43.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.42.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.42.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.43.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.43.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 ### What to try
 
 | Feature | Try it |
 | --- | --- |
-| [Keys Solo](../workstation/guide-2.42.md#play-your-first-chord) | Play three notes and add a fourth. Release it to bring the oldest held key back. |
-| [MONOTRIBE and Bass](../workstation/guide-2.42.md#monotribe-and-bass) | Compare Warmth with a level-matched dry signal, then try held and detached Bass notes. |
-| [MIDI wake](../workstation/guide-2.42.md#midi-input) | Choose Resume audio after a suspension. Reconnect a returning keyboard manually. |
-| [Show rehearsal](../workstation/guide-2.42.md#read-a-rehearsal-report) | Prepare the opening and compare audio frames, clock progress and callback times at every bar. |
-| [Preservation](../workstation/guide-2.42.md#private-recovery-evidence) | Compare private dated reviews with separate observations for panel controls and recorded motion. |
+| [BEATS Solo](../workstation/guide-2.43.md#play-a-kit) | Play four kits, choke hats, mute individual parts and adjust stutter from the panel or MIDI. |
+| [Keys A/B](../workstation/guide-2.43.md#compare-patches) | Store A and play B. Switch sounds while holding notes and compare at similar levels. |
+| [Capture a bar](../workstation/guide-2.43.md#capture-a-bar) | Open the take in Studio. Keep the source in your project or Project MIDI while editing the Keys grid. |
+| [MIDI wake](../workstation/guide-2.43.md#resume-after-sleep) | Resume audio and play a fresh note. The instrument ignores notes received while paused. |
+| [Dense passages](../workstation/guide-2.43.md#read-the-timing-report) | Compare wall time and audio time during voice setup. Balanced can read one busy group earlier. |
+| [Preservation](../workstation/guide-2.43.md#preserve-a-beats-setting) | Track stutter, sample speed, controller, recall and startup evidence separately. |
 
 ### Verification and limits
 
@@ -45,7 +46,9 @@ Hold A, E and G in **Sunlit brass** to play a chord. Switch to Unison, Fifth or 
 
 </details>
 
-The [combined checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml) include both Mac architectures for this release. The full matrix has four native targets and five additional jobs to check clean installation, upgrades from 2.36, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
+The [combined checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml) include both Mac architectures for this release. The full matrix has four native targets and five additional jobs to check clean installation, upgrades from 2.42, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
+
+A Keys take covers one bar of 4/4. Studio plays whole semitones at 96 ticks per quarter with its own sound. Continuous bend and panel movements are omitted. Save the original take before editing. BEATS uses generated percussion and software kits.
 
 Keep the scene take as well as the Live project. A take preserves landed jumps and final patterns. It omits the live tempo history and timing of overdub edits. In a [local rehearsal](../monotribe/scenes.md), one heavily loaded replay missed three of 32 simulated MIDI attacks and the sampler missed audio. A repeat completed 128 turns. Rehearse on the intended system before a show.
 

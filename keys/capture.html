@@ -1,0 +1,13 @@
+<div class="take-panel">
+  <div class="sound-pair">
+    <button id="storeA" title="Keep a copy of the current sound as A">Store A</button>
+    <button id="hearA" disabled aria-pressed="false">Hear A</button>
+    <span id="pairInfo" aria-live="polite">Store a sound, then edit B.</span>
+  </div>
+  <div class="take-tools">
+    <label><input id="takeBpm" type="number" min="40" max="240" value="120" aria-label="Capture tempo"> BPM</label>
+    <button id="recordTake" aria-pressed="false">● Capture bar</button>
+    <button id="saveTake" disabled title="Download this take and choose Open in Studio">Save take ↓</button>
+  </div>
+  <span id="takeInfo" role="status">First key starts one bar in 4/4. Open the saved take in Studio.</span>
+</div>
