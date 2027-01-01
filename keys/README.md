@@ -2,9 +2,9 @@
 
 **[Play VOLCA Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)** · [Playing guide and controllers](../workstation/guide-2.42.md) · [Sound checks](../workstation/results-2.42.md)
 
-[![Three notes held in Poly mode on VOLCA Keys Solo](../workstation/keys-2.42.png)](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)
+[![Three notes held in Poly mode on VOLCA Keys Solo](../workstation/keys-2.43.png)](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)
 
-The standalone instrument shares its input and patch controls with the two other Solo instruments. The original [Keys motion viewer](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) remains available for sequence comparisons.
+Use **Store A** to compare a reference over held notes, or **Capture bar** to transfer a performance into Studio. [Capture guide](../workstation/guide-2.43.md#capture-a-bar) · [Wake measurements](../workstation/results-2.43.md). The original [Keys motion viewer](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) remains available for sequence comparisons.
 
 **[Pattern library · 0.5](../librarian/README.md)** keeps the original chord pitches, off-grid timing, ties, explicit rests, tempo division and motion anchors. In the [studio](../librarian/studio.html) follow the cutoff curve on *Afterglow* and inspect its unsaved sequence. Keep the panel notes and incoming expression [alongside the score](../recovery/recall.md).
 

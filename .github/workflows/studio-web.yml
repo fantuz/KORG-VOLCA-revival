@@ -31,7 +31,7 @@ jobs:
           node workstation/test_edge240_ui.cjs
           node workstation/test_edge240_ui.cjs --headed
       - name: Rehearse the same two controlled stalls in visible Edge
-        run: node workstation/test_shifts242_ui.cjs msedge --headed
+        run: node workstation/test_shifts242_ui.cjs msedge --headed --varied
   browsers:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -159,11 +159,12 @@ jobs:
           node workstation/test_set239_ui.cjs studio.html
           node monotribe/measure241.cjs
           node monotribe/test_solo_ui.cjs docs/solo.html
-          node monotribe/test_solo_timing_ui.cjs docs/solo.html chromium
+          node monotribe/test_solo_timing_ui.cjs docs/solo.html chromium --wake
           node monotribe/test_solo_ui.cjs docs/bass.html
-          node monotribe/test_solo_timing_ui.cjs docs/bass.html chromium
+          node monotribe/test_solo_timing_ui.cjs docs/bass.html chromium --wake
           node monotribe/test_solo_ui.cjs docs/keys-solo.html
-          node monotribe/test_solo_timing_ui.cjs docs/keys-solo.html chromium
+          node monotribe/test_solo_timing_ui.cjs docs/keys-solo.html chromium --wake
+          node workstation/test_solo243_ui.cjs docs/
           node keys/measure242.cjs
           node workstation/transport239.cjs studio.html
           node monotribe/test_reconnect235_ui.cjs
@@ -255,12 +256,13 @@ jobs:
       - name: Check Solo input, patch round trips and rendered notes
         run: |
           node monotribe/test_solo_ui.cjs docs/solo.html --firefox
-          node monotribe/test_solo_timing_ui.cjs docs/solo.html firefox
+          node monotribe/test_solo_timing_ui.cjs docs/solo.html firefox --wake
           node monotribe/test_solo_ui.cjs docs/bass.html --firefox
-          node monotribe/test_solo_timing_ui.cjs docs/bass.html firefox
+          node monotribe/test_solo_timing_ui.cjs docs/bass.html firefox --wake
           node monotribe/test_solo_ui.cjs docs/keys-solo.html --firefox
-          node monotribe/test_solo_timing_ui.cjs docs/keys-solo.html firefox
+          node monotribe/test_solo_timing_ui.cjs docs/keys-solo.html firefox --wake
+          node workstation/test_solo243_ui.cjs docs/ --firefox
       - name: Rehearse controlled Firefox stalls with both rolling queues
-        run: node workstation/test_shifts242_ui.cjs firefox
+        run: node workstation/test_shifts242_ui.cjs firefox --varied
       - name: Require recorded attacks in Firefox with both transport orders
         run: node workstation/test_benchmark.cjs studio.html --browser=firefox --runs=2 --require-audio

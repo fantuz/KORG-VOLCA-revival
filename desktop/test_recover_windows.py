@@ -299,6 +299,17 @@ class RecoveryTest(unittest.TestCase):
         self.assertFalse(self.destination.exists())
         self.assertEqual(original(self.root / "result.partial", self.digest), self.before)
 
+    def test_changed_disposable_copy_keeps_the_original_usable_for_two_retries(self):
+        changed = recovery_fixture.source_change(self.snapshot, self.digest, self.destination)
+        self.assertEqual(changed, dict(snapshotPreserved=True, partialVerified=True, changed=True, promoted=False))
+        self.assertFalse(self.destination.exists())
+        self.assertEqual(recovery.verify(self.root / "result.partial", self.digest), self.before)
+        with self.assertRaises(FileExistsError):
+            self.restore()
+        for name in ("first", "second"):
+            self.assertEqual(recovery.restore(self.snapshot, self.digest, self.root / name), self.before)
+        self.assertEqual(recovery.verify(self.snapshot, self.digest), self.before)
+
     def test_invalid_sources_and_overlap(self):
         with self.assertRaises(ValueError):
             recovery.save(*self.source, self.profile / "nested")

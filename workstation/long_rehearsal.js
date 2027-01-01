@@ -142,9 +142,11 @@ globalThis.StudioLongRehearsal=(()=>{
     const entry=table(),before=table(),after=table(),attack=table(),ready=table()
     const voices=new Float64Array(5344),offsets=new Uint16Array(449)
     attack.fill(-1)
-    let start=0,hits=0,peak=0
+    const wall=table()
+    let start=0,hits=0,peak=0,wallStart,slowest=0
     return {
-      begin(i,now,margin){
+      begin(i,now,margin,stamp){
+        wallStart=stamp
         start=now
         entry[i]=margin
       },
@@ -157,7 +159,11 @@ globalThis.StudioLongRehearsal=(()=>{
       },
       meterIn(i,clock){before[i]=clock-start},
       meterOut(i,clock){after[i]=clock-start},
-      end(i){
+      end(i,stamp){
+        if(wallStart!==undefined){
+          wall[i]=Math.round((stamp-wallStart)*1000)/1000
+          if(wall[i]>wall[slowest])slowest=i
+        }
         offsets[i+1]=hits
         if(Math.max(after[i],ready[i])>Math.max(after[peak],ready[peak]))peak=i
       },
@@ -165,13 +171,15 @@ globalThis.StudioLongRehearsal=(()=>{
         const late=timing.lateHistory[0]?.step
         const selected=new Set([94,95,146,peak+1])
         if(late)selected.add(late)
+        const extra=wallStart===undefined?{}:{wallPeak:slowest+1,batchReads:timing.batchReads}
+        if(extra.wallPeak)for(const step of [265,266,267,268,269,307,extra.wallPeak])selected.add(step)
         const rows=Array.from(selected).sort((a,b)=>a-b).map(step=>{
           const i=step-1
-          return {step,entryMs:entry[i],voiceMs:Array.from(voices.subarray(offsets[i],offsets[i+1]),ms),
+          return {step,...(extra.wallPeak?{wallMs:wall[i]}:{}),entryMs:entry[i],voiceMs:Array.from(voices.subarray(offsets[i],offsets[i+1]),ms),
             meterInMs:ms(before[i]),meterOutMs:ms(after[i]),
             probeInMs:attack[i]<0?null:ms(attack[i]),probeOutMs:attack[i]<0?null:ms(ready[i])}
         })
-        return {fillSteps:timing.fillSteps,tailSteps:timing.tailSteps,peakStep:peak+1,rows}
+        return {...extra,fillSteps:timing.fillSteps,tailSteps:timing.tailSteps,peakStep:peak+1,rows}
       }
     }
   }
@@ -208,16 +216,22 @@ globalThis.StudioLongRehearsal=(()=>{
     if(!Object.hasOwn(r??{},'setup'))return reviewStall(r,review224)
     const {setup:s,...base}=r
     reviewStall(base,review224)
+    const wall=Object.hasOwn(s??{},'wallPeak')
     check(r.cycles===8&&r.workload==='dense'&&r.clocks&&
-      exact(s,['fillSteps','tailSteps','peakStep','rows'])&&count(s.peakStep,448)&&s.peakStep>0&&
+      exact(s,['fillSteps','tailSteps','peakStep','rows',...(wall?['wallPeak','batchReads']:[])])&&count(s.peakStep,448)&&s.peakStep>0&&
       count(s.fillSteps,448)&&count(s.tailSteps,448-s.fillSteps)&&
       (r.mode==='balanced'||!s.fillSteps&&!s.tailSteps)&&Array.isArray(s.rows))
     const expected=new Set([94,95,146,s.peakStep])
     if(r.late.length)expected.add(r.late[0].step)
+    if(wall){
+      check(count(s.wallPeak,448)&&s.wallPeak>0&&count(s.batchReads,448)&&(!s.batchReads||r.mode==='balanced'))
+      for(const step of [265,266,267,268,269,307,s.wallPeak])expected.add(step)
+    }
     check(s.rows.length===expected.size)
     let previous=0
     for(const row of s.rows){
-      check(exact(row,['step','entryMs','voiceMs','meterInMs','meterOutMs','probeInMs','probeOutMs'])&&
+      if(wall)check(number(row.wallMs)&&row.wallMs>=0&&row.wallMs<=r.playbackMs+.002)
+      check(exact(row,['step',...(wall?['wallMs']:[]),'entryMs','voiceMs','meterInMs','meterOutMs','probeInMs','probeOutMs'])&&
         expected.delete(row.step)&&row.step>previous&&number(row.entryMs)&&Array.isArray(row.voiceMs))
       previous=row.step
       const index=(row.step-1)%14
@@ -235,6 +249,7 @@ globalThis.StudioLongRehearsal=(()=>{
           check(Math.abs(row.entryMs-at-miss.marginMs)<.002)
       }
     }
+    if(wall)check(s.rows.find(row=>row.step===s.wallPeak).wallMs===Math.max(...s.rows.map(row=>row.wallMs)))
     check(endMs(s.rows.find(row=>row.step===s.peakStep))===Math.max(...s.rows.map(endMs)))
     return r
   }

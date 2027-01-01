@@ -15,7 +15,7 @@ def reference_script():
 def page():
     scripts = [(ROOT.parent / "monotribe" / (name + ".js")).read_text(encoding="utf8")
                for name in ("panel", "performance")]
-    for name in ("samples", "synth", "project"):
+    for name in ("samples", "synth", "../keys/voice", "../keys/capture", "project"):
         code = (ROOT.parent / "workstation" / (name + ".js")).read_text(encoding="utf8")
         # Reuse the validators without Studio editor initializers.
         if name == "samples":

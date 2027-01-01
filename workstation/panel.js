@@ -486,6 +486,8 @@ $('grant').onclick=async()=>{
 }
 $('off').onclick=portsOff
 if(['https:','http:','file:'].includes(location.protocol)){
+  $('openBeatsSolo').hidden=false
+  $('openBeatsSolo').onclick=()=>window.open('beats.html','_blank','noopener,noreferrer')
   $('openKeysSolo').hidden=false
   $('openKeysSolo').onclick=()=>window.open('keys-solo.html','_blank','noopener,noreferrer')
   $('openBass').hidden=false

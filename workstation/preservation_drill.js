@@ -123,10 +123,13 @@ globalThis.PreservationDrill=(()=>{
   // Keep date, private aliases and status only. No audio, projects or notes.
   // Only coverage states, never actual MIDI data, tuning values or device IDs.
   const aspects=Object.freeze(['Grouping','Waveform','Tuning','Controllers','Motion'])
+  const panels=['bass','keys','beats']
+  const fieldsFor=id=>[...(id==='beats'?['Stutter','PCM speed','Controllers']:aspects),'Recall','Startup slot']
   function validateReview(file){
     const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-    const panel=file?.format==='revival-review/2'
+    const extended=file?.format==='revival-review/3'
+    const panel=extended||file?.format==='revival-review/2'
     if(!fields(file,panel?['format','date','units','panel']:['format','date','units'])||
        (!panel&&file.format!=='revival-review/1')||
        typeof file.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.date)||
@@ -140,11 +143,12 @@ globalThis.PreservationDrill=(()=>{
         throw Error('Invalid observation or slot count.')
     }
     if(panel){
-      if(!fields(file.panel,['bass','keys']))throw Error('Missing panel observations.')
-      for(const id of ['bass','keys']){
-        const notes=file.panel[id]
+      const ids=extended?panels:['bass','keys']
+      if(!fields(file.panel,ids))throw Error('Missing panel observations.')
+      for(const id of ids){
+        const notes=file.panel[id],expected=extended?fieldsFor(id):aspects
         if(!Array.isArray(notes)||notes.length!==file.units[id].slots.length||
-            Array.from(notes).some(r=>!fields(r,aspects)||!aspects.every(k=>P.states.includes(r[k]))))
+            Array.from(notes).some(r=>!fields(r,expected)||!expected.every(k=>P.states.includes(r[k]))))
           throw Error('Invalid panel observation.')
       }
     }
@@ -153,13 +157,17 @@ globalThis.PreservationDrill=(()=>{
     return file
   }
   function panelSheet({units}){
-    return Object.fromEntries(units.filter(r=>['bass','keys'].includes(r.id)).map(r=>[r.id,
-      r.slots.map(()=>Object.fromEntries(aspects.map(k=>[k,'unknown'])))]))
+    return Object.fromEntries(units.filter(r=>panels.includes(r.id)).map(r=>[r.id,
+      r.slots.map(()=>Object.fromEntries(fieldsFor(r.id).map(k=>[k,'unknown'])))]))
   }
   function dated({units,panel},date){
     const detailed=panel&&Object.values(panel).some(positions=>positions.some(r=>Object.values(r).some(v=>v!=='unknown')))
-    const extra=detailed?{panel:structuredClone(panel)}:{}
-    return validateReview({format:detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
+    const extended=detailed&&Object.entries(panel).some(([id,rows])=>rows.some(row=>
+      Object.entries(row).some(([key,v])=>v!=='unknown'&&(id==='beats'||!aspects.includes(key)))))
+    const extra=!detailed?{}:extended?{panel:structuredClone(panel)}:{panel:Object.fromEntries(['bass','keys'].map(id=>
+      [id,panel[id].map(r=>Object.fromEntries(aspects.map(k=>[k,r[k]])))]))}
+
+    return validateReview({format:extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
       units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
   }
   function compareDates(a,b){
@@ -173,10 +181,17 @@ globalThis.PreservationDrill=(()=>{
       // even if a later review lists every slot as recorded.
       const pair=(one,two)=>one===two?one:one+' → '+two
       const panel=[]
-      if(['bass','keys'].includes(id)&&(a.panel||b.panel)){
-        for(let i=0;i<prev.slots.length;i++)for(const k of aspects){
-          const state=pair(a.panel?.[id][i][k]??'unknown',b.panel?.[id][i][k]??'unknown')
+      if(panels.includes(id)&&(a.panel?.[id]||b.panel?.[id])){
+        for(let i=0;i<prev.slots.length;i++)for(const k of fieldsFor(id)){
+          const state=pair(a.panel?.[id]?.[i]?.[k]??'unknown',b.panel?.[id]?.[i]?.[k]??'unknown')
           if(state!=='unknown')panel.push((i+1)+' '+k+' '+state)
+        }
+        for(const [i,slot] of (b.panel?.[id]??[]).entries()){
+          if(slot.Recall==='recorded'||slot['Startup slot']==='recorded'){
+            if(slot.Controllers!=='recorded')panel.push('M'+(i+1)+' · Incoming automation unresolved')
+            if(slot.Recall!=='recorded'||slot['Startup slot']!=='recorded')
+              panel.push('M'+(i+1)+' · Recall and startup are not both documented')
+          }
         }
       }
       return {name,panel,working:pair(prev.working,next.working),startup:pair(prev.startup,next.startup),
@@ -184,5 +199,5 @@ globalThis.PreservationDrill=(()=>{
     })
     return {from:a.date,to:b.date,rows}
   }
-  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,aspects})
+  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,aspects,fieldsFor})
 })()

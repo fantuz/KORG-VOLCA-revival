@@ -104,9 +104,19 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.41 results](workstation/results-2.41.md)** · [Play VOLCA Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html), change the warmth of [MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) and compare matched recordings. Two Firefox rehearsals shifted partway through. A Windows retry across drives restored the independent snapshot after a mid-copy lock. Both Apple runner types remain on hold.
 
+**[Studio 2.43 checks](workstation/results-2.43.md)** · [BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html), [Keys capture and comparison](workstation/guide-2.43.md), dense local scheduling, MIDI wake, [BEATS evidence](recovery/research.md) and Windows source verification.
+
+### Proposed Studio 2.44 priorities
+
+1. **BEATS** · Capture pad velocities, flams and mutes into a Studio drum part. Retain the source kit and label approximations.
+2. **Keys** · Audition the stored Solo patch inside Studio. Preview grid changes before committing them and offer longer takes with a count-in.
+3. **Timing and MIDI** · Compare the same prepared passage across Intel and Apple silicon with the extra read enabled and disabled. Exercise a port change during a wake and record separate clocks for input, rendering and recovery.
+4. **Preservation** · Compare the same recorded slot with known and unknown incoming traffic. Document the observation interval and firmware version separately.
+5. **Windows** · Check for another reader after a quiet interval, retain each attempt and verify the saved project before a retry.
+
 **[Studio 2.42 results](workstation/results-2.42.md)** · [Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html), matched Warmth, MIDI wake, timed rehearsal interruptions and [Keys evidence](recovery/research.md). The combined release includes Intel and Apple silicon builders.
 
-### Proposed Studio 2.43 priorities
+### Original Studio 2.43 priorities
 
 1. **Keys Solo** · Compare two patches at a consistent level. Capture a chord from Solo into a new Studio part while retaining individual note lengths, pedal changes and the original patch.
 2. **[Solo instruments](https://github.com/fantuz/KORG-VOLCA-revival/issues/310)** · Compare response at multiple pitches and input levels with matched, owner-provided dry audio. Exercise overlapping releases under sustained CC traffic.

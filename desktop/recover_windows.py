@@ -17,6 +17,10 @@ import sys
 from . import guard, install_check, upgrade
 
 
+class SourceChanged(ValueError):
+    """Keep a source mutation distinct from a temporary sharing violation."""
+
+
 class Busy(PermissionError):
     def __init__(self, role, code):
         self.role = role
@@ -175,7 +179,7 @@ def copy_set(sources, destination, report):
     available(sources[0])
     verify(stage, expected)
     if inspect(*sources)["sha256"] != expected:
-        raise ValueError("Source changed during copy")
+        raise SourceChanged("Source changed during copy")
     # Hashing the source takes time. Refuse a newly held source even if its
     # bytes still match. This is a point-in-time check, not an exclusive lease.
     available(sources[0])
@@ -253,7 +257,10 @@ def main():
         else:
             result = restore(args.snapshot, args.sha256, args.destination)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.TimeoutExpired) as error:
-        reason = str(error) if isinstance(error, Busy) else type(error).__name__
+        reason = str(error) if isinstance(error, (Busy, SourceChanged)) else type(error).__name__
+        if isinstance(error, SourceChanged):
+            parser.exit(1, "Source changed during copy. Keep the partial folder. Verify the original snapshot "
+                           "against its saved SHA-256 before retrying to a new destination.\n")
         parser.exit(1, f"Copy unverified ({reason}). Keep the originals. Use a fresh destination for any retry.\n")
     print(json.dumps(result))
 

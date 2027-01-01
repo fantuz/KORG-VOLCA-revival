@@ -34,6 +34,15 @@ class LateLock(unittest.TestCase):
             self.assertGreaterEqual(result["firstAvailableMs"], release)
             self.assertEqual(result["widthMs"], 25)
 
+    def test_242_reopen_window_has_50ms_resolution_after_refusal(self):
+        for release in (2251, 2299, 2314, 2438, 2499):
+            rows, result = self.follow(release)
+            self.assertEqual(result["widthMs"], 50)
+            self.assertLess(result["lastBusyMs"], release)
+            self.assertGreaterEqual(result["firstAvailableMs"], release)
+            self.assertEqual(rows[0]["samplesMs"][0], 2250)
+        self.assertLessEqual(len(self.follow(10001, initial=2300, frozen=True)[0][0]["codes"]), 37)
+
     def test_changed_error_and_exhausted_budget(self):
         for code in (33, 5):
             rows, result = self.follow(6890, code)

@@ -1,5 +1,19 @@
 # Independent firmware research
 
+## Studio 2.43 · Separate BEATS speed, motion and recall
+
+[KORG’s BEATS 1.04 update notes](https://www.korg.com/us/support/download/software/0/141/1474/) describe a 1.03 defect that prevented MOTION REC SPEED from being enabled. A video with static speed is therefore inconclusive. Keep the version shown in the recording, if visible. Do not infer firmware version from the symptom.
+
+The [KORG MIDI implementation](https://cdn.korg.com/us/support/download/files/456d19dc4cc9e6e73f7ed9ac34e38aec.pdf#page=1) separates levels, four sample speeds, stutter, decays and grain. The real-time messages can change what is heard. Compare the relevant channel, inbound CC50–53 and CC54–55, and MIDI receive settings over the same interval as the panel footage. An empty log collected on another channel proves little. [Subsystem](https://subsystem.co/supplemental/definitions/midi/instruments/korg/volca_beats) and [Pimp Your Volca](https://www.pimpyourvolca.com/whats-in-my-instrument/volca-beats) help cross-check the percussion note map. These are controller references, independent of any evidence about storage.
+
+| Existing evidence | Record separately | Leave open |
+| --- | --- | --- |
+| Visible speed or stutter motion | Slot and setting, version if shown, inbound traffic coverage | Stored automation and sample contents |
+| A documented recall on the same unit | Recalled slot and controller evidence for that interval | Startup selection |
+| Continuous startup footage | Visible slot and unit alias | Recall fidelity, controller history outside the clip and full memory contents |
+
+Review version 3 stores the observations separately for each slot and flags missing controller, recall or startup observations. A recorded controller observation still needs interpretation. A comparison with an older review leaves its absent fields unknown. No evidence here establishes a boot path, image completeness, calibration coverage or a physical restore. The independent Bass and Keys backup question remains open in [#15](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
+
 ## 1 January 2027 · What a Keys recording can establish
 
 The [volca keys manual](https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf#page=1) describes eight sequence memories and excludes PEAK and TEMPO from recorded knob motion. The [MIDI implementation chart](https://cdn.korg.com/us/support/download/files/d9a276cdfce7ff88c32a38ba6f3ba8aa.pdf#page=1) lists incoming cutoff as CC44. Neither reference establishes which static panel values a particular unit recalls at startup. An [owner discussion](https://www.reddit.com/r/volcas/comments/14nad6v/) even names cutoff as an exception and describes differing recall behaviour. Treat those comments as a question to test. The published controls are a firmer reference for building a player.

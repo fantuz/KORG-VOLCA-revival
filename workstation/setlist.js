@@ -206,15 +206,15 @@ if(typeof document!=='undefined'){
       panel.replaceChildren()
       for(const [id,positions] of Object.entries(review.panel)){
         const details=add(panel,'details')
-        add(details,'summary',null,(id==='bass'?'Bass':'Keys')+' · Optional panel observations')
-        add(details,'p',null,'Record coverage for each saved position. Leave undocumented settings unknown. These entries appear in the private dated review only.')
+        add(details,'summary',null,({bass:'Bass',keys:'Keys',beats:'Beats'})[id]+' · Optional panel observations')
+        add(details,'p',null,'For each position, distinguish selection from startup. Mark Controllers recorded only with evidence of the incoming stream, including known silence. Leave unresolved settings unknown.')
         const position=add(add(details,'label',null,'Position '),'select')
         positions.forEach((_,i)=>position.add(new Option('M'+(i+1),i)))
         const controls=add(details,'div')
         position.onchange=()=>{
           const row=positions[+position.value]
           controls.replaceChildren()
-          for(const label of PreservationDrill.aspects){
+          for(const label of PreservationDrill.fieldsFor(id)){
             const choice=add(add(controls,'label',null,label+' '),'select')
             for(const state of Preservation.states)choice.add(new Option(state,state))
             choice.value=row[label]

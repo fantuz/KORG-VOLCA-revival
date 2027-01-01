@@ -14,10 +14,11 @@ TARGET = HERE.parent / "docs" / "monotribe.html"
 SOLO = TARGET.with_name("solo.html")
 BASS = TARGET.with_name("bass.html")
 KEYS = TARGET.with_name("keys-solo.html")
+BEATS = TARGET.with_name("beats.html")
 
 
 def instrument(kind="monotribe"):
-    if kind not in ("monotribe", "bass", "keys"):
+    if kind not in ("monotribe", "bass", "keys", "beats"):
         raise ValueError("Unknown instrument")
     volca = kind != "monotribe"
     root = HERE.parent / kind
@@ -25,6 +26,7 @@ def instrument(kind="monotribe"):
     instruments = {
         "monotribe": ("MONOTRIBE", "solo.html", "Monophonic synthesizer &nbsp; / &nbsp; Rhythm"),
         "bass": ("VOLCA Bass", "bass.html", "Three oscillators &nbsp; / &nbsp; Bass synthesizer"),
+        "beats": ("VOLCA Beats", "beats.html", "Ten parts &nbsp; / &nbsp; Rhythm machine"),
         "keys": ("VOLCA Keys", "keys-solo.html", "Three voices &nbsp; / &nbsp; Polyphonic synthesizer"),
     }
     title, _, subtitle = instruments[kind]
@@ -35,10 +37,21 @@ def instrument(kind="monotribe"):
                                for k, (label, url, _) in instruments.items() if k != kind))
     parts["comparison"] = "" if volca else "<script>" + (HERE / "comparison.js").read_text(encoding="utf-8") + "</script>"
     parts["comparePanel"] = "" if volca else (HERE / "compare.html").read_text(encoding="utf-8")
+    if kind == "keys":
+        src = src.replace('  <div class="playing">', (root / "capture.html").read_text(encoding="utf-8")
+                          + '  <div class="playing">')
+        src = src.replace("__instrument.js__", (root / "capture.js").read_text(encoding="utf-8")
+                          + "\n;__instrument.js__")
     for name in ("instrument.css", "clock.js", "solo_keys.js", "instrument.js"):
         parts[name] = (HERE / name).read_text(encoding="utf-8")
     for name in ("voice.js", "rack.html", "playing.html", "pads.html"):
         parts[name] = (root / name).read_text(encoding="utf-8")
+    if kind == "beats":
+        src = (src[:src.index('  <div class="playing">')] + '__pads.html__\n'
+               + src[src.index('</section>\n<div class="routing">'):])
+        src = src.replace("Patch <select", "Kit <select").replace("Play with the keyboard, mouse or touch.", "Tap a pad or press A to ; for drums.")
+        parts["instrument.js"] = (root / "player.js").read_text(encoding="utf-8")
+        parts["solo_keys.js"] = ""
     for name, content in parts.items():
         token = "__" + name + "__"
         if src.count(token) != 1:
@@ -66,6 +79,9 @@ def page():
             root = HERE.parent / "recovery"
         content = (json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
                    if name == "demo" else (root / name).read_text(encoding="utf-8"))
+        if name == "project.js":
+            content = "\n;".join((HERE.parent / "keys" / file).read_text(encoding="utf-8")
+                                    for file in ("voice.js", "capture.js")) + "\n;" + content
         if root.name == "workstation":
             # Use the same data validators as Studio in their DOM-free mode.
             # Its sample and patch editors belong only to the workstation.
@@ -79,3 +95,4 @@ if __name__ == "__main__":
     SOLO.write_text(instrument(), encoding="utf-8", newline="\n")
     BASS.write_text(instrument("bass"), encoding="utf-8", newline="\n")
     KEYS.write_text(instrument("keys"), encoding="utf-8", newline="\n")
+    BEATS.write_text(instrument("beats"), encoding="utf-8", newline="\n")

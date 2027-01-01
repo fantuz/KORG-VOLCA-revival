@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.42.0"
+VERSION = "2.43.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -56,8 +56,8 @@ def install_app(resources, runtime):
     # The release contains only the bundled public page and local entry point.
     app = resources / "app"
     app.mkdir()
-    for path in (ROOT / "desktop/main.cjs", ROOT / "desktop/package.json",
-                 ROOT / "studio.html", ROOT / "docs/monotribe.html", ROOT / "docs/solo.html", ROOT / "docs/bass.html", ROOT / "docs/keys-solo.html", ROOT / "LICENSE", ROOT / "NOTICE.md"):
+    for path in (ROOT / "desktop/main.cjs", ROOT / "desktop/solo_wake.cjs", ROOT / "desktop/package.json",
+                 ROOT / "studio.html", ROOT / "docs/monotribe.html", ROOT / "docs/solo.html", ROOT / "docs/bass.html", ROOT / "docs/keys-solo.html", ROOT / "docs/beats.html", ROOT / "LICENSE", ROOT / "NOTICE.md"):
         shutil.copyfile(path, app / path.name)
     shutil.copyfile(runtime / "LICENSE", resources / "ELECTRON-LICENSE.txt")
     shutil.copyfile(runtime / "LICENSES.chromium.html", resources / "LICENSES.chromium.html")
@@ -75,6 +75,8 @@ def smoke(executable, *, install_only=False, legacy_live=False, show=False):
                             "STUDIO_SHOW_CHECK": "1" if show else "0",
                             "STUDIO_INSTALL_CHECK": "1" if install_only else "0"})
         result = json.loads(path.read_text(encoding="utf-8"))
+        if "keysWake" in result:
+            print(json.dumps({"format": "keys-wake/1", **result.pop("keysWake")}, separators=(",", ":")), flush=True)
         if show:
             observation = result.pop("show")
             print(json.dumps(observation, separators=(",", ":")), flush=True)
