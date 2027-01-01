@@ -406,7 +406,7 @@
     // A pointer click inside one worklet block must still sound. MIDI
     // releases bypass this gesture-only minimum and retain their timing.
     const left=40-(performance.now()-item.began)
-    if(left>0&&item.slot.keys){
+    if(left>0&&(item.slot.keys||item.slot.model==='fm')){
       if(!item.timer)item.timer=setTimeout(()=>{if(held.get(id)===item){held.delete(id);item.slot.lift(id,item.n)}},left)
       return
     }

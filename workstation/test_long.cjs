@@ -249,3 +249,21 @@ test('Optional test buffer stays strict and in sync with the five shared workshe
   for(const buffer of [null,'low',1,{},['interactive']])
     assert.throws(()=>parse(JSON.stringify({...old,buffer})))
 })
+
+test('Both short comparisons survive reversed minute order, retries and different rates',()=>{
+  const remember=StudioLongRehearsal.bufferComparison()
+  function run(buffer,cycles,gap,options={}){
+    return remember({buffer,cycles,workload:'loaded',rate:48000,mode:'balanced',attacks:cycles*20,
+      playbackMs:7500*cycles+gap,audioClockMs:7500*cycles,lateVoices:0,restarts:0,...options})
+  }
+  run('playback',1,1)
+  assert.match(run('interactive',1,2),/Previous playback .*Current interactive/)
+  assert.match(run('interactive',8,3),/interactive 2 \/ 3 ms/)
+  const both=run('playback',8,4)
+  assert.match(both,/Previous interactive .*Current playback/)
+  assert.match(both,/playback 1 \/ 4 ms · interactive 2 \/ 3 ms/)
+  for(const options of [{rate:44100},{workload:'reference'},{mode:'live'}]){
+    assert.doesNotMatch(run('playback',8,9,options),/Previous|7.5 s/)
+  }
+  assert.match(run('playback',8,-2.51),/playback 1 \/ -2.5 ms · interactive 2 \/ 3 ms/)
+})

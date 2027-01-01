@@ -57,11 +57,20 @@ async function run(){
     await page.waitForFunction(()=>!document.fullscreenElement&&!rackStage.disabled&&rackStage.getAttribute('aria-pressed')==='false')
     await arm()
     assert.ok(await page.isDisabled('.fmRouting'))
-    await page.locator('.rackPads button').first().click({delay:145})
-    await page.waitForFunction(()=>peak>.0001)
+    const pad=page.locator('.rackPads button').first()
+    // Observe actual audio before releasing. The 30 Hz scope can miss a
+    // fixed-duration click when frames are skipped during a resize.
+    await pad.hover()
+    await page.mouse.down()
+    try{await page.waitForFunction(()=>peak>.0001)}finally{await page.mouse.up()}
+    await page.waitForFunction(()=>!document.querySelector('.rackPads button.lit'))
     await click('rackRecord')
     const fm=await json('#tapeSave')
-    assert.equal(fm.tracks[0].events[0].note,60)
+    const events=fm.tracks[0].events
+    assert.deepEqual(events.map(e=>e.type),['on','off'])
+    assert.equal(events[0].note,60)
+    assert.equal(events[0].key,events[1].key)
+    assert.ok(events[1].at-events[0].at>=30000,'The FM pad needs an audible minimum gate.')
     assert.deepEqual(fm.tracks[0].patch,patch.patch)
     await click('tapePlay')
     await page.waitForFunction(()=>tapeNote.textContent.includes('Playing recorded'))

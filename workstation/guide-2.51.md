@@ -59,4 +59,4 @@ For a modified instrument and Roland interface, use one labeled input at a time.
 
 ## Check Mac timing
 
-In **MIDI → Test**, open **Clock rehearsal**. With transport stopped and MIDI disconnected, run 7.5 seconds in Playback then Interactive. Repeat at 60 seconds in Interactive then Playback. Keep workload, sample rate, foreground state and output fixed. The comparison stays local and leaves the normal output setting unchanged. Review late voices, restarts and clock gaps alongside probe counts. The software clock is independent of speaker and cable delay.
+In **MIDI → Test**, open **Clock rehearsal**. With transport stopped and MIDI disconnected, run 7.5 seconds in Playback then Interactive. Repeat at 60 seconds in Interactive then Playback. Keep workload, sample rate, foreground state and output fixed. After all four runs, the panel shows wall time minus audio time for both durations under each buffer. A repeat replaces that entry. The comparison stays local and leaves the normal output setting unchanged. Review late voices, restarts and clock gaps alongside probe counts. The software clock is independent of speaker and cable delay.
