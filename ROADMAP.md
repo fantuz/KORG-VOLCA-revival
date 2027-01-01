@@ -102,6 +102,16 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.40 results](workstation/results-2.40.md)** · [Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html), save a patch, rehearse several sets, compare seven private records and inspect MIDI deadlines. All 18 older project reopenings matched. Four desktop packages passed install and rollback. Both Mac architectures remain on hold.
 
+**[Studio 2.41 results](workstation/results-2.41.md)** · [Play VOLCA Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html), change the warmth of [MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) and compare matched recordings. Two Firefox rehearsals shifted partway through. A Windows retry across drives restored the independent snapshot after a mid-copy lock. Both Apple runner types remain on hold.
+
+### Proposed Studio 2.42 priorities
+
+1. **VOLCA Keys Solo** · Reuse the input, patch and ribbon controls. Start with three-note allocation, unison, detune and delay. Test overlapping releases, sustain and the return from a disconnected keyboard.
+2. **[Bass](https://github.com/fantuz/KORG-VOLCA-revival/issues/318) and [MONOTRIBE](https://github.com/fantuz/KORG-VOLCA-revival/issues/310)** · Compare held and rearticulated slides across pitches. Add a level-matched bypass for Warmth. Check controller input during audio wake and test changes of channel with the pedal down.
+3. **[Clock and show recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/170)** · Log wall and audio progress at every transition. Reproduce the Firefox shifts around markers 23 and 139 with a controlled stall. Compare the same load in [visible Edge](https://github.com/fantuz/KORG-VOLCA-revival/issues/57).
+4. **[Independent recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/15)** · Keep separate observations for oscillator grouping, waveform, tuning, incoming controllers and startup state. Preserve both dated reviews when the evidence conflicts. A software voice file cannot stand in for a hardware backup.
+5. **[Windows copies](https://github.com/fantuz/KORG-VOLCA-revival/issues/171)** · Move the reader to the last block of the copy and the verification boundary. Distinguish a refused copy from a changed source, verify the preserved music and retry to a clean destination. Keep the two earlier Setup refusals open.
+
 ### Proposed Studio 2.41 priorities
 
 1. [Standalone instruments](https://github.com/fantuz/KORG-VOLCA-revival/issues/310) · Add a private comparison of matched isolated notes from MONOTRIBE A and B. Compare filter peak, glide and envelope timing against the [software reference](monotribe/solo.md). Keep the keyboard, patch files and input routing reusable for the next instrument.

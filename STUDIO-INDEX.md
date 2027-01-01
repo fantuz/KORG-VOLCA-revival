@@ -8,14 +8,16 @@ This index preserves walkthroughs and measurements from earlier milestones. Vers
 
 | Topic | Start here |
 | --- | --- |
-| Performance | [MONOTRIBE Solo](monotribe/solo.md) · [Whole shows](workstation/guide-2.40.md) · [A/B loops](workstation/rehearsal.md) · [MIDI](workstation/live.md) |
+| Performance | [VOLCA Bass Solo](workstation/guide-2.41.md#volca-bass-solo) · [MONOTRIBE Solo](monotribe/solo.md) · [Whole shows](workstation/guide-2.40.md) · [A/B loops](workstation/rehearsal.md) · [MIDI](workstation/live.md) |
 | Recording | [Audio recovery](workstation/audio-recovery.md) · [Rendering](workstation/rendering.md) · [MONOTRIBE](monotribe/live.md) |
 | Preservation | [Restore rehearsal](workstation/guide-2.38.md) · [Instrument evidence](INSTRUMENTS.md) |
-| Releases | [2.40 validation](workstation/results-2.40.md) · [2.39](workstation/results-2.39.md) · [2.38](#studio-238) · [2.36](#try-studio-236) · [1.7](#try-studio-17) |
+| Releases | [2.41 validation](workstation/results-2.41.md) · [2.40 validation](workstation/results-2.40.md) · [2.39](workstation/results-2.39.md) · [2.38](#studio-238) · [2.36](#try-studio-236) · [1.7](#try-studio-17) |
 
 ## Highlights by version
 
-**[Studio 2.40 on Pages](workstation/guide-2.40.md)** · [Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) with a keyboard or ribbon. Queue up to four sets in Studio, prepare the first bars and review seven private instrument records. [Test results](workstation/results-2.40.md) · [Next priorities](ROADMAP.md#proposed-studio-241-priorities)
+**[Studio 2.41 on Pages](workstation/guide-2.41.md)** · [Play VOLCA Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) directly, [compare MONOTRIBE recordings](workstation/guide-2.41.md#compare-two-recordings) and compare dated checks across seven instruments. [Results and downloads](workstation/results-2.41.md).
+
+**[Studio 2.40](workstation/guide-2.40.md)** · [Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) with a keyboard or ribbon. Queue up to four sets in Studio, prepare the first bars and review seven private instrument records. [Test results](workstation/results-2.40.md) · [Next priorities](ROADMAP.md#proposed-studio-241-priorities)
 
 **[Studio 2.39](workstation/guide-2.39.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) and try **Set lists → Try Evening set → Rehearse the whole show**. Check for outstanding MIDI releases after reconnecting in [MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html). Both Mac builds remain on hold.
 

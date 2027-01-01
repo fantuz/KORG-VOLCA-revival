@@ -2,6 +2,38 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.41
+
+At the 2.41 evidence revision, run `node workstation/check_release241.cjs`. It compares the [observations](workstation/observations-2.41.json) against the site, bar plan, MIDI captures, previous MONOTRIBE sound fingerprints, tone measurements, package digests and installation receipts. To include the [five downloads](workstation/results-2.41.md#validation-downloads), extract only the outer Actions artifacts and pass the containing folder to the checker.
+
+```sh
+node workstation/check_release241.cjs build/Studio-2.41-checks
+python -m monotribe.page
+python -m workstation.bundle
+python -m workstation.package
+python -m unittest monotribe.test_page workstation.test_package desktop.test_recover_windows recovery.test_source_review recovery.test_fingerprints
+node --test workstation/test_show241.cjs workstation/test_show240.cjs workstation/test_show239.cjs
+node monotribe/measure241.cjs
+```
+
+The following checks use Playwright 1.62.1 with Chromium and Firefox. The Edge comparison needs desktop Edge. The browsers use synthetic ports. The two Solo tests also accept `docs/solo.html`. The timing test takes `chromium`, `firefox` or `msedge` as its final argument.
+
+```sh
+node monotribe/test_solo_ui.cjs docs/bass.html
+node monotribe/test_solo_ui.cjs docs/bass.html --firefox
+node monotribe/test_solo_timing_ui.cjs docs/bass.html chromium
+node monotribe/test_solo_timing_ui.cjs docs/solo.html firefox
+node monotribe/test_panel_ui.cjs
+node monotribe/test_reconnect235_ui.cjs
+node workstation/test_set239_ui.cjs studio.html
+node workstation/test_projects240_ui.cjs
+node workstation/test_edge240_ui.cjs
+node workstation/test_edge240_ui.cjs --headed
+node workstation/test_show241_load.cjs studio.html
+```
+
+The last command runs six shows in four groups. To keep all marker rows, supply a new JSONL file as its second argument. The local project comparison needs the two historical commits named in the test. To reproduce the legacy audio comparison, use the [2.40 voice](https://github.com/fantuz/KORG-VOLCA-revival/blob/b8590534ee2f16d3ab5b43986f68ae7fc2a67a0e/monotribe/voice.js) and the note, legato and release events in the checker. The reference hashes cover raw little-endian Float32 samples for each preset and rate. Audio clock measurements exclude hardware.
+
 ## Studio 2.40
 
 At the evidence revision, run `node workstation/check_release240.cjs` from the root. This recomputes the score positions, synth measurements and simulated MIDI cases, then checks the [stored results](workstation/observations-2.40.json), editors, installation receipts and checksum list. To verify the [five temporary downloads](workstation/results-2.40.md#validation-downloads) too, extract the outer Actions archives and place the five files in one folder. Pass it to `node workstation/check_release240.cjs build/Studio-2.40-checks`. The checks need no real devices.
