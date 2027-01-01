@@ -4,7 +4,10 @@
 globalThis.SoloPlayback=(()=>{
   const K=typeof module==='object'?require('../keys/voice'):globalThis.KeysVoice
   const B=typeof module==='object'?require('../beats/voice'):globalThis.BeatsVoice
-  function plan(p,rate,grid=false){
+  function controls(t){
+    return t.controls||t.events?.filter(e=>e.id!==undefined)||[]
+  }
+  function plan(p,rate,grid=false,freeze=false){
     const S=globalThis.Score,t=p.keysTake||p.beatsTake,keys=!!p.keysTake
     if(!t)throw Error('Open a Solo take first.')
     const bars=t.bars||1,events=[],bar=rate*240/t.bpm,frames=Math.round(bars*bar)
@@ -24,10 +27,16 @@ globalThis.SoloPlayback=(()=>{
     }else if(keys){
       for(const e of t.notes)note(frame(e.at),frame(e.end),e.pitch/100,e.velocity)
     }else for(const e of t.events){
+      if(e.id!==undefined){
+        if(!freeze)events.push({frame:frame(e.at),control:e.id,value:e.value})
+        continue
+      }
       const hit=e.mask===undefined?{pad:e.pad,velocity:e.velocity}:
         {muted:B.notes.map((_,i)=>!!(e.mask&(1<<i)))}
       events.push({frame:frame(e.at),...hit})
     }
+    if(!freeze&&(keys||grid))for(const e of controls(t))
+      events.push({frame:frame(e.at),control:e.id,value:e.value})
     events.sort((a,b)=>a.frame-b.frame)
     return {keys,bars,events,frames,rate,patch:keys?t.patch:t.kit}
   }
@@ -39,8 +48,13 @@ globalThis.SoloPlayback=(()=>{
       this.end=plan.frames+Math.round(plan.rate*1.5)
     }
     command(e){
+      if(e.control!==undefined){
+        const sound={...this.engine.p,[e.control]:e.value}
+        return this.engine.command(this.plan.keys?{patch:sound}:{kit:sound})
+      }
       if(!this.plan.keys)return this.engine.command(e)
-      if(e.off)this.held.delete(e.id)
+      if(e.release)this.held.clear()
+      else if(e.off)this.held.delete(e.id)
       else this.held.set(e.id,e)
       // Bring back a displaced, still held key on release.
       const notes=Array.from(this.held.values()).slice(-3)
@@ -92,6 +106,6 @@ globalThis.SoloPlayback=(()=>{
     }
     return detail===total?'Take':detail?'Mixed':'Grid'
   }
-  return {plan,Player,worklet,mode}
+  return {plan,Player,worklet,mode,controls}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloPlayback

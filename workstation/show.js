@@ -167,6 +167,7 @@ globalThis.StudioShow=(()=>{
         report.edits++
       }
       automation.step(p,ports,tick,at*1000,elapsed,map.ticks,c)
+      if(p.soloNative)SoloTransport.step(graph,p,c,at,elapsed,!step)
       if(expectedEdit)throw Error('Missing controller edit at transition.')
       for(let i=0;i<p.mix.length;i++){
         if(!Score.audible(p,i))continue
@@ -176,7 +177,7 @@ globalThis.StudioShow=(()=>{
         if(!events.length)continue
         const mix=Score.params(p,c.scene,i,n)
         for(const event of events){
-          graph.hit(p,i,event,at,mix,elapsed)
+          if(!p.soloNative||!SoloTransport.owns(p,i))graph.hit(p,i,event,at,mix,elapsed)
           if(at+elapsed(event.offset)<ctx.currentTime)report.lateVoices++
           report.voices++
         }
@@ -203,6 +204,7 @@ globalThis.StudioShow=(()=>{
           startDeadline=setTimeout(()=>reject(Error('Audio did not start. Check the output and try again.')),10000)
         })
         await Promise.race([Promise.all([ctx.resume(),ctx.audioWorklet.addModule(url)]),cancelled,timeout])
+        if(scores.some(p=>p.soloNative))await Promise.race([SoloTransport.prepare(ctx),cancelled,timeout])
         clearTimeout(startDeadline)
         if(stopped)return null
         meter=new AudioWorkletNode(ctx,'studio-show-meter',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[1]})
@@ -247,6 +249,7 @@ globalThis.StudioShow=(()=>{
             prior=wall
             while(retiring[0]?.end<audio){
               const old=retiring.shift()
+              old.graph.solo?.close()
               old.bus.disconnect()
               old.graph.output.disconnect()
               old.graph.feedback.disconnect()

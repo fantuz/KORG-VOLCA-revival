@@ -128,10 +128,11 @@ globalThis.PreservationDrill=(()=>{
   function validateReview(file){
     const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-    const timed=file?.format==='revival-review/4'
+    const cycles=file?.format==='revival-review/5'
+    const timed=cycles||file?.format==='revival-review/4'
     const extended=timed||file?.format==='revival-review/3'
     const panel=extended||file?.format==='revival-review/2'
-    if(!fields(file,timed?['format','date','units','panel','context']:panel?['format','date','units','panel']:['format','date','units'])||
+    if(!fields(file,cycles?['format','date','units','panel','context','cycles']:timed?['format','date','units','panel','context']:panel?['format','date','units','panel']:['format','date','units'])||
        (!panel&&file.format!=='revival-review/1')||
        typeof file.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.date)||
        !Number.isFinite(Date.parse(file.date))||new Date(file.date).toISOString().slice(0,10)!==file.date||
@@ -169,6 +170,23 @@ globalThis.PreservationDrill=(()=>{
         }
       }
     }
+    if(cycles){
+      if(!fields(file.cycles,panels))throw Error('Missing cycle observations.')
+      for(const id of panels){
+        const rows=file.cycles[id]
+        if(!Array.isArray(rows)||rows.length!==file.units[id].slots.length)throw Error('Invalid cycle count.')
+        for(const r of rows){
+          if(!fields(r,['channel','division','clock','startMs','endMs'])||
+             r.channel!==null&&(!Number.isInteger(r.channel)||r.channel<1||r.channel>16)||
+             !['unknown','internal','MIDI','SYNC'].includes(r.clock)||
+             !(id==='keys'?['unknown','1/1','1/2','1/4']:['unknown']).includes(r.division))
+            throw Error('Invalid channel, clock source or Keys division.')
+          if(r.startMs===null&&r.endMs===null)continue
+          if(!Number.isSafeInteger(r.startMs)||!Number.isSafeInteger(r.endMs)||r.startMs<0||
+              r.endMs<=r.startMs||r.endMs>86400000)throw Error('Invalid cycle boundaries.')
+        }
+      }
+    }
     if(file.units['monotribe-a'].alias===file.units['monotribe-b'].alias)
       throw Error('Use distinct MONOTRIBE aliases.')
     return file
@@ -181,16 +199,23 @@ globalThis.PreservationDrill=(()=>{
     return Object.fromEntries(units.filter(r=>panels.includes(r.id)).map(r=>[r.id,
       r.slots.map(()=>({firmware:'',fromMs:null,toMs:null,input:'unknown'}))]))
   }
+  function cycleSheet({units}){
+    return Object.fromEntries(units.filter(r=>panels.includes(r.id)).map(r=>[r.id,
+      r.slots.map(()=>({channel:null,clock:'unknown',division:'unknown',startMs:null,endMs:null}))]))
+  }
+  const marked=r=>r&&Object.values(r).some(x=>x!==null&&x!=='unknown')
   function recorded(r){return r&&(r.firmware||r.input!=='unknown'||r.fromMs!==null||r.toMs!==null)}
-  function dated({units,panel,context},date){
-    const timed=context&&Object.values(context).some(rows=>rows.some(recorded))
+  function dated({units,panel,context,cycles},date){
+    const measured=cycles&&Object.values(cycles).some(rows=>rows.some(marked))
+    const timed=measured||context&&Object.values(context).some(rows=>rows.some(recorded))
     const detailed=panel&&Object.values(panel).some(positions=>positions.some(r=>Object.values(r).some(v=>v!=='unknown')))
     const extended=detailed&&Object.entries(panel).some(([id,rows])=>rows.some(row=>
       Object.entries(row).some(([key,v])=>v!=='unknown'&&(id==='beats'||!aspects.includes(key)))))
     const extra=timed?structuredClone({panel,context}):!detailed?{}:extended?{panel:structuredClone(panel)}:{panel:Object.fromEntries(['bass','keys'].map(id=>
       [id,panel[id].map(r=>Object.fromEntries(aspects.map(k=>[k,r[k]])))]))}
 
-    return validateReview({format:timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
+    if(measured)extra.cycles=structuredClone(cycles)
+    return validateReview({format:measured?'revival-review/5':timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
       units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
   }
   function compareDates(a,b){
@@ -211,6 +236,24 @@ globalThis.PreservationDrill=(()=>{
         }
         for(let i=0;i<prev.slots.length;i++){
           const x=a.context?.[id]?.[i],y=b.context?.[id]?.[i]
+          const left=a.cycles?.[id]?.[i],right=b.cycles?.[id]?.[i]
+          if(marked(left)||marked(right)){
+            const value=k=>pair(left?.[k]??'unknown',right?.[k]??'unknown')
+            const bounds=r=>r?.startMs==null?'unknown':r.startMs+'–'+r.endMs+' ms'
+            const coverage=(r,log)=>{
+              if(r?.startMs==null||log?.fromMs==null||log.input==='unknown')return 'unknown'
+              const missing=r.endMs-r.startMs-Math.max(0,Math.min(r.endMs,log.toMs)-Math.max(r.startMs,log.fromMs))
+              return missing?missing+' ms unresolved':'monitored throughout'
+            }
+            const fields=id==='keys'?['channel','clock','division']:['channel','clock']
+            const matched=fields.every(k=>left?.[k]!=null&&left[k]!=='unknown'&&left[k]===right?.[k])
+            panel.push('M'+(i+1)+' · Channel '+value('channel')+' · Clock '+value('clock')+
+              (id==='keys'?' · Division '+value('division'):'')+' · Cycle '+pair(bounds(left),bounds(right))+
+              ' · Input coverage '+pair(coverage(left,x),coverage(right,y)))
+            if(!matched)panel.push('M'+(i+1)+' · Clock settings or monitored channel differ or remain unknown')
+            if([coverage(left,x),coverage(right,y)].some(v=>v!=='monitored throughout'))
+              panel.push('M'+(i+1)+' · Traffic outside the observed interval remains unknown')
+          }
           if(!recorded(x)&&!recorded(y))continue
           const span=r=>r?.fromMs==null?'unknown':r.fromMs+'–'+r.toMs+' ms'
           const input=r=>r?.input??'unknown'
@@ -234,5 +277,5 @@ globalThis.PreservationDrill=(()=>{
     })
     return {from:a.date,to:b.date,rows}
   }
-  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,observationSheet,aspects,fieldsFor})
+  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,observationSheet,cycleSheet,aspects,fieldsFor})
 })()

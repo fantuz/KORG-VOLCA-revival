@@ -30,9 +30,10 @@ globalThis.BeatsVoice=(()=>{
   }
   // Deterministic 12 kHz source bank. No device ROM or external audio.
   function samples(){
+    if(samples.bank)return samples.bank
     let seed=31
     const noise=()=>((seed=seed*16807%2147483647)/1073741824)-1
-    return [.46,.25,.6,1.7].map((seconds,j)=>{
+    return samples.bank=[.46,.25,.6,1.7].map((seconds,j)=>{
       const a=new Float32Array(12000*seconds)
       let last=0
       for(let i=0;i<a.length;i++){
@@ -48,7 +49,7 @@ globalThis.BeatsVoice=(()=>{
   }
   class Engine{
     constructor(rate,p){
-      this.rate=rate;this.p=p;this.samples=samples();this.seed=73
+      this.rate=rate;this.p=p;this.samples=samples();this.seeds=Array.from({length:6},(_,i)=>73+17*i)
       this.voices=new Array(10).fill(null);this.muted=Array(10).fill(false)
     }
     command(e){
@@ -66,8 +67,9 @@ globalThis.BeatsVoice=(()=>{
         left:Math.ceil(p.depth/20),repeat:Math.round((.038+.003*p.time)*this.rate),
         velocity:e.velocity/127,fade:Math.exp(-1/(tail*this.rate)),drop:Math.exp(-1/(.016*this.rate))}
     }
-    render(out){
+    render(out,lanes){
       out.fill(0)
+      if(lanes)for(const a of lanes)a.fill(0)
       const p=this.p,sr=this.rate,tau=2*Math.PI
       for(let i=0;i<10;i++){
         const v=this.voices[i]
@@ -85,7 +87,7 @@ globalThis.BeatsVoice=(()=>{
             if(n<pcm.length)sound=pcm[n]+((pcm[n+1]||0)-pcm[n])*(v.phase-n)
             v.phase+=speed
           }else{
-            const rand=((this.seed=this.seed*16807%2147483647)/1073741824)-1
+            const rand=((this.seeds[i]=this.seeds[i]*16807%2147483647)/1073741824)-1
             if(i<4){
               v.phase+=tau*v.hz*(1+v.shaper*(i===0?2.8:.29))/sr
               sound=Math.sin(v.phase)*v.a
@@ -101,10 +103,21 @@ globalThis.BeatsVoice=(()=>{
             }
             v.a*=v.fade;v.shaper*=v.drop;v.prior=rand
           }
-          out[k]+=sound*v.velocity*level;v.age++
+          const sample=sound*v.velocity*level
+          if(lanes)lanes[i][k]=sample
+          out[k]+=sample;v.age++
         }
       }
-      for(let k=0;k<out.length;k++)out[k]=Math.tanh(out[k]*1.1)*p.master*.0074
+      // Split the shared saturator proportionally. At unity the dry parts
+      // sum to the same signal as the Solo kit, including chokes and stutter.
+      for(let k=0;k<out.length;k++){
+        const x=out[k],y=Math.tanh(x*1.1)*p.master*.0074
+        if(lanes){
+          const scale=x?y/x:1.1*p.master*.0074
+          for(let i=0;i<10;i++)lanes[i][k]*=scale
+        }
+        out[k]=y
+      }
     }
   }
   function worklet(){

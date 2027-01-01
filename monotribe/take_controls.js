@@ -9,7 +9,8 @@ globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
     for(const tone of clicks)tone.stop()
     clicks=[]
     if(t)last=t
-    info.textContent=t?describe(t)+(t.trimmed?' Input trimmed.':'')+(t.expression?' Opening sound only.':'')+
+    const points=t?.controls?.length??t?.events?.filter(e=>e.id!==undefined).length
+    info.textContent=t?describe(t)+(points?' '+points+' control changes.':'')+(t.trimmed?' Input trimmed.':'')+(t.expression?' Some gestures omitted.':'')+
       ' Save take, then choose Open in Studio.':'Capture cancelled. No new notes.'
     refresh()
   })

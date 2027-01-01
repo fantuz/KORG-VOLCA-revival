@@ -522,9 +522,10 @@ globalThis.BeatsVoice=(()=>{
   }
   // Deterministic 12 kHz source bank. No device ROM or external audio.
   function samples(){
+    if(samples.bank)return samples.bank
     let seed=31
     const noise=()=>((seed=seed*16807%2147483647)/1073741824)-1
-    return [.46,.25,.6,1.7].map((seconds,j)=>{
+    return samples.bank=[.46,.25,.6,1.7].map((seconds,j)=>{
       const a=new Float32Array(12000*seconds)
       let last=0
       for(let i=0;i<a.length;i++){
@@ -540,7 +541,7 @@ globalThis.BeatsVoice=(()=>{
   }
   class Engine{
     constructor(rate,p){
-      this.rate=rate;this.p=p;this.samples=samples();this.seed=73
+      this.rate=rate;this.p=p;this.samples=samples();this.seeds=Array.from({length:6},(_,i)=>73+17*i)
       this.voices=new Array(10).fill(null);this.muted=Array(10).fill(false)
     }
     command(e){
@@ -558,8 +559,9 @@ globalThis.BeatsVoice=(()=>{
         left:Math.ceil(p.depth/20),repeat:Math.round((.038+.003*p.time)*this.rate),
         velocity:e.velocity/127,fade:Math.exp(-1/(tail*this.rate)),drop:Math.exp(-1/(.016*this.rate))}
     }
-    render(out){
+    render(out,lanes){
       out.fill(0)
+      if(lanes)for(const a of lanes)a.fill(0)
       const p=this.p,sr=this.rate,tau=2*Math.PI
       for(let i=0;i<10;i++){
         const v=this.voices[i]
@@ -577,7 +579,7 @@ globalThis.BeatsVoice=(()=>{
             if(n<pcm.length)sound=pcm[n]+((pcm[n+1]||0)-pcm[n])*(v.phase-n)
             v.phase+=speed
           }else{
-            const rand=((this.seed=this.seed*16807%2147483647)/1073741824)-1
+            const rand=((this.seeds[i]=this.seeds[i]*16807%2147483647)/1073741824)-1
             if(i<4){
               v.phase+=tau*v.hz*(1+v.shaper*(i===0?2.8:.29))/sr
               sound=Math.sin(v.phase)*v.a
@@ -593,10 +595,21 @@ globalThis.BeatsVoice=(()=>{
             }
             v.a*=v.fade;v.shaper*=v.drop;v.prior=rand
           }
-          out[k]+=sound*v.velocity*level;v.age++
+          const sample=sound*v.velocity*level
+          if(lanes)lanes[i][k]=sample
+          out[k]+=sample;v.age++
         }
       }
-      for(let k=0;k<out.length;k++)out[k]=Math.tanh(out[k]*1.1)*p.master*.0074
+      // Split the shared saturator proportionally. At unity the dry parts
+      // sum to the same signal as the Solo kit, including chokes and stutter.
+      for(let k=0;k<out.length;k++){
+        const x=out[k],y=Math.tanh(x*1.1)*p.master*.0074
+        if(lanes){
+          const scale=x?y/x:1.1*p.master*.0074
+          for(let i=0;i<10;i++)lanes[i][k]*=scale
+        }
+        out[k]=y
+      }
     }
   }
   function worklet(){
@@ -615,7 +628,8 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsVoice
 'use strict'
 globalThis.BeatsCapture=(()=>{
   const V=typeof module==='object'&&module.exports?require('./voice'):globalThis.BeatsVoice
-  const format='volca-beats-take/1',cache=new WeakMap()
+  const format='volca-beats-take/1',automated='volca-beats-take/2',cache=new WeakMap()
+  const accepts=t=>[format,automated].includes(t?.format)
   const length=(bpm,bars)=>Math.round(240000000*bars/bpm)
   const maskOf=muted=>muted.reduce((mask,m,i)=>mask|(+m<<i),0)
   function check(ok){if(!ok)throw Error('Invalid BEATS Solo take.')}
@@ -625,7 +639,7 @@ globalThis.BeatsCapture=(()=>{
   function int(n,lo,hi){check(Number.isInteger(n)&&n>=lo&&n<=hi)}
   function validate(t){
     exact(t,['format','kit','bpm','bars','events','trimmed','expression'])
-    check(t.format===format&&typeof t.trimmed==='boolean'&&typeof t.expression==='boolean')
+    check(accepts(t)&&typeof t.trimmed==='boolean'&&typeof t.expression==='boolean')
     int(t.bpm,40,240);check([1,2,4,8].includes(t.bars))
     V.read({format:'volca-beats-kit/1',kit:t.kit})
     check(Array.isArray(t.events)&&t.events.length>=2&&t.events.length<=2048)
@@ -635,6 +649,10 @@ globalThis.BeatsCapture=(()=>{
       int(e?.at,last,length(t.bpm,t.bars)-1);last=e.at
       if(Object.hasOwn(e,'mask')){
         exact(e,['at','mask']);int(e.mask,0,1023)
+      }else if(t.format===automated&&Object.hasOwn(e,'id')){
+        exact(e,['at','id','value'])
+        check(hits>0&&typeof e.id==='string'&&Object.hasOwn(V.defaults,e.id))
+        int(e.value,0,100)
       }else{
         exact(e,['at','pad','velocity']);int(e.pad,0,9);int(e.velocity,1,127);hits++
       }
@@ -663,11 +681,12 @@ globalThis.BeatsCapture=(()=>{
       if(at<0)return
       if(at>=limit||take.events.length>=2048)return stop(true)
       if(!hits){
-        if(e.mask!==undefined||muted[e.pad])return
+        if(e.pad===undefined||muted[e.pad])return
         if(first)start=now()
         take.kit={...getKit()}
         take.events.push({at:0,mask:maskOf(muted)})
       }
+      if(e.id!==undefined)take.format=automated
       take.events.push({at,...e})
       if(e.pad!==undefined)hits++
     }
@@ -678,14 +697,14 @@ globalThis.BeatsCapture=(()=>{
       return {count:hits,beat:1+Math.floor(4*take.bars*at/limit)}
     }
     return {arm,stop,poll,get armed(){return !!take},hit:(pad,velocity)=>push({pad,velocity}),
-      mutes:()=>push({mask:maskOf(muted)}),expression(){if(take&&hits)take.expression=true}}
+      mutes:()=>push({mask:maskOf(muted)}),control:(id,value)=>push({id,value}),expression(){if(take&&hits)take.expression=true}}
   }
   function prepare(t,S){
     const parts=Array.from({length:t.bars},()=>Array.from({length:10},(_,i)=>({row:S.empty(i+12),hits:[]})))
     let mask=0
     for(const e of t.events){
       if(e.mask!==undefined){mask=e.mask;continue}
-      if(mask&(1<<e.pad))continue
+      if(e.id!==undefined||mask&(1<<e.pad))continue
       const pos=Math.min(384*t.bars-1,Math.round(e.at*384*t.bars/length(t.bpm,t.bars)))
       const {row,hits}=parts[Math.floor(pos/384)][e.pad],at=pos%384
       hits.push({at,velocity:e.velocity})
@@ -719,7 +738,7 @@ globalThis.BeatsCapture=(()=>{
     return hits.filter(h=>h.at>=begin&&h.at<begin+24).map(h=>({note:V.notes[i-12],velocity:h.velocity,
       offset:h.at-begin,gate:Math.min(12,begin+24-h.at)}))
   }
-  return {format,length,validate,recorder,project,source,events}
+  return {format,automated,accepts,length,validate,recorder,project,source,events}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsCapture
 
@@ -734,7 +753,8 @@ globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
     for(const tone of clicks)tone.stop()
     clicks=[]
     if(t)last=t
-    info.textContent=t?describe(t)+(t.trimmed?' Input trimmed.':'')+(t.expression?' Opening sound only.':'')+
+    const points=t?.controls?.length??t?.events?.filter(e=>e.id!==undefined).length
+    info.textContent=t?describe(t)+(points?' '+points+' control changes.':'')+(t.trimmed?' Input trimmed.':'')+(t.expression?' Some gestures omitted.':'')+
       ' Save take, then choose Open in Studio.':'Capture cancelled. No new notes.'
     refresh()
   })
@@ -941,7 +961,7 @@ globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
   }
   function update(id,v){
     if(kit[id]===v)return
-    capture.expression()
+    capture.control(id,v)
     kit[id]=v;node?.port.postMessage({kit});paint(id);preset.value=''
   }
   for(const id in kit){paint(id);$(id).oninput=()=>update(id,+$(id).value)}

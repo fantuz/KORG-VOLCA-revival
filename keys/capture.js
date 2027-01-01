@@ -2,17 +2,17 @@
 'use strict'
 globalThis.KeysCapture=(()=>{
   const V=typeof module==='object'&&module.exports?require('./voice'):globalThis.KeysVoice
-  const format='volca-keys-take/1',extended='volca-keys-take/2'
+  const format='volca-keys-take/1',extended='volca-keys-take/2',automated='volca-keys-take/3'
   const length=(bpm,bars=1)=>Math.round(240000000*bars/bpm)
-  const accepts=t=>t?.format===format||t?.format===extended
+  const accepts=t=>[format,extended,automated].includes(t?.format)
   function check(ok){if(!ok)throw Error('Invalid Keys Solo take.')}
   function shape(o,keys){
     check(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k)))
   }
   function int(x,a,b){check(Number.isInteger(x)&&x>=a&&x<=b)}
   function validate(t){
-    const multi=t?.format===extended
-    shape(t,['format','bpm','patch','notes','pedal','expression','trimmed',...(multi?['bars']:[])])
+    const motion=t?.format===automated,multi=motion||t?.format===extended
+    shape(t,['format','bpm','patch','notes','pedal','expression','trimmed',...(multi?['bars']:[]),...(motion?['controls']:[])])
     check(accepts(t)&&typeof t.expression==='boolean'&&typeof t.trimmed==='boolean')
     if(multi)check([1,2,4,8].includes(t.bars))
     int(t.bpm,40,240);V.validate(t.patch)
@@ -29,6 +29,16 @@ globalThis.KeysCapture=(()=>{
     last=0
     for(const e of t.pedal){
       shape(e,['at','value']);int(e.at,last,end);int(e.value,0,127);last=e.at
+    }
+    if(motion){
+      check(Array.isArray(t.controls)&&t.controls.length>0&&t.controls.length<=2048)
+      last=t.notes[0].at
+      for(const e of t.controls){
+        shape(e,['at','id','value'])
+        int(e.at,last,end-1);last=e.at
+        check(typeof e.id==='string'&&Object.hasOwn(V.defaults,e.id))
+        V.validate({...t.patch,[e.id]:e.value})
+      }
     }
     return t
   }
@@ -90,8 +100,17 @@ globalThis.KeysCapture=(()=>{
           const at=elapsed()
           take.pedal.push({at,value:damper})
           if(damper<64){for(const e of sustained)e.end=at;sustained=[]}
-        }else if(V.mapping[key])expression()
+        }else if(V.mapping[key])control(V.mapping[key],V.convert(V.mapping[key],value))
       }
+    }
+    function control(id,value){
+      if(!take?.notes.length)return
+      const at=elapsed()
+      if(at>=limit||take.controls?.length>=2048)return stop(true)
+      if(!take.controls){
+        take.format=automated;take.bars??=1;take.controls=[]
+      }
+      take.controls.push({at,id,value})
     }
     function expression(){if(take?.notes.length)take.expression=true}
     function poll(){
@@ -100,7 +119,7 @@ globalThis.KeysCapture=(()=>{
       if(at>=limit){stop();return null}
       return {count:take.notes.length,beat:1+Math.floor(4*(take.bars||1)*at/limit)}
     }
-    return {arm,stop,poll,down,up,midi,expression,get armed(){return !!take}}
+    return {arm,stop,poll,down,up,midi,control,expression,get armed(){return !!take}}
   }
 
   // The source remains independent of the editable projection. Never replace a
@@ -161,6 +180,6 @@ globalThis.KeysCapture=(()=>{
     }
     return output
   }
-  return {format,extended,accepts,validate,recorder,project,source,events,length}
+  return {format,extended,automated,accepts,validate,recorder,project,source,events,length}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysCapture

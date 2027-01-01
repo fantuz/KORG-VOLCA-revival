@@ -28,7 +28,7 @@ module.exports=()=>{
       }
       const connectNode=AudioNode.prototype.connect
       AudioNode.prototype.connect=function(dest,...args){
-        if(dest===this.context.destination){
+        if(dest===this.context.destination&&this.context instanceof AudioContext){
           window.testContext=this.context
           const mute=this.context.createGain()
           mute.gain.value=0

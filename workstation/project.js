@@ -251,14 +251,19 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const beatsTake=!legacy && p && Object.hasOwn(p,'beatsTake')
+    const soloNative=!legacy && p && Object.hasOwn(p,'soloNative')
+    const soloStatic=!legacy && p && Object.hasOwn(p,'soloStatic')
     const soloGrid=!legacy && p && Object.hasOwn(p,'soloGrid')
     const keysTake=!legacy && p && Object.hasOwn(p,'keysTake')
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
       ...(keysTake?{keysTake:null}:{}),...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
     check(!beatsTake||!keysTake)
+    if(soloNative)check((beatsTake||keysTake)&&p.soloNative===true)
+    if(soloStatic)check((beatsTake||keysTake)&&p.soloStatic===true)
     if(soloGrid)check((beatsTake||keysTake)&&p.soloGrid===true)
     if(beatsTake){
       try{globalThis.BeatsCapture.validate(p.beatsTake)}catch{check(false)}

@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 2.45](workstation/guide-2.45.md) · Solo playback and movement
+
+[Play Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Checks](workstation/results-2.45.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.45.0)
+
+- Choose the saved Keys patch or BEATS kit in the transport, show, A/B loop, WAV and dry stems. Studio sound remains the default.
+- Capture panel and mapped MIDI parameter changes. Inspect the step curve and freeze movements without changing the original.
+- Test two adjacent costly setups in Balanced mode. Run both orders on Intel and Apple silicon and compare synthetic input, main thread and worklet timing.
+- Compare observed cycle coverage by clock source, monitored channel and Keys division. Retain Windows refusal evidence and recheck the project on failed retry.
+
 ## [Studio 2.44](workstation/guide-2.44.md) · BEATS capture and native Solo previews
 
 [Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Checks](workstation/results-2.44.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.44.0)

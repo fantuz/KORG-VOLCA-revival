@@ -209,7 +209,7 @@
   }
   if(bass)for(let i=1;i<=3;i++)$('mute'+i).onclick=()=>toggle(i)
   const choices=[...document.querySelectorAll('[data-voice]')]
-  function choose(voice){capture?.expression();patch.voice=voice;refresh()}
+  function choose(voice){capture?.control('voice',voice);patch.voice=voice;refresh()}
   choices.forEach(el=>el.onclick=()=>choose(el.dataset.voice))
   function panic(){
     fingers.clear();keys.clear()
@@ -276,8 +276,8 @@
   for(const [id,choices] of Object.entries(V.menus))
     for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='eg'?'EG':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
   for(const id of Object.keys(patch))$(id).oninput=()=>{
-    capture?.expression()
     patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
+    capture?.control(id,patch[id])
     refresh()
     if(!tribe&&id==='octave')keys.retune()
   }

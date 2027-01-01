@@ -54,6 +54,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.openingReads=this.fourthReads=this.rollReads=this.liveEarlyReads=0
     this.liveCandidate=null
     this.busyBatch=null
+    this.lastDenseCost=null
     this.rollCandidate=false
     this.sceneCommit=false
     this.previewScene=this.sceneEntry=null
@@ -271,6 +272,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.burstUntil=null
     this.sustainedUntil=null
     this.busyBatch=null
+    this.lastDenseCost=null
     this.sustained=false
     this.lastSlowWake=null
     this.stepVoices=0
@@ -576,6 +578,7 @@ globalThis.StudioTiming=class StudioTiming {
   cancelRollPair(){
     this.liveCandidate=null
     this.busyBatch=null
+    this.lastDenseCost=null
     this.rollCandidate=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
@@ -848,8 +851,14 @@ globalThis.StudioTiming=class StudioTiming {
     // one following chord, or one audible step after a full 75 ms setup.
     // Intel can spend >75 ms building a chord while the audio clock
     // advances much less. Only count this wall time between dense groups.
-    const wallCostly=running&&this.stepVoices>=8&&this.setupStartedMs!=null&&
-      performance.now()-this.setupStartedMs>=75
+    // Two adjacent 40 ms groups can consume more of the same reserve
+    // than one 75 ms setup. Never sum the two clocks for a single step.
+    const setupMs=running&&this.stepVoices>=8?
+      Math.max(1000*this.setupSeconds,this.setupStartedMs==null?0:performance.now()-this.setupStartedMs):0
+    const pairCostly=setupMs>=40&&this.lastDenseCost?.step===this.steps-1&&
+      this.lastDenseCost.score===score&&this.lastDenseCost.scene===next.scene
+    this.lastDenseCost=setupMs>=40?{step:this.steps,score,scene:next.scene}:null
+    const wallCostly=setupMs>=75||pairCostly
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
     const checkRoll=running&&this.horizon===.400
     const checkAudible=checkRoll||this.sceneEntry!=null||fill||uneven||stressed||watch||costly||wallCostly||checkPair||checkChord||this.earlyScene!=null
@@ -878,7 +887,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.sceneLead=this.sceneEntry!=null&&next.position>0&&audible>=6
     if(watch&&paired&&next.step!==0&&next.position&&audible>=6)
       this.liveCandidate={score,scene:next.scene,position:next.position,step:this.steps,audible}
-    if(running&&(wallCostly||costly&&this.setupSeconds>=.075)&&audible>=8&&next.position>0&&next.step!==0)
+    if(running&&wallCostly&&audible>=8&&next.position>0&&next.step!==0)
       this.busyBatch={score,scene:next.scene,position:next.position,step:this.steps}
     if(running&&audible>=16)this.rollCandidate={scene:next.scene,position:next.position}
     this.pairStart=checkPair&&audible>=16
