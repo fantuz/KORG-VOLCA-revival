@@ -715,9 +715,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px}
     check(exact(r,['format','mode','cycles','steps','voices','loadVoices','probes','rate','attacks',
       'referenceAttacks','trace','maxResidualMs','lateSteps','lateVoices','restarts','maxGapMs',
       'sustainedGuards','minMarginMs','blocks','late','status',...(elapsed?['playbackMs','audioClockMs']:[]),
-      ...(sampled?['clocks','workload']:[]),...(Object.hasOwn(r,'firstUnmatched')?['firstUnmatched']:[])]))
+      ...(Object.hasOwn(r,'buffer')?['buffer']:[]),...(sampled?['clocks','workload']:[]),...(Object.hasOwn(r,'firstUnmatched')?['firstUnmatched']:[])]))
     if(Object.hasOwn(r,'firstUnmatched'))
       check(r.trace==='unmatched'&&count(r.firstUnmatched,r.probes)&&r.firstUnmatched>=1)
+    if(Object.hasOwn(r,'buffer'))check(['interactive','balanced','playback'].includes(r.buffer))
     check(r.format===format&&modes.includes(r.mode)&&[1,8].includes(r.cycles))
     if(sampled){
       check(elapsed&&['dense','reference'].includes(r.workload)&&Array.isArray(r.clocks)&&r.clocks.length===r.cycles)
