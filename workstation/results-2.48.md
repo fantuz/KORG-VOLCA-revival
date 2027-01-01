@@ -27,6 +27,6 @@ Check the [Mac clock thread](https://github.com/fantuz/KORG-VOLCA-revival/issues
 
 ## Recovery
 
-The [Windows retry observer](../desktop/setup_steps.py) waits for a ready interface before a controlled reader opens the disposable installed editor. It holds the handle through project verification and closes it before the audio check. The before, held and after exclusive-read results stay separate. [Windows evidence](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) tracks native results.
+The [Windows retry observer](../desktop/setup_steps.py) waits for a ready interface before a controlled reader opens the disposable installed editor. It holds the handle through project verification and closes it before the audio check. The before, held and after exclusive-read results stay separate. Four local trials using a disposable file, a real Windows handle and a Node child returned 0 before, 32 while held and 0 after release. The driver exited each time. This checks the observer separately from installation. [Windows evidence](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) tracks native results.
 
 A synthetic comparison distinguishes a cycle outside the monitor interval, a 40 ms space between logged passes, unknown clock activity, a quiet pass, an unmeasured interval and a measured one. See [the hardware research](../recovery/research.md). Physical recovery without SYNC remains unverified.

@@ -9,6 +9,7 @@ from . import guard
 class LateLock(unittest.TestCase):
     def test_retry_project_reader_releases_and_requires_both_frames(self):
         from io import BytesIO
+        from unittest.mock import Mock
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from types import SimpleNamespace
@@ -17,10 +18,14 @@ class LateLock(unittest.TestCase):
             editor = Path(tmp) / "studio.html"
             editor.write_bytes(b"unchanged")
             for frame in [b"", b"UI48END", b"UI48END8VR47"]:
-                driver = SimpleNamespace(stdin=BytesIO(), stdout=BytesIO(frame))
+                driver = SimpleNamespace(stdin=Mock(), stdout=BytesIO(frame))
                 with patch.object(guard, "exclusive_error", side_effect=[0, 32, 0]):
                     result = retry_reader(driver, editor)
-                self.assertEqual(driver.stdin.getvalue(), b"R" if frame else b"")
+                if frame:
+                    driver.stdin.write.assert_called_once_with(b"R")
+                    driver.stdin.close.assert_called_once_with()
+                else:
+                    driver.stdin.write.assert_not_called()
                 if frame.endswith(b"VR47"):
                     self.assertEqual(result, dict(beforeCode=0, readerCode=32, afterCode=0))
                     self.assertEqual(driver.stdout.read(), b"VR47")
@@ -28,6 +33,38 @@ class LateLock(unittest.TestCase):
                     self.assertIsNone(result)
                 self.assertEqual(editor.read_bytes(), b"unchanged")
                 editor.rename(Path(tmp) / "released").rename(editor)
+
+    def test_real_retry_pipe_closes_without_waiting_for_process_exit(self):
+        from pathlib import Path
+        import shutil
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
+        from .setup_steps import retry_reader
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node required to exercise the observer pipe")
+        program = ("require('./upgrade.cjs').waitForReader().then(() => "
+                   "process.stdout.write('END8VR47'))")
+        with TemporaryDirectory() as tmp:
+            editor = Path(tmp) / "studio.html"
+            editor.write_bytes(b"fixture")
+            with subprocess.Popen([node, "-e", program], cwd=Path(__file__).resolve().parent,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE) as driver:
+                try:
+                    if sys.platform == "win32":
+                        result = retry_reader(driver, editor)
+                        self.assertEqual(result["readerCode"], 32)
+                    else:
+                        with patch.object(guard, "exclusive_error", side_effect=[0, 32, 0]):
+                            result = retry_reader(driver, editor)
+                        self.assertEqual(result, dict(beforeCode=0, readerCode=32, afterCode=0))
+                    self.assertTrue(driver.stdin.closed)
+                    self.assertEqual(driver.wait(timeout=8), 0)
+                    self.assertEqual(driver.stdout.read(), b"VR47")
+                finally:
+                    if driver.poll() is None:
+                        driver.kill()
 
     def test_retry_reports_ui_project_and_optional_audio_in_order(self):
         from .setup_steps import retry_readiness

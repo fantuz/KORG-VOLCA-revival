@@ -108,7 +108,9 @@ def retry_reader(driver, editor):
     with editor.open("rb"):
         during = guard.exclusive_error(editor)
         driver.stdin.write(b"R")
-        driver.stdin.flush()
+        # This is the only reply. Signal EOF immediately so a Windows pipe
+        # cannot keep the driver alive while the observer waits for exit.
+        driver.stdin.close()
         if driver.stdout.read(4) != b"END8":
             return None
     return dict(beforeCode=before, readerCode=during, afterCode=guard.exclusive_error(editor))

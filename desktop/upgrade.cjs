@@ -41,6 +41,24 @@ async function closeAndWait(app,timeout=20000,onExit=null){
   }
 }
 
+async function waitForReader(){
+  // Synchronize with the disposable Setup observer only. Time out rather
+  // than leaving an app running if the observer cannot start its reader.
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{
+      process.stdin.destroy()
+      reject(Error('Retry reader did not acknowledge'))
+    },15000)
+    process.stdin.once('data',chunk=>{
+      clearTimeout(timer)
+      process.stdin.destroy()
+      if(chunk.toString()!=='R')reject(Error('Unexpected retry response'))
+      else resolve()
+    })
+    process.stdout.write('UI48')
+  })
+}
+
 async function exercise(page,work,phase,version,uiReady=()=>{}){
   page.setDefaultTimeout(20000)
   const file=path.join(work,'Performance.mid')
@@ -190,21 +208,7 @@ async function main(){
     result=await exercise(page,work,phase,version,async()=>{
       if(started===undefined)return
       uiMs=Math.round(performance.now()-started)
-      // Synchronize with the disposable Setup observer only. Time out rather
-      // than leaving an app running if the observer cannot start its reader.
-      await new Promise((resolve,reject)=>{
-        const timer=setTimeout(()=>{
-          process.stdin.pause()
-          reject(Error('Retry reader did not acknowledge'))
-        },15000)
-        process.stdin.once('data',chunk=>{
-          clearTimeout(timer)
-          process.stdin.pause()
-          if(chunk.toString()!=='R')reject(Error('Unexpected retry response'))
-          else resolve()
-        })
-        process.stdout.write('UI48')
-      })
+      await waitForReader()
     })
     if(started!==undefined){
       // Report only elapsed time on the private observer pipe. This check
@@ -253,5 +257,5 @@ async function main(){
   if(result)fs.writeFileSync(path.join(work,phase+'.json'),JSON.stringify(result),{flag:'wx'})
 }
 
-module.exports={exercise,closeAndWait}
+module.exports={exercise,closeAndWait,waitForReader}
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})
