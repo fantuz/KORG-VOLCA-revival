@@ -1,5 +1,7 @@
 # Play a single instrument or rehearse several sets
 
+**[Studio 2.41 guide](guide-2.41.md)** · [VOLCA Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) and [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) play independently. New Bass patches use a separate format. Existing MONOTRIBE patches open with Warmth at zero.
+
 **[Studio 2.40 guide](../workstation/guide-2.40.md)** · [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Studio](https://fantuz.github.io/KORG-VOLCA-revival/)
 
 Play an independent monophonic voice, queue up to four sets, prepare the opening and review seven private inventories. MONOTRIBE Live keeps the last known output deadline across device ID changes. Windows recovery checks the source again before copying the application. Both Apple architectures remain on hold. The complete download table below still points to 2.36.

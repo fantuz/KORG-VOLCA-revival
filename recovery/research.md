@@ -1,5 +1,16 @@
 # Independent firmware research
 
+## 1 January 2027 · Compare observations without treating them as memory images
+
+The [volca bass manual](https://cdn.korg.com/us/support/download/files/c8dc45a2465c108921a3bfbcf71e6386.pdf#page=1) describes eight sequence positions. Its [MIDI chart](https://cdn.korg.com/us/support/download/files/5b722ac465bb10f1907528e571968f4e.pdf#page=1) lists slide time, expression and gate time as MIDI-only controls. An [owner report](https://www.sweetwater.com/store/detail/VolcaBass--korg-volca-bass-analog-bass-synth-module-and-sequencer/reviews) distinguishes retained oscillator grouping from other panel choices. Treat that report as a test proposal. The chart establishes received controls, not what a numbered memory stores.
+
+Compare the same numbered sequence across dated evidence. Record oscillator grouping separately from waveform, tuning, LFO routing, envelope switches and the incoming controller stream. If any of those are missing, keep the panel comparison open even if the notes match. A Bass Solo patch describes software controls. It cannot verify the contents of a hardware memory.
+
+The [MONOTRIBE manual, page 17](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=17) describes sequence saving and three startup choices under global setting 5. A demo or initialized sequence at startup cannot show whether a previously saved pattern was lost. Keep separate aliases, the selected startup behavior and evidence of actual startup for both instruments. A sound comparison across A and B is useful for calibration only.
+
+The [dated review](../workstation/guide-2.41.md#compare-private-preservation-reviews) compares coverage for all 58 positions across seven units. It retains both sides of a disagreement or an unknown and refuses cross-unit substitutions. Matching coverage says nothing about byte equality. No device read, firmware write or board restore was attempted.
+
+
 ## 31 December 2026 · A saved slot and an observed startup need separate records
 
 KORG’s manuals give three additional checks for a private inventory. Keep the same unit alias throughout. Compare existing records only.

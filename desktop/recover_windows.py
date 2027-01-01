@@ -170,6 +170,9 @@ def copy_set(sources, destination, report):
     # Leave both verified music copies in .partial if the app is busy.
     available(sources[0])
     shutil.copytree(sources[0], app, symlinks=True, copy_function=new_file)
+    # An ordinary reader can arrive while the large executable streams.
+    # Recheck once the file handles close, before accepting the staged tree.
+    available(sources[0])
     verify(stage, expected)
     if inspect(*sources)["sha256"] != expected:
         raise ValueError("Source changed during copy")

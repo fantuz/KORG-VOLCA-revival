@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; worker-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; worker-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
 <title>MONOTRIBE Solo · Volca Revival</title>
 <style>*{box-sizing:border-box}
 :root{--accent:#ff8057;--paper:#eae8de;--mint:#8be2c1;--ink:#191c20;--line:#43474c;--mono:Consolas,monospace}
@@ -75,13 +76,26 @@ summary{cursor:pointer}
 details p{max-width:83ch;margin:12px 0;line-height:1.6}
 @media(max-width:960px){.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.rack section{padding:12px}.shell{padding:14px}.top{gap:15px}.knobs{gap:5px}.vcf .dial{--d:78px}.rack select{max-width:165px}}
 @media(max-width:520px){.rack section{gap:6px;padding:9px 7px}.dial,.vcf .dial{--d:54px}label,.knobs output,h2 span{font-size:11px}.rack select{padding:3px;font-size:12px;min-height:28px;min-width:0;width:58%}.rack label{gap:2px;flex-wrap:wrap}.shell{padding:8px;border-radius:12px}.identity{font-size:12px}.toolbar{gap:6px}.toolbar button,.toolbar select{padding:5px}.top{padding:7px}.rack{margin:12px 0}.top p,#range{font-size:11px}#keys{height:101px}#keys button{font-size:11px}.tips{font-size:11px}.pads{width:100%}.pads button{flex:1;padding:6px}.screen{padding:3px 5px}#scope{height:36px}h2{font-size:15px}header{margin-bottom:12px}nav{gap:6px}a{font-size:12px;margin:0}.slider{display:grid}}
+
+#compareUnits input{min-width:0;max-width:185px;color:var(--paper)}
+#compareUnits label{min-width:0}
+#compareUnits .routing{margin:12px 0}
+#compareResult{color:var(--mint);font:14px/1.7 var(--mono)}
+@media(min-width:961px) and (max-height:820px){
+ main{padding-top:9px}header{margin-bottom:9px}.shell{padding:12px 18px}
+ .rack{margin:10px 0}.rack section,.bass .rack section{gap:4px;padding:8px 14px}
+ .dial,.bass .dial{--d:46px}.vcf .dial,.bass .vcf .dial{--d:72px}
+ .bass .osc .dial{--d:42px}.bass #keys,#keys{height:94px}
+ .routing{margin:14px 0 10px}.tips{margin-top:7px}
+}
+
 </style>
 </head>
-<body>
+<body class="monotribe">
 <main>
 <header>
   <div class="identity"><svg width="30" height="28" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL</div>
-  <nav><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
+  <nav><a href="bass.html" target="_blank" rel="noopener">VOLCA Bass Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
 </header>
 <section class="shell" aria-label="Instrument">
   <div class="top">
@@ -100,6 +114,7 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
     </section>
     <section class="vcf"><h2>VCF <span>12 dB / oct</span></h2>
       <div class="knobs" data-knobs="cutoff,peak"></div>
+      <label class="slider">Warmth <input type="range" id="warmth" min="0" max="100"><output for="warmth"></output></label>
       <label class="slider">Drive <input type="range" id="drive" min="0" max="100"><output for="drive"></output></label>
     </section>
     <section><h2>LFO <span>02</span></h2>
@@ -115,12 +130,14 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
       <label>Envelope<select id="env"></select></label>
       <div class="knobs" data-knobs="level,drums"></div>
     </section>
+
   </div>
   <div class="playing">
     <div class="strip">
       <label>Ribbon<select id="ribbon"></select></label>
       <span id="range"></span>
       <div class="pads"><button id="kick">Kick <kbd>1</kbd></button><button id="snare">Snare <kbd>2</kbd></button><button id="hat">Hat <kbd>3</kbd></button></div>
+
     </div>
     <div id="keys" role="group" aria-label="Ribbon keyboard. Drag to slide."></div>
     <div class="tips"><span>Press a key or slide across the ribbon</span><span>Octave <kbd>Z</kbd> <kbd>X</kbd> &nbsp; · &nbsp; Panic <kbd>Esc</kbd></span></div>
@@ -137,6 +154,21 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
 <p>Connect a keyboard with Enable MIDI, choose its input and set the synth channel. Channel 10 always plays kick (36), snare (38) and hat (42). Pitch bend spans two semitones either way. Use CC 64 for sustain, 1 for depth, 5 for glide, 7 for level, 71 for peak, 74 for cutoff and 76 for rate. These are Solo mappings. Nothing is sent back to a device.</p>
 <p>Slow modulation runs freely. Fast and 1-shot restart with every new note. Select 1-shot for a single half cycle. Save writes a local patch file, excluding device names and channel choice. Reopen it here. For sequencing and Flux recording use MONOTRIBE Live.</p>
 <p>This independent software model approximates the two-pole filter response. It contains no KORG firmware. Use Chrome or Edge over HTTPS for MIDI.</p>
+<p>Warmth adds gentle oscillator drift, asymmetric drive and level-dependent resonance damping. Set it to zero for the 2.40 response. Older voice files open at zero. New files require 2.41 or later.</p>
+
+</details>
+<details id="compareUnits">
+<summary>Compare MONOTRIBE A and B · private WAV files</summary>
+<p>Choose two matched dry recordings, 1.4–6 seconds long. The first channel is measured locally at 48 kHz. Nothing is played, uploaded or saved. Solo uses a fixed reference independent of your patch.</p>
+<div class="routing">
+<label>Test <select id="compareMode"><option value="rise">Attack rise</option><option value="slide">Octave slide</option><option value="peak">Noise peak</option></select></label>
+<label>Unit A <input id="unitA" type="file" accept=".wav"></label>
+<label>Unit B <input id="unitB" type="file" accept=".wav"></label>
+<button id="compareTakes">Measure</button><button id="forgetTakes">Clear files</button>
+</div>
+<output id="compareResult" aria-live="polite"></output>
+<p>Attack measures the rise from 10% to 90% on a held 220 Hz triangle. Use a fully open filter and the Attack envelope. For slide, change from 220 to 440 Hz exactly 0.5 seconds into each file. The timer ends near 90% of the pitch change. The reference uses Glide 36.</p>
+<p>For noise, use a low 55 Hz triangle, high noise, Cutoff 51 and Peak 90 on the Solo scale. The strongest spectral band between 300 and 1,800 Hz is an estimate. Oscillator harmonics, gain and room sound can move the peak. Compare the same controls on both units.</p>
 </details>
 </main>
 <script>// Rendered takes use only the sequencer timeline. Live ribbon and drum
@@ -840,6 +872,75 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
   if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.TribeAudio
 })()
 </script>
+<script>// Shared key ownership for the standalone instruments.
+'use strict'
+globalThis.SoloKeys=(()=>{
+  // Most recently pressed wins. Moving a ribbon or releasing to a held key
+  // preserves the envelope. Note-off and damper messages own only MIDI keys.
+  function keys(emit,hit,control,{mapping,drums=true,transpose=()=>0,convert=(id,v)=>Math.round(v*100/127)}={}){
+    const stack=new Map()
+    let pedal=false,bend=0
+    const current=()=>Array.from(stack.values()).at(-1)
+    const sound=(trigger=false)=>{
+      const row=current()
+      emit(row?{note:row.pitch+(row.midi?bend+transpose():0),velocity:row.velocity,trigger}:{off:true})
+    }
+    function down(id,pitch,velocity=100,midi=false){
+      stack.delete(id)
+      stack.set(id,{pitch,velocity,midi,pressed:true})
+      sound(true)
+    }
+    function up(id){
+      const old=stack.get(id)
+      if(!old)return
+      if(pedal&&old.midi){old.pressed=false;return}
+      const active=old===current()
+      stack.delete(id)
+      if(active)sound()
+    }
+    function move(id,pitch){
+      const item=stack.get(id)
+      if(item){item.pitch=pitch;if(item===current())sound()}
+    }
+    function clear(){
+      stack.clear();pedal=false;bend=0;emit({panic:true})
+    }
+    function midi(data,channel){
+      if(data.length===1&&data[0]===255)return clear()
+      if(data.length!==3)return
+      const [status,key,value]=data,ch=(status&15)+1,type=status>>4,id='m'+key
+      if(![key,value].every(n=>Number.isInteger(n)&&n>=0&&n<=127))return
+      if(drums&&ch===10){
+        const part={36:'kick',38:'snare',42:'hat'}[key]
+        if(part&&type===9&&value)hit(part,value)
+        if(type===11&&[120,123].includes(key))clear()
+        return
+      }
+      if(ch!==channel)return
+      if(type===9&&value)down(id,key,value,true)
+      else if(type===8||type===9)up(id)
+      else if(type===14){bend=2*((value*128+key)-8192)/8192;if(current()?.midi)sound()}
+      else if(type===11){
+        if(key===120||key===123)return clear()
+        if(key===64||key===121){
+          pedal=key===64&&value>=64
+          if(key===121)bend=0
+          if(!pedal){
+            for(const [k,n] of stack)if(!n.pressed)stack.delete(k)
+            sound()
+          }
+        }else if(mapping[key]){
+          control(mapping[key],convert(mapping[key],value))
+          if(mapping[key]==='octave'&&current()?.midi)sound()
+        }
+      }
+    }
+    return {down,move,up,midi,clear}
+  }
+  return keys
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloKeys
+</script>
 <script>// External MIDI clock follower. Receiving timing never requires a MIDI output.
 'use strict'
 globalThis.TribeClock = (() => {
@@ -1136,17 +1237,17 @@ if (typeof module==='object' && module.exports) module.exports=globalThis.TribeC
 'use strict'
 globalThis.TribeVoice=(()=>{
   const defaults={wave:'saw',octave:16,noise:0,cutoff:66,peak:38,drive:22,env:'gate',
-    mod:'triangle',mode:'slow',target:'filter',rate:39,depth:16,glide:0,level:57,drums:55,ribbon:'key'}
+    mod:'triangle',mode:'slow',target:'filter',rate:39,depth:16,glide:0,level:57,drums:55,ribbon:'key',warmth:0}
   const menus={wave:['saw','triangle','square'],octave:[64,32,16,8,4,2],env:['decay','gate','attack'],
     mod:['saw','triangle','square','hold'],mode:['slow','fast','1shot'],target:['pitch','filter','both'],
     ribbon:['key','narrow','wide']}
   const patches={
-    'Amber bass':{},
-    'Rubber lead':{wave:'square',octave:8,cutoff:54,peak:68,glide:36,target:'pitch',depth:5,rate:65},
-    'Glass pluck':{wave:'triangle',env:'decay',octave:4,mode:'1shot',mod:'saw',depth:67,rate:53,peak:54},
-    'Sample & hold':{mod:'hold',rate:81,depth:65,cutoff:53,peak:80,noise:14},
-    'Slow drift':{wave:'triangle',env:'attack',noise:24,target:'both',glide:50,depth:15,rate:20,ribbon:'narrow'},
-    'Metal sweep':{wave:'square',mode:'fast',rate:60,depth:56,target:'both',env:'decay',ribbon:'wide'}
+    'Amber bass':{warmth:47},
+    'Rubber lead':{warmth:64,wave:'square',octave:8,cutoff:54,peak:68,glide:36,target:'pitch',depth:5,rate:65},
+    'Glass pluck':{warmth:25,wave:'triangle',env:'decay',octave:4,mode:'1shot',mod:'saw',depth:67,rate:53,peak:54},
+    'Sample & hold':{warmth:35,mod:'hold',rate:81,depth:65,cutoff:53,peak:80,noise:14},
+    'Slow drift':{warmth:57,wave:'triangle',env:'attack',noise:24,target:'both',glide:50,depth:15,rate:20,ribbon:'narrow'},
+    'Metal sweep':{warmth:72,wave:'square',mode:'fast',rate:60,depth:56,target:'both',env:'decay',ribbon:'wide'}
   }
   const mapping={1:'depth',5:'glide',7:'level',71:'peak',74:'cutoff',76:'rate'}
   function validate(p){
@@ -1156,7 +1257,9 @@ globalThis.TribeVoice=(()=>{
     return {...p}
   }
   function read(data){
-    if(data?.format!=='monotribe-voice/1'||Object.keys(data).length!==2)throw Error('Choose a MONOTRIBE voice patch.')
+    if(data?.format==='monotribe-voice/1'&&Object.keys(data).length===2&&data.patch&&
+        !Object.hasOwn(data.patch,'warmth'))return validate({...data.patch,warmth:0})
+    if(data?.format!=='monotribe-voice/2'||Object.keys(data).length!==2)throw Error('Choose a MONOTRIBE voice patch.')
     return validate(data.patch)
   }
   function pitchAt(x,p){
@@ -1165,65 +1268,9 @@ globalThis.TribeVoice=(()=>{
     const n=21+12*Math.log2(64/p.octave)+17*x
     return p.ribbon==='key'?Math.round(n):n
   }
-  // Most recently pressed wins. Moving a ribbon or releasing to a held key
-  // preserves the envelope. Note-off and damper messages own only MIDI keys.
-  function keys(emit,hit,control){
-    const stack=new Map()
-    let pedal=false,bend=0
-    const current=()=>Array.from(stack.values()).at(-1)
-    const sound=(trigger=false)=>{
-      const row=current()
-      emit(row?{note:row.pitch+(row.midi?bend:0),velocity:row.velocity,trigger}:{off:true})
-    }
-    function down(id,pitch,velocity=100,midi=false){
-      stack.delete(id)
-      stack.set(id,{pitch,velocity,midi,pressed:true})
-      sound(true)
-    }
-    function up(id){
-      const old=stack.get(id)
-      if(!old)return
-      if(pedal&&old.midi){old.pressed=false;return}
-      const active=old===current()
-      stack.delete(id)
-      if(active)sound()
-    }
-    function move(id,pitch){
-      const item=stack.get(id)
-      if(item){item.pitch=pitch;if(item===current())sound()}
-    }
-    function clear(){
-      stack.clear();pedal=false;bend=0;emit({panic:true})
-    }
-    function midi(data,channel){
-      if(data.length===1&&data[0]===255)return clear()
-      if(data.length!==3)return
-      const [status,key,value]=data,ch=(status&15)+1,type=status>>4,id='m'+key
-      if(key>127||value>127)return
-      if(ch===10){
-        const part={36:'kick',38:'snare',42:'hat'}[key]
-        if(part&&type===9&&value)hit(part,value)
-        if(type===11&&[120,123].includes(key))clear()
-        return
-      }
-      if(ch!==channel)return
-      if(type===9&&value)down(id,key,value,true)
-      else if(type===8||type===9)up(id)
-      else if(type===14){bend=2*((value*128+key)-8192)/8192;if(current()?.midi)sound()}
-      else if(type===11){
-        if(key===120||key===123)return clear()
-        if(key===64||key===121){
-          pedal=key===64&&value>=64
-          if(key===121)bend=0
-          if(!pedal){
-            for(const [k,n] of stack)if(!n.pressed)stack.delete(k)
-            sound()
-          }
-        }else if(mapping[key])control(mapping[key],Math.round(value*100/127))
-      }
-    }
-    return {down,move,up,midi,clear}
-  }
+  const keyFactory=typeof module==='object'?require('./solo_keys'):globalThis.SoloKeys
+  const keys=(emit,hit,control)=>keyFactory(emit,hit,control,{mapping})
+  const patchFile=p=>({format:'monotribe-voice/2',patch:p})
   // This class is also the exact DSP used in the AudioWorklet. The two-pole
   // state-variable filter models the response, not the component circuit.
   class Engine{
@@ -1231,10 +1278,12 @@ globalThis.TribeVoice=(()=>{
       this.rate=rate;this.p=p;this.seed=193
       this.phase=this.lfo=this.held=this.band=this.low=this.amp=this.velocity=this.gate=0
       this.pitch=this.target=48;this.age=0;this.cut=p.cutoff;this.vol=p.level
+      this.color=p.warmth/100
+      this.driftPhase=0;this.dc=this.outputMean=0
     }
     command(e){
       if(e.patch)this.p=e.patch
-      else if(e.panic){this.gate=this.amp=this.band=this.low=0;this.velocity=0}
+      else if(e.panic){this.gate=this.amp=this.band=this.low=this.dc=this.outputMean=0;this.velocity=0}
       else if(e.off)this.gate=0
       else if(Number.isFinite(e.note)){
         this.target=e.note
@@ -1261,6 +1310,7 @@ globalThis.TribeVoice=(()=>{
       const speed=(p.mode==='fast'?5000**(p.rate/100):.05*360**(p.rate/100))/sr
       const glide=1-Math.exp(-1/(sr*(.0004+.32*(p.glide/100)**2)))
       const smooth=1-Math.exp(-1/(sr*.006)),edge=1-Math.exp(-1/(sr*.0018))
+      const dcRate=1-Math.exp(-2*Math.PI*12/sr)
       const damp=2-.1-1.855*(p.peak/100)**.65,depth=(p.depth/100)**1.5
       if(!this.gate&&this.amp<1e-6&&p.mode!=='slow'){out.fill(0);return}
       for(let i=0;i<out.length;i++){
@@ -1274,16 +1324,33 @@ globalThis.TribeVoice=(()=>{
         }
         if(!this.gate&&this.amp<1e-6){out[i]=0;continue}
         this.pitch+=glide*(this.target-this.pitch)
-        const pitch=this.pitch+(p.target==='filter'?0:l*12*depth)
+        // Bounded, slow beating under two cents. Use a separate phase so
+        // changing the tone never changes the noise or sample-and-hold seed.
+        this.color+=smooth*(p.warmth/100-this.color)
+        const color=this.color
+        this.driftPhase=(this.driftPhase+1/sr)%100
+        const drift=color*(.012*Math.sin(2*Math.PI*.37*this.driftPhase)+
+          .006*Math.sin(2*Math.PI*.91*this.driftPhase))
+        const pitch=this.pitch+(p.target==='filter'?0:l*12*depth)+drift
         const dt=Math.min(.45,440*2**((pitch-69)/12)/sr),t=this.phase
         const osc=p.wave==='triangle'?1-4*Math.abs(t-.5):p.wave==='saw'?2*t-1-this.blep(t,dt):
           (t<.5?1:-1)+this.blep(t,dt)-this.blep((t+.5)%1,dt)
         this.phase=(t+dt)%1
-        const x=Math.tanh((osc+this.random()*p.noise/100)*(.78+p.drive*.028))
+        // Asymmetric input saturation adds even harmonics. Keep the old
+        // signal path exactly at zero. A slow DC servo removes the bias.
+        const signal=(osc+this.random()*p.noise/100)*(.78+p.drive*.028)
+        const bias=color*.24
+        const clean=Math.tanh(signal)
+        const shaped=color?Math.tanh(signal*(1+color*.46)+bias):clean
+        this.dc+=(shaped-clean-this.dc)*dcRate
+        const x=shaped-this.dc
         this.cut+=smooth*(p.cutoff-this.cut)
         const hz=35*2**(this.cut*.085+(p.target==='pitch'?0:l*3*depth))
         const g=Math.tan(Math.PI*Math.min(.42,hz/sr))
-        const v=(this.band+g*(x-this.low))/(1+g*(g+damp))
+        // Extra feedback damping only at higher internal levels rounds
+        // resonant transients without clipping the signal at the output.
+        const loss=damp+color*.32*Math.min(1,this.band*this.band)
+        const v=(this.band+g*(x-this.low))/(1+g*(g+loss))
         const low=this.low+g*v
         this.band=2*v-this.band
         this.low=2*low-this.low
@@ -1291,7 +1358,12 @@ globalThis.TribeVoice=(()=>{
         const env=p.env==='gate'?1:p.env==='attack'?1-Math.exp(-age*6):Math.exp(-age*4.2)
         this.amp+=(this.gate*this.velocity*env-this.amp)*(this.gate?edge:smooth)
         this.vol+=smooth*(p.level-this.vol)
-        out[i]=Math.tanh(low*1.6)*this.amp*this.vol*.006
+        // The final saturator can reintroduce a small offset. Remove
+        // it before the VCA. Preserve the exact dry response at zero.
+        const saturated=Math.tanh(low*1.6)
+        this.outputMean+=(saturated-this.outputMean)*dcRate
+        const coupled=saturated-Math.min(1,color*20)*this.outputMean
+        out[i]=Math.min(1,Math.max(-1,coupled))*this.amp*this.vol*.006
       }
     }
   }
@@ -1307,21 +1379,23 @@ globalThis.TribeVoice=(()=>{
       }
       registerProcessor('tribe-voice',Voice)`
   }
-  return {defaults,menus,patches,mapping,validate,read,pitchAt,keys,Engine,worklet}
+  return {defaults,menus,patches,mapping,validate,read,pitchAt,keys,Engine,worklet,patchFile}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
 </script>
 <script>'use strict'
 ;(()=>{
-  const $=id=>document.getElementById(id),V=TribeVoice
+  const $=id=>document.getElementById(id),bass=document.body.classList.contains('bass')
+  const V=bass?BassVoice:TribeVoice
   const status=text=>$('status').textContent=text
   const name=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
-  const labels={noise:'Noise',glide:'Glide',cutoff:'Cutoff',peak:'Peak',rate:'Rate',depth:'Depth',level:'Synth',drums:'Rhythm'}
+  const labels={noise:'Noise',glide:'Glide',cutoff:'Cutoff',peak:'Peak',rate:'Rate',depth:'Depth',level:'Synth',drums:'Rhythm',pitch1:'Tune 1',pitch2:'Tune 2',pitch3:'Tune 3',...V.labels}
   const letters='awsedftgyhujkolp;\'',codes=Array.from(letters,k=>k===';'?'Semicolon':k==="'"?'Quote':'Key'+k.toUpperCase())
-  const notes=[],pads=['kick','snare','hat'],strikes=new Set()
-  let patch={...V.defaults},ctx,node,meter,pending,epoch=0,active,scopeTimer,ribbon
+  const notes=[],pads=bass?[]:['kick','snare','hat'],strikes=new Set()
+  const muted=['saw','saw','square']
+  let patch={...V.defaults,...Object.values(V.patches)[0]},ctx,node,meter,pending,epoch=0,active,scopeTimer,ribbon
   const display=$('scope').getContext('2d'),trace=new Float32Array(1024)
-  if(location.protocol==='file:')$('studioLink').href=location.pathname.endsWith('/docs/solo.html')?'index.html':'studio.html'
+  if(location.protocol==='file:')$('studioLink').href=/\/docs\/(solo|bass)\.html$/.test(location.pathname)?'index.html':'studio.html'
   function draw(){
     display.clearRect(0,0,460,108)
     if(meter)meter.getFloatTimeDomainData(trace)
@@ -1340,8 +1414,19 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
     ctx?.close().catch(()=>{});ctx=null
     $('power').textContent='STANDBY'
   }
+  async function movingClock(context,ticket){
+    // An installed worklet and a resolved resume() can still precede the
+    // first render quantum. A complete MIDI gesture can otherwise land at 0.
+    const first=context.currentTime,deadline=performance.now()+4000
+    while(context.currentTime<=first){
+      if(ticket!==epoch)return
+      if(performance.now()>=deadline)throw Error('Audio clock did not start. Select an active audio output and retry.')
+      await new Promise(resolve=>setTimeout(resolve,5))
+    }
+  }
   function unlock(){
     if(node){
+      if($('power').textContent==='STARTING')return pending
       if(ctx.state!=='running')return ctx.resume()
       return Promise.resolve()
     }
@@ -1353,12 +1438,15 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
       await Promise.all([context.resume(),context.audioWorklet.addModule(url)])
       if(epoch!==ticket)return
-      node=new AudioWorkletNode(context,'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
+      node=new AudioWorkletNode(context,bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
         outputChannelCount:[1],processorOptions:patch})
       meter=context.createAnalyser()
       meter.fftSize=1024
       node.connect(meter).connect(context.destination)
       node.onprocessorerror=()=>{panic();releaseAudio();status('Audio stopped. Press a key to restart.')}
+      $('power').textContent='STARTING'
+      await movingClock(context,ticket)
+      if(ticket!==epoch)return
       $('power').textContent='AUDIO ON'
       draw()
     })().catch(e=>{
@@ -1367,7 +1455,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
     return pending
   }
   function post(message){
-    if(node&&ctx.state==='running')node.port.postMessage(message)
+    if(node&&ctx.state==='running'&&$('power').textContent!=='STARTING')node.port.postMessage(message)
     else if(!message.off&&!message.panic){
       const ticket=epoch
       unlock().then(()=>{if(ticket===epoch&&message===active)node?.port.postMessage({...message,trigger:true})})
@@ -1390,7 +1478,14 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       setTimeout(()=>strikes.delete(voice),3000)
     })
   }
-  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()})
+  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()},()=>patch)
+  function toggle(i){
+    const key='wave'+i
+    if(patch[key]==='off')patch[key]=muted[i-1]
+    else {muted[i-1]=patch[key];patch[key]='off'}
+    refresh()
+  }
+  if(bass)for(let i=1;i<=3;i++)$('mute'+i).onclick=()=>toggle(i)
   function panic(){
     ribbon=null;keys.clear()
     for(const voice of strikes)voice.stop()
@@ -1407,11 +1502,18 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       const field=$(id)
       field.value=value
       if(V.menus[id])continue
-      field.parentElement.style.setProperty('--sweep',(value*2.8)+'deg')
-      const label=id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
+      const [min,max]=V.bounds?.[id]??[0,100]
+      field.parentElement.style.setProperty('--sweep',((value-min)*280/(max-min))+'deg')
+      const label=id.startsWith('pitch')?(value>0?'+':'')+value+' ct':
+        bass&&id==='rate'?+(.05*800**(value/100)).toPrecision(3)+' Hz':id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
         id==='cutoff'?Math.round(35*2**(value*.085))+' Hz':value+'%'
       field.setAttribute('aria-valuetext',label)
       document.querySelector('output[for="'+id+'"]').textContent=label
+    }
+    if(bass)for(let i=1;i<=3;i++){
+      const button=$('mute'+i),off=patch['wave'+i]==='off'
+      button.setAttribute('aria-pressed',String(off))
+      button.title=(off?'Restore':'Mute')+' oscillator '+i+' ('+i+')'
     }
     $('range').textContent=name(V.pitchAt(0,patch))+' — '+name(V.pitchAt(1,patch))
     $('octave').disabled=patch.ribbon==='wide'
@@ -1424,6 +1526,8 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       label.innerHTML=labels[id]+'<span class="dial"><input id="'+id+'" type="range" min="0" max="100" aria-label="'+labels[id]+'"></span><output for="'+id+'"></output>'
       group.append(label)
       const field=$(id)
+      const [min,max]=V.bounds?.[id]??[0,100]
+      field.min=min;field.max=max
       let drag
       field.onpointerdown=e=>{
         e.preventDefault();field.focus({preventScroll:true});field.setPointerCapture(e.pointerId)
@@ -1431,7 +1535,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       }
       field.onpointermove=e=>{
         if(drag?.id!==e.pointerId)return
-        field.value=drag.value+Math.round((drag.y-e.clientY+e.clientX-drag.x)*(e.shiftKey ? .18 : .85))
+        field.value=drag.value+Math.round((drag.y-e.clientY+e.clientX-drag.x)*(e.shiftKey ? (max>100?1:.18) : (max-min)*.0085))
         field.dispatchEvent(new Event('input'))
       }
       field.onlostpointercapture=()=>{drag=null}
@@ -1439,7 +1543,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
     }
   }
   for(const [id,choices] of Object.entries(V.menus))
-    for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
+    for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='eg'?'EG':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
   for(const id of Object.keys(patch))$(id).oninput=()=>{
     patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
     refresh()
@@ -1451,8 +1555,8 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
   $('preset').onchange=()=>{panic();patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
   $('savePatch').onclick=()=>{
     const a=document.createElement('a')
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'monotribe-voice/1',patch})],{type:'application/json'}))
-    a.download='monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(V.patchFile(patch))],{type:'application/json'}))
+    a.download=bass?'volca-bass.voice.json':'monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
   $('openPatch').onclick=()=>$('file').click()
   $('file').onchange=async e=>{
@@ -1507,12 +1611,12 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       f.selectedIndex=Math.max(0,Math.min(f.options.length-1,f.selectedIndex+(e.code==='KeyX'?1:-1)))
       f.dispatchEvent(new Event('input'))
     }
-    if(/^Digit[123]$/.test(e.code))hit(pads[+e.code.at(-1)-1])
+    if(/^Digit[123]$/.test(e.code))bass?toggle(+e.code.at(-1)):hit(pads[+e.code.at(-1)-1])
   })
   document.addEventListener('keyup',e=>keys.up('key'+codes.indexOf(e.code)))
   const input=$('input'),enable=$('enable'),channel=$('channel')
   let connecting=false,attempt=0
-  for(let c=1;c<=16;c++)if(c!==10)channel.add(new Option(String(c),c))
+  for(let c=1;c<=16;c++)if(bass||c!==10)channel.add(new Option(String(c),c))
   channel.onchange=panic
   const link=TribeClock.device('input',{
     ports:list=>{
@@ -1539,15 +1643,18 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       await audio
       if(ticket!==attempt||!link.enabled)return
       if(!node)throw Error('Check your audio device.')
+      // The user may be enabling MIDI on an existing, resumed context.
+      await movingClock(ctx,epoch)
+      if(ticket!==attempt||!link.enabled)return
       connecting=false;input.disabled=false;enable.textContent='Disable MIDI'
-      status(input.options.length>1?'Select an input. Channel 10 plays the drums.':'No MIDI input detected. Connect a keyboard.')
+      status(input.options.length>1?(bass?'Select a MIDI input.':'Select an input. Channel 10 plays the drums.'):'No MIDI input detected. Connect a keyboard.')
     }catch(e){if(ticket===attempt){close();status(e.message)}}
   }
   input.onchange=async()=>{
     const id=input.value
     try{
       if(!await link.select(id))return
-      status(id?'MIDI ready. Synth on the selected channel and drums on 10.':'No MIDI input selected.')
+      status(id?(bass?'MIDI ready. Bass on the selected channel.':'MIDI ready. Synth on the selected channel and drums on 10.'):'No MIDI input selected.')
     }catch(e){status(e.message)}
     input.value=link.selected
   }
@@ -1556,6 +1663,128 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
   window.addEventListener('pagehide',disarm)
   document.addEventListener('freeze',disarm)
   refresh()
+})()
+</script>
+<script>// Compare short, dry test signals in memory. No capture, playback, upload or persistent state.
+'use strict'
+globalThis.SoloComparison=(()=>{
+  const V=typeof module==='object'?require('./voice'):TribeVoice
+  const configurations={
+    rise:{env:'attack',wave:'triangle',cutoff:100,peak:0},
+    slide:{glide:36,wave:'triangle',cutoff:100,peak:0},
+    peak:{noise:100,cutoff:51,peak:90,wave:'triangle'}
+  }
+  function reference(mode,rate=48000){
+    const sound={...V.defaults,depth:0,drive:0,warmth:47,...configurations[mode]}
+    const engine=new V.Engine(rate,sound),data=new Float32Array(rate*2)
+    engine.command({note:mode==='peak'?33:57,velocity:110,trigger:true})
+    engine.render(data.subarray(0,rate/2))
+    if(mode==='slide')engine.command({note:69,velocity:110,trigger:false})
+    engine.render(data.subarray(rate/2))
+    return data
+  }
+  function measure(mode,x,rate){
+    if(!Number.isInteger(rate)||rate<16000||rate>192000||x.length<rate*1.4||x.length>rate*6)
+      throw Error('Use a 1.4–6 second recording at 16–192 kHz.')
+    let peak=0,clipped=0
+    for(const value of x){
+      if(!Number.isFinite(value))throw Error('Invalid audio samples.')
+      peak=Math.max(peak,Math.abs(value))
+      if(Math.abs(value)>.999)clipped++
+    }
+    if(peak<.0001||clipped>rate/500)throw Error('Check the level. Use a clear signal without clipping.')
+    const round=n=>Math.round(n*10)/10
+    if(mode==='rise'){
+      // Windowed RMS reduces the dependence on oscillator phase.
+      const step=Math.round(rate*.01),levels=[]
+      for(let i=0;i+step<=rate*1.35;i+=step){
+        let power=0
+        for(let j=0;j<step;j++)power+=x[i+j]**2
+        levels.push(Math.sqrt(power/step))
+      }
+      const top=Math.max(...levels)
+      const a=levels.findIndex(n=>n>=top*.1),b=levels.findIndex(n=>n>=top*.9)
+      if(top<.0001||a<0||b<=a||b-a<3||levels.slice(-10).some(n=>n<top*.6))
+        throw Error('Use a gradually rising, sustained note with the Attack envelope.')
+      return round((b-a)*step*1000/rate)
+    }
+    if(mode==='slide'){
+      const crossings=[]
+      let armed=false
+      for(let i=0;i<rate*1.35;i++){
+        if(x[i]<-peak*.16)armed=true
+        if(armed&&x[i]>=0){crossings.push(i);armed=false}
+      }
+      const pitch=(from,to)=>{
+        const samples=crossings.filter(i=>i>=from*rate&&i<to*rate)
+        return rate*(samples.length-1)/(samples.at(-1)-samples[0])
+      }
+      const low=pitch(.18,.46),high=pitch(1.04,1.34)
+      if(!(low>209&&low<231&&high>418&&high<462))
+        throw Error('Use a clean triangle slide from 220 to 440 Hz at 0.5 s.')
+      const target=low*(high/low)**.9
+      const index=crossings.findIndex((n,i)=>n>=rate*.5&&i>=4&&4*rate/(n-crossings[i-4])>=target)
+      if(index<0)throw Error('The slide did not reach the expected pitch.')
+      return round(1000*crossings[index]/rate-500)
+    }
+    if(mode!=='peak')throw Error('Choose a measurement.')
+    // Compare resonant noise energy with the same bandwidth on either side.
+    // The 55 Hz oscillator fundamental is below the search band.
+    const n=Math.round(rate/15),bins=[]
+    for(let hz=300;hz<=1800;hz+=15){
+      const c=2*Math.cos(2*Math.PI*hz/rate)
+      let total=0
+      for(let w=0;w<12;w++){
+        const start=Math.round(rate*.4)+w*n
+        let a=0,b=0
+        for(let i=0;i<n;i++){
+          const y=x[start+i]+c*a-b
+          b=a;a=y
+        }
+        total+=a*a+b*b-c*a*b
+      }
+      bins.push(total)
+    }
+    const band=bins.slice(1,-1).map((x,i)=>x+bins[i]+bins[i+2])
+    const best=Math.max(...band),i=band.indexOf(best)
+    if(!best||i===0||i===band.length-1||best<2*band.reduce((a,b)=>a+b,0)/band.length)
+      throw Error('No distinct noise peak in range. Check the source and resonance.')
+    return 315+15*i
+  }
+  function compare(mode,a,b,rate=48000){
+    return [a,b,reference(mode,rate)].map(samples=>measure(mode,samples,rate))
+  }
+  return {reference,measure,compare}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloComparison
+else (()=>{
+  const $=id=>document.getElementById(id)
+  const mode=$('compareMode'),out=$('compareResult'),files=[$('unitA'),$('unitB')]
+  let generation=0
+  function clear(){generation++;out.textContent=''}
+  for(const field of [mode,...files])field.onchange=clear
+  $('forgetTakes').onclick=()=>{for(const field of files)field.value='';clear()}
+  $('compareTakes').onclick=async()=>{
+    const ticket=++generation,kind=mode.value
+    out.textContent='Measuring locally…'
+    try{
+      const takes=files.map(f=>f.files[0])
+      if(takes.some(f=>!f||f.size>8*1024*1024))throw Error('Choose two short PCM WAV files of up to 8 MiB each.')
+      const data=await Promise.all(takes.map(async f=>{
+        const buffer=await f.arrayBuffer(),header=new DataView(buffer)
+        if(buffer.byteLength<44||header.getUint32(0)!==0x52494646||header.getUint32(8)!==0x57415645||
+           header.getUint32(12)!==0x666d7420||header.getUint16(20,true)!==1)
+          throw Error('Use standard uncompressed PCM WAV files.')
+        const audio=await new OfflineAudioContext(1,1,48000).decodeAudioData(buffer)
+        return audio.getChannelData(0)
+      }))
+      if(generation!==ticket)return
+      const [a,b,ref]=SoloComparison.compare(kind,...data)
+      const unit=kind==='peak'?' Hz':' ms'
+      out.textContent='A  '+a+unit+'   ·   B  '+b+unit+'   ·   Solo  '+ref+unit+
+        '   ·   B minus A  '+Math.round((b-a)*10)/10+unit
+    }catch(e){if(ticket===generation)out.textContent=e.message||'Could not read these recordings.'}
+  }
 })()
 </script>
 </body>

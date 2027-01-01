@@ -17,7 +17,9 @@ async function run(){
     fs.writeFileSync(file,bytes)
     return [version,file]
   })
-  files.push(['2.40',process.argv[2]||'studio.html'])
+  const current=process.argv[2]||'studio.html'
+  const edition=fs.readFileSync(current,'utf8').match(/<title>Volca Revival Studio (2\.4[01])<\/title>/)[1]
+  files.push([edition,current])
   const data=archived(prior[0][1],'docs/Evening.set.json')
   const songs=JSON.parse(data).projects,results=[],hashes=[]
   const browser=await chromium.launch({args:['--mute-audio']})

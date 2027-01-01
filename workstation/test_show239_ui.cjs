@@ -22,6 +22,7 @@ async function main(){
     const report=await page.evaluate(()=>StudioShow.study())
     assert.ok(await page.evaluate(before=>!window.midiTried&&!playing&&!ports.access&&JSON.stringify(p)===before,before))
     assert.deepEqual(errors,[])
+    assert.ok(report.audioElapsedMs>=report.seconds*1000)
     console.log(JSON.stringify({engine,browser:browser.version(),platform:process.platform,...report}))
   }finally{await browser.close()}
 }

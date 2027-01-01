@@ -7,6 +7,7 @@ const assert=require('node:assert/strict')
 const url=process.argv[2]||'docs/solo.html'
 async function main(){
   const engine=process.argv.includes('--firefox')?firefox:chromium
+  const bass=url.includes('bass.html')
   const browser=await engine.launch({args:engine===chromium?['--mute-audio']:[]})
   try{
     const page=await browser.newPage({viewport:{width:1210,height:930},serviceWorkers:'block'})
@@ -24,7 +25,9 @@ async function main(){
         access.dispatchEvent(new Event('statechange'))
         window.receive=(...data)=>port.dispatchEvent(Object.assign(new Event('midimessage'),{data}))
       }
-      window.disconnect=()=>{access.inputs.clear();access.dispatchEvent(new Event('statechange'))}
+      const old=[]
+      window.stale=()=>old.forEach(send=>send(144,72,125))
+      window.disconnect=()=>{old.push(receive);access.inputs.clear();access.dispatchEvent(new Event('statechange'))}
       connect('a')
       window.grants=0
       Object.defineProperty(navigator,'requestMIDIAccess',{value:async opts=>{
@@ -74,26 +77,73 @@ async function main(){
       await send(144,60,100);await note('C4')
       await send(224,127,127);await note('D4')
       await send(176,64,127);await send(144,60,0);await note('D4')
-      await send(176,64,0);await note('—')
+      await send(176,64,0);await note('—');await send(224,0,64)
       await send(176,74,127);assert.equal(await page.inputValue('#cutoff'),'100')
-      await send(153,36,110);await page.waitForSelector('#kick.lit')
-      await send(144,69,100);await page.evaluate(()=>disconnect());await note('—')
+      if(bass){
+        await send(153,36,110);await note('—')
+        await send(176,43,64);await send(176,44,0);await send(176,45,127)
+        for(const [i,v] of [[1,0],[2,-1200],[3,1200]])assert.equal(await page.inputValue('#pitch'+i),String(v))
+        await page.keyboard.press('Digit1')
+        assert.equal(await page.inputValue('#wave1'),'off')
+        await page.click('#mute1')
+        assert.equal(await page.inputValue('#wave1'),'saw')
+      }else{
+        await send(153,36,110);await page.waitForSelector('#kick.lit')
+      }
+      await send(176,64,127);await send(144,57,95);await send(144,69,100)
+      await send(128,69,0);await note('A4')
+      await page.evaluate(()=>disconnect());await note('—')
       await page.evaluate(()=>{connect('b');receive(144,69,80)})
       assert.equal(await page.inputValue('#input'),'')
       await note('—');await page.selectOption('#input','b')
       await send(144,69,80);await note('A4')
-      await page.click('#panic');await note('—')
-      await page.selectOption('#preset','Glass pluck')
+      await send(176,64,127);await send(144,72,80);await send(144,72,0);await note('C5')
+      await page.evaluate(()=>{disconnect();connect('c');stale()});await note('—')
+      assert.equal(await page.inputValue('#input'),'')
+      await page.selectOption('#input','c');await page.evaluate(()=>stale());await note('—')
+      await send(144,69,90);await send(128,69,0);await note('—')
+      await send(144,69,90);await page.click('#panic');await note('—')
+      await page.selectOption('#preset',bass?'Open fifth':'Glass pluck')
       const [saved]=await Promise.all([page.waitForEvent('download'),page.click('#savePatch')])
       const bytes=await fs.readFile(await saved.path())
       assert.ok(!bytes.toString().includes('Test input'))
-      await page.selectOption('#preset','Rubber lead')
+      await page.selectOption('#preset',bass?'Acid slide':'Rubber lead')
       const upload=buffer=>page.setInputFiles('#file',{name:'voice.json',mimeType:'application/json',buffer})
       await upload(bytes)
-      await page.waitForFunction(()=>document.getElementById('mode').value==='1shot')
-      await upload(Buffer.from('{}'))
+      await page.waitForFunction(b=>b?document.getElementById('pitch2').value==='702':
+        document.getElementById('mode').value==='1shot',bass)
+      const other=require(bass?'./voice':'../bass/voice')
+      await upload(Buffer.from(JSON.stringify(other.patchFile(other.defaults))))
       await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Invalid patch'))
-      assert.equal(await page.inputValue('#wave'),'triangle')
+      assert.equal(await page.inputValue(bass?'#pitch2':'#wave'),bass?'702':'triangle')
+      if(!bass){
+        const old=JSON.parse(bytes);old.format='monotribe-voice/1';delete old.patch.warmth
+        await upload(Buffer.from(JSON.stringify(old)))
+        await page.waitForFunction(()=>document.getElementById('warmth').value==='0')
+        // Generate only isolated calibration signals in memory.
+        const compare=require('./comparison')
+        const wav=kind=>{
+          const signal=compare.reference(kind),data=Buffer.alloc(44+2*signal.length)
+          data.write('RIFF');data.writeUInt32LE(data.length-8,4);data.write('WAVEfmt ',8)
+          data.writeUInt32LE(16,16);data.writeUInt16LE(1,20);data.writeUInt16LE(1,22)
+          data.writeUInt32LE(48000,24);data.writeUInt32LE(96000,28);data.writeUInt16LE(2,32)
+          data.writeUInt16LE(16,34);data.write('data',36);data.writeUInt32LE(data.length-44,40)
+          signal.forEach((sample,i)=>data.writeInt16LE(Math.round(32767*sample),44+2*i))
+          return {name:'reference.wav',mimeType:'audio/wav',buffer:data}
+        }
+        await page.click('#compareUnits summary')
+        for(const mode of ['rise','slide','peak']){
+          await page.selectOption('#compareMode',mode)
+          const fixture=wav(mode)
+          await page.setInputFiles('#unitA',fixture);await page.setInputFiles('#unitB',fixture)
+          await page.click('#compareTakes')
+          await page.waitForFunction(()=>document.getElementById('compareResult').textContent.includes('B minus A  0'))
+        }
+        await page.click('#forgetTakes')
+        assert.equal(await page.inputValue('#unitA'),'')
+        assert.equal(await page.textContent('#compareResult'),'')
+        await page.click('#compareUnits summary')
+      }
       await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
       assert.ok(await page.isDisabled('#input'))
       for(const width of [320,390,740,980,1160]){
@@ -103,7 +153,7 @@ async function main(){
       }
       assert.deepEqual(errors,[])
       console.log(JSON.stringify({engine:engine.name(),version:browser.version(),peak:await page.evaluate(()=>peak),
-        grants:await page.evaluate(()=>grants),synthetic:true,changedId:true,patchRoundTrip:true,viewports:5}))
+        grants:await page.evaluate(()=>grants),instrument:bass?'bass':'monotribe',synthetic:true,replacements:2,changedId:true,patchRoundTrip:true,viewports:5}))
     }catch(e){console.error(errors,await page.locator('#power,#pitch,#status').allTextContents());throw e}
   }finally{await browser.close()}
 }

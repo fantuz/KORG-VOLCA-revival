@@ -136,7 +136,11 @@ if(typeof document!=='undefined'){
     '<p>Choose a saved set and the Librarian’s private records together. Add a startup checklist if available. This local review leaves your work unchanged.</p>',
     '<input hidden multiple id="inventoryFiles" type="file" accept=".json">',
     '<div class="setTools"><button id="inventoryOpen">Choose files…</button><button id="inventorySave" hidden>Save startup checklist</button></div>',
-    '<div id="inventoryNote" role="status"></div><div id="inventoryRows"></div></details>',
+    '<div id="inventoryNote" role="status"></div><div id="inventoryRows"></div>',
+    '<div id="inventoryDateTools" hidden><label>Observation date <input type="date" id="reviewDate"></label> <button id="saveReview">Save private review</button></div>',
+    '<p>Keep the same unit aliases. Compare two dated reviews locally. These show observation status only. An unknown entry leaves earlier evidence unresolved.</p>',
+    '<button id="openReviews">Compare two reviews…</button><input hidden multiple type="file" id="datedReviews" accept=".json">',
+    '<div id="dateNote" role="status"></div><div id="dateRows"></div></details>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
     '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets and CSV omit artist and notes.</p>'
   ].join('')
@@ -197,11 +201,43 @@ if(typeof document!=='undefined'){
         add(line,'span',null,'Working '+row.working+' · Saved '+row.saved+' · '+row.missing+' unknown · '+row.partial+' partial · '+row.conflicts+' conflicts')
       }
       $('inventorySave').hidden=false
+      $('reviewDate').value=''
+      $('inventoryDateTools').hidden=false
       note.textContent=review.songs+' songs opened with seven unit records. Startup refers to observed behavior. Physical restore unverified.'
     }catch{if(ticket===generation)note.textContent='Could not verify this selection. Choose a set, private records and optionally a matching startup checklist. Previous review unchanged.'}
     finally{busy=false}
   }
   $('inventorySave').onclick=()=>{if(inventory)download('startup.private.json',PreservationDrill.checklist(inventory))}
+  $('saveReview').onclick=()=>{
+    if(!inventory||busy)return
+    try{
+      const dated=PreservationDrill.dated(inventory,$('reviewDate').value)
+      download('review-'+dated.date+'.private.json',dated)
+    }catch{$('inventoryNote').textContent='Enter an observation date and use distinct unit aliases.'}
+  }
+  $('openReviews').onclick=()=>{if(!busy)$('datedReviews').click()}
+  $('datedReviews').onchange=async e=>{
+    const files=Array.from(e.target.files),ticket=generation
+    e.target.value=''
+    if(!files.length||busy)return
+    busy=true
+    const note=$('dateNote')
+    try{
+      if(files.length!==2||files.some(f=>f.size>32768))throw Error()
+      const pair=PreservationDrill.compareDates(...await Promise.all(files.map(async f=>JSON.parse(await f.text()))))
+      if(!dialog.open||generation!==ticket)return
+      const rows=$('dateRows')
+      rows.replaceChildren()
+      note.textContent=pair.from+' → '+pair.to+' · Seven matched units. No changes applied.'
+      for(const r of pair.rows){
+        const row=add(rows,'details')
+        const count=r.slots.filter(v=>v!=='recorded').length
+        add(row,'summary',null,r.name+' · Working '+r.working+' · Startup '+r.startup+' · '+count+' saved positions to review')
+        add(row,'p',null,r.slots.map((s,i)=>(i+1)+' '+s).join(' · '))
+      }
+    }catch{if(ticket===generation)note.textContent='Choose two valid private reviews from different dates with matching unit aliases. Previous comparison unchanged.'}
+    finally{busy=false}
+  }
   function resetShow(){
     queueView()
     receipt=null

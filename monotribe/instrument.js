@@ -1,14 +1,16 @@
 'use strict'
 ;(()=>{
-  const $=id=>document.getElementById(id),V=TribeVoice
+  const $=id=>document.getElementById(id),bass=document.body.classList.contains('bass')
+  const V=bass?BassVoice:TribeVoice
   const status=text=>$('status').textContent=text
   const name=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
-  const labels={noise:'Noise',glide:'Glide',cutoff:'Cutoff',peak:'Peak',rate:'Rate',depth:'Depth',level:'Synth',drums:'Rhythm'}
+  const labels={noise:'Noise',glide:'Glide',cutoff:'Cutoff',peak:'Peak',rate:'Rate',depth:'Depth',level:'Synth',drums:'Rhythm',pitch1:'Tune 1',pitch2:'Tune 2',pitch3:'Tune 3',...V.labels}
   const letters='awsedftgyhujkolp;\'',codes=Array.from(letters,k=>k===';'?'Semicolon':k==="'"?'Quote':'Key'+k.toUpperCase())
-  const notes=[],pads=['kick','snare','hat'],strikes=new Set()
-  let patch={...V.defaults},ctx,node,meter,pending,epoch=0,active,scopeTimer,ribbon
+  const notes=[],pads=bass?[]:['kick','snare','hat'],strikes=new Set()
+  const muted=['saw','saw','square']
+  let patch={...V.defaults,...Object.values(V.patches)[0]},ctx,node,meter,pending,epoch=0,active,scopeTimer,ribbon
   const display=$('scope').getContext('2d'),trace=new Float32Array(1024)
-  if(location.protocol==='file:')$('studioLink').href=location.pathname.endsWith('/docs/solo.html')?'index.html':'studio.html'
+  if(location.protocol==='file:')$('studioLink').href=/\/docs\/(solo|bass)\.html$/.test(location.pathname)?'index.html':'studio.html'
   function draw(){
     display.clearRect(0,0,460,108)
     if(meter)meter.getFloatTimeDomainData(trace)
@@ -27,8 +29,19 @@
     ctx?.close().catch(()=>{});ctx=null
     $('power').textContent='STANDBY'
   }
+  async function movingClock(context,ticket){
+    // An installed worklet and a resolved resume() can still precede the
+    // first render quantum. A complete MIDI gesture can otherwise land at 0.
+    const first=context.currentTime,deadline=performance.now()+4000
+    while(context.currentTime<=first){
+      if(ticket!==epoch)return
+      if(performance.now()>=deadline)throw Error('Audio clock did not start. Select an active audio output and retry.')
+      await new Promise(resolve=>setTimeout(resolve,5))
+    }
+  }
   function unlock(){
     if(node){
+      if($('power').textContent==='STARTING')return pending
       if(ctx.state!=='running')return ctx.resume()
       return Promise.resolve()
     }
@@ -40,12 +53,15 @@
       const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
       await Promise.all([context.resume(),context.audioWorklet.addModule(url)])
       if(epoch!==ticket)return
-      node=new AudioWorkletNode(context,'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
+      node=new AudioWorkletNode(context,bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
         outputChannelCount:[1],processorOptions:patch})
       meter=context.createAnalyser()
       meter.fftSize=1024
       node.connect(meter).connect(context.destination)
       node.onprocessorerror=()=>{panic();releaseAudio();status('Audio stopped. Press a key to restart.')}
+      $('power').textContent='STARTING'
+      await movingClock(context,ticket)
+      if(ticket!==epoch)return
       $('power').textContent='AUDIO ON'
       draw()
     })().catch(e=>{
@@ -54,7 +70,7 @@
     return pending
   }
   function post(message){
-    if(node&&ctx.state==='running')node.port.postMessage(message)
+    if(node&&ctx.state==='running'&&$('power').textContent!=='STARTING')node.port.postMessage(message)
     else if(!message.off&&!message.panic){
       const ticket=epoch
       unlock().then(()=>{if(ticket===epoch&&message===active)node?.port.postMessage({...message,trigger:true})})
@@ -77,7 +93,14 @@
       setTimeout(()=>strikes.delete(voice),3000)
     })
   }
-  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()})
+  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()},()=>patch)
+  function toggle(i){
+    const key='wave'+i
+    if(patch[key]==='off')patch[key]=muted[i-1]
+    else {muted[i-1]=patch[key];patch[key]='off'}
+    refresh()
+  }
+  if(bass)for(let i=1;i<=3;i++)$('mute'+i).onclick=()=>toggle(i)
   function panic(){
     ribbon=null;keys.clear()
     for(const voice of strikes)voice.stop()
@@ -94,11 +117,18 @@
       const field=$(id)
       field.value=value
       if(V.menus[id])continue
-      field.parentElement.style.setProperty('--sweep',(value*2.8)+'deg')
-      const label=id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
+      const [min,max]=V.bounds?.[id]??[0,100]
+      field.parentElement.style.setProperty('--sweep',((value-min)*280/(max-min))+'deg')
+      const label=id.startsWith('pitch')?(value>0?'+':'')+value+' ct':
+        bass&&id==='rate'?+(.05*800**(value/100)).toPrecision(3)+' Hz':id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
         id==='cutoff'?Math.round(35*2**(value*.085))+' Hz':value+'%'
       field.setAttribute('aria-valuetext',label)
       document.querySelector('output[for="'+id+'"]').textContent=label
+    }
+    if(bass)for(let i=1;i<=3;i++){
+      const button=$('mute'+i),off=patch['wave'+i]==='off'
+      button.setAttribute('aria-pressed',String(off))
+      button.title=(off?'Restore':'Mute')+' oscillator '+i+' ('+i+')'
     }
     $('range').textContent=name(V.pitchAt(0,patch))+' — '+name(V.pitchAt(1,patch))
     $('octave').disabled=patch.ribbon==='wide'
@@ -111,6 +141,8 @@
       label.innerHTML=labels[id]+'<span class="dial"><input id="'+id+'" type="range" min="0" max="100" aria-label="'+labels[id]+'"></span><output for="'+id+'"></output>'
       group.append(label)
       const field=$(id)
+      const [min,max]=V.bounds?.[id]??[0,100]
+      field.min=min;field.max=max
       let drag
       field.onpointerdown=e=>{
         e.preventDefault();field.focus({preventScroll:true});field.setPointerCapture(e.pointerId)
@@ -118,7 +150,7 @@
       }
       field.onpointermove=e=>{
         if(drag?.id!==e.pointerId)return
-        field.value=drag.value+Math.round((drag.y-e.clientY+e.clientX-drag.x)*(e.shiftKey ? .18 : .85))
+        field.value=drag.value+Math.round((drag.y-e.clientY+e.clientX-drag.x)*(e.shiftKey ? (max>100?1:.18) : (max-min)*.0085))
         field.dispatchEvent(new Event('input'))
       }
       field.onlostpointercapture=()=>{drag=null}
@@ -126,7 +158,7 @@
     }
   }
   for(const [id,choices] of Object.entries(V.menus))
-    for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
+    for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='eg'?'EG':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
   for(const id of Object.keys(patch))$(id).oninput=()=>{
     patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
     refresh()
@@ -138,8 +170,8 @@
   $('preset').onchange=()=>{panic();patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
   $('savePatch').onclick=()=>{
     const a=document.createElement('a')
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'monotribe-voice/1',patch})],{type:'application/json'}))
-    a.download='monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(V.patchFile(patch))],{type:'application/json'}))
+    a.download=bass?'volca-bass.voice.json':'monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
   $('openPatch').onclick=()=>$('file').click()
   $('file').onchange=async e=>{
@@ -194,12 +226,12 @@
       f.selectedIndex=Math.max(0,Math.min(f.options.length-1,f.selectedIndex+(e.code==='KeyX'?1:-1)))
       f.dispatchEvent(new Event('input'))
     }
-    if(/^Digit[123]$/.test(e.code))hit(pads[+e.code.at(-1)-1])
+    if(/^Digit[123]$/.test(e.code))bass?toggle(+e.code.at(-1)):hit(pads[+e.code.at(-1)-1])
   })
   document.addEventListener('keyup',e=>keys.up('key'+codes.indexOf(e.code)))
   const input=$('input'),enable=$('enable'),channel=$('channel')
   let connecting=false,attempt=0
-  for(let c=1;c<=16;c++)if(c!==10)channel.add(new Option(String(c),c))
+  for(let c=1;c<=16;c++)if(bass||c!==10)channel.add(new Option(String(c),c))
   channel.onchange=panic
   const link=TribeClock.device('input',{
     ports:list=>{
@@ -226,15 +258,18 @@
       await audio
       if(ticket!==attempt||!link.enabled)return
       if(!node)throw Error('Check your audio device.')
+      // The user may be enabling MIDI on an existing, resumed context.
+      await movingClock(ctx,epoch)
+      if(ticket!==attempt||!link.enabled)return
       connecting=false;input.disabled=false;enable.textContent='Disable MIDI'
-      status(input.options.length>1?'Select an input. Channel 10 plays the drums.':'No MIDI input detected. Connect a keyboard.')
+      status(input.options.length>1?(bass?'Select a MIDI input.':'Select an input. Channel 10 plays the drums.'):'No MIDI input detected. Connect a keyboard.')
     }catch(e){if(ticket===attempt){close();status(e.message)}}
   }
   input.onchange=async()=>{
     const id=input.value
     try{
       if(!await link.select(id))return
-      status(id?'MIDI ready. Synth on the selected channel and drums on 10.':'No MIDI input selected.')
+      status(id?(bass?'MIDI ready. Bass on the selected channel.':'MIDI ready. Synth on the selected channel and drums on 10.'):'No MIDI input selected.')
     }catch(e){status(e.message)}
     input.value=link.selected
   }

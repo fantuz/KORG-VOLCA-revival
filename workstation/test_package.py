@@ -31,9 +31,9 @@ class PackageTests(unittest.TestCase):
                     "Intel-2.11-vs-2.12.json", "Intel-repeat-2.11-vs-2.12.json", "Repeat-2.11-vs-2.12.json", "Hosted-2.11-vs-2.12.json", "Windows-2.11-vs-2.12.json", "Rehearsal-2.12.json", "output-check.md", "queued-phrases.md", "coverage_compare.md",
                     "Intel-2.10-vs-2.11.json", "Intel-repeat-2.10-vs-2.11.json", "Repeat-2.10-vs-2.11.json", "Hosted-2.10-vs-2.11.json", "Windows-2.10-vs-2.11.json", "Rehearsal-2.11.json", "late-additions.md", "clock-stability.md", "reconnect.md", "coverage_review.md",
                     "Intel-2.7-vs-2.8.json", "Windows-2.7-vs-2.8.json", "Hosted-2.7-vs-2.8.json", "Repeat-2.7-vs-2.8.json", "first-audio.md", "stalls-2.9.md", "service_history.md", "install_check.md", "README.md", "distribution.md",
-                    "restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html", "solo.html",
+                    "restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html", "solo.html", "bass.html",
                     "native.md", "ribbon-relay.png", "monotribe-scenes.md", "monotribe-original.md", "mac-timing-2.27.md", "mac-timing-2.28.md", "mac-timing-2.29.md", "guide-2.29.md", "active-step-2.29.png",
-                    "guide-2.40.md", "guide-2.39.md", "guide-2.38.md", "guide-2.37.md", "guide-2.36.md", "guide-2.35.md", "guide-2.34.md", "guide-2.33.md", "guide-2.32.md", "guide-2.31.md", "ranges-2.31.png", "ranges-2.31.json", "mac-timing-2.31.md",
+                    "guide-2.41.md", "guide-2.40.md", "guide-2.39.md", "guide-2.38.md", "guide-2.37.md", "guide-2.36.md", "guide-2.35.md", "guide-2.34.md", "guide-2.33.md", "guide-2.32.md", "guide-2.31.md", "ranges-2.31.png", "ranges-2.31.json", "mac-timing-2.31.md",
                     "guide-2.30.md", "compare-2.30.png", "mac-timing-2.30.md",
                     "monotribe-recovery.md", "guide-2.28.md", "scene-take-2.28.png", "calibration.md", "monotribe-studio.md", "monotribe-overdub.md",
                     "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "timing_compare.md", "Controller-study.mid",
@@ -63,11 +63,13 @@ class PackageTests(unittest.TestCase):
         payload = package.payload()
         for name in package.COMPANIONS:
             with self.subTest(name=name):
-                links = re.findall(r'href="([^"]+)"', payload[name].decode())
+                # A self-contained empty tab icon is not a navigation target.
+                page = payload[name].decode().replace('<link rel="icon" href="data:,">', '')
+                links = re.findall(r'href="([^"]+)"', page)
                 self.assertIn("studio.html", links)
                 for link in links:
                     if not link.startswith(("https://", "#")):
-                        self.assertIn(link.partition("#")[0], payload)
+                        self.assertIn(link.partition("#")[0], list(payload))
         self.assertIn(b'href="studio.html#librarian"', payload["fm.html"])
         self.assertIn(b'href="virtual-restore.md"', payload["restore.html"])
         self.assertIn(b"](coverage_map.md)", payload["librarian.md"])

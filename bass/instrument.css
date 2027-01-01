@@ -1,0 +1,33 @@
+.bass{--accent:#fc694e;--mint:#ffd184;--paper:#f6f0e5;background:radial-gradient(ellipse at 50% 0,#413834,#100f12 76%)}
+.bass .shell{background:linear-gradient(125deg,#4b4543,#28282c 63%,#434041);border-color:#726762}
+.bass .rack{grid-template-columns:1.04fr 1.08fr 1fr 1fr}
+.bass .rack section{gap:6px;padding:12px 15px}
+.bass .dial{--d:56px}
+.bass .vcf .dial{--d:88px}
+.bass .vcf{background:linear-gradient(120deg,#f3e8cd,#c6b69a)}
+.bass .vcf .knobs{margin:auto 0}
+.bass .osc{display:flex;align-items:center;justify-content:space-between;gap:7px;flex:1;border-bottom:1px solid #474349}
+.bass .osc:last-child{border-bottom:none}
+.bass .osc>label{color:var(--mint);font-weight:700;flex:1}
+.bass .osc select{width:100%;min-width:0}
+.bass .osc .knobs{padding:2px 0;width:70px}
+.bass .osc .dial{--d:50px}
+.bass .osc .knobs label{font-size:0;gap:1px}
+.bass .knobs{padding-top:2px}
+.bass .knobs label{gap:3px}
+.bass .rack h2{font-size:16px}
+.bass .screen{color:#9eedd4}
+.bass .pads button{border-color:#ff7458;background:#442729;color:#ffb68d;min-width:72px}
+.bass .pads button[aria-pressed=true]{border-color:#777;background:#1d1b20;color:#c5beb8;text-decoration:line-through}
+.bass #keys{height:120px}
+.bass .vcf .slider{grid-template-columns:6ch minmax(20px,1fr) 4ch}
+@media(max-width:960px){.bass .rack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){
+ .bass .rack{grid-template-columns:repeat(2,minmax(0,1fr))}.bass .rack section{padding:9px 6px;gap:7px}
+ .bass .osc{gap:1px}.bass .osc>label{min-width:0;flex-direction:column}.bass .osc .knobs{width:55px}
+ .bass .osc .dial{--d:44px}.bass .dial,.bass .vcf .dial{--d:47px}
+ .bass .knobs label{font-size:10px}.bass .rack h2 span{font-size:10px}
+ .bass .vcf .slider{grid-template-columns:auto 4ch;height:auto}.bass .slider input{grid-column:1/-1;grid-row:2}
+ .bass .pads button{padding:4px}.bass .rack select{font-size:11px;padding:2px}
+ .bass .rack .knobs{gap:1px}.bass h1{font-size:29px}
+}

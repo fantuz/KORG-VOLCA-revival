@@ -1,5 +1,12 @@
 # Release notes
 
+## [Studio 2.41](workstation/guide-2.41.md) · Web and validation builds
+
+- Play [VOLCA Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) with three oscillators, slide, envelopes, modulation, six patches and independent MIDI input.
+- Adjust Warmth on [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) and compare two dry recordings locally. Existing patches open at zero Warmth.
+- Check both clocks in a rehearsal, review two dates for seven instruments and preserve staged music when a reader arrives during a Windows copy.
+- Both Apple runner types remain paused. Studio 2.36 remains the latest complete desktop distribution.
+
 ## [Studio 2.40](workstation/guide-2.40.md) · Web and validation builds
 
 [Play Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Results and limits](workstation/results-2.40.md) · [Temporary downloads](workstation/results-2.40.md#validation-downloads) · [Checksums](workstation/SHA256SUMS-2.40.txt)

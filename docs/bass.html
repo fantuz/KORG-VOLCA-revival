@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; worker-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>VOLCA Bass Solo · Volca Revival</title>
+<style>*{box-sizing:border-box}
+:root{--accent:#ff8057;--paper:#eae8de;--mint:#8be2c1;--ink:#191c20;--line:#43474c;--mono:Consolas,monospace}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#2b323a,#0d1014 76%);color:var(--paper);font:15px/1.4 system-ui,sans-serif;min-height:100vh}
+main{margin:auto;width:min(1088px,96%);padding:20px 0 40px}
+header,.top,.toolbar,.identity,nav,.strip,.tips,.pads,.routing,label,h2,.knobs,.screen div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.identity,.toolbar,nav,.top,.routing,.strip,.tips{flex-wrap:wrap}
+header{margin:0 4px 21px}
+.identity{letter-spacing:2px;font-weight:800;font-size:13px}
+.identity svg,summary{color:var(--mint)}
+a,summary{font-size:14px;text-underline-offset:4px}
+a{color:#d6d9df;text-decoration:none;margin-left:12px}
+a:hover{text-decoration:underline}
+.shell{background:linear-gradient(105deg,#3d4247,#2a2d31 68%,#3b4044);border-radius:20px;border:1px solid #596066;box-shadow:inset 0 2px #ffffff26,0 5px #17191d,0 15px 35px #0008;padding:22px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,4vw,42px);letter-spacing:-.07em;line-height:1;font-weight:780}
+h1 b{font-size:12px;letter-spacing:2px;border:2px solid var(--accent);color:var(--accent);padding:2px 4px;border-radius:4px;vertical-align:middle;margin-left:7px}
+.top p{font:12px var(--mono);color:#c3c6cc;margin-top:7px}
+button,select{background:#26292e;color:var(--paper);border:1px solid #575d62;border-radius:6px;min-height:32px;padding:5px 10px;cursor:pointer;font:600 13px system-ui,sans-serif;max-width:100%}
+button{box-shadow:0 2px 0 #111417,inset 0 1px #ffffff0b}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button:active,.pads .lit{background:var(--accent);color:#161719;transform:translateY(1px)}
+#panic{color:#ffb599;border-color:#a66d54}
+#panic:active{color:#121414}
+.rack{margin:20px 0 14px;display:grid;grid-template-columns:1fr 1.12fr 1fr 1fr;gap:2px;border-radius:10px;background:#505359;overflow:hidden}
+.rack section{padding:15px 18px;background:linear-gradient(155deg,#26292e,#1a1c20);display:flex;flex-direction:column;gap:9px}
+h2{font-size:18px;letter-spacing:.08em;border-bottom:1px solid #55595c;padding-bottom:7px;margin-bottom:3px}
+h2 span{font:12px var(--mono);letter-spacing:0;color:#adb5bb}
+label{font:12px var(--mono);text-transform:uppercase;color:#cdd2d5}
+.rack select{width:58%;font-size:13px}
+.knobs{justify-content:space-evenly;margin-top:auto;padding:8px 0 0}
+.knobs label{flex-direction:column;gap:6px;font-weight:600;flex:1}
+.knobs output{color:var(--mint);font-size:12px;white-space:nowrap;text-transform:none}
+.dial{position:relative;display:block;--d:65px;width:var(--d);height:var(--d);border-radius:50%;background:conic-gradient(from 220deg,var(--mint) var(--sweep),#555a60 var(--sweep) 280deg,transparent 280deg)}
+.dial:before,.dial:after{content:"";position:absolute}
+.dial:before{inset:5px;border-radius:50%;background:radial-gradient(at 38% 25%,#62656a,#303236 55%,#16181c 73%);border:2px solid #0c0e11;box-shadow:inset 0 2px 1px #ffffff4a,0 5px 6px #0008}
+.dial:after{top:13%;left:calc(50% - 2px);height:29%;width:4px;background:#fffbe8;border-radius:3px;transform:rotate(calc(var(--sweep) - 140deg));transform-origin:50% 127%;pointer-events:none}
+.dial input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:ns-resize;touch-action:none}
+.dial:focus-within{outline:2px solid white;outline-offset:3px}
+.rack .vcf{color:var(--ink);background:linear-gradient(140deg,#ece9dd,#b6b7b5)}
+.vcf h2 span,.vcf label,.vcf output{color:#292b2e}
+.vcf .knobs{margin:auto 0}
+.vcf .dial{--d:89px;--mint:#d65327}
+.vcf .dial:before{background:radial-gradient(at 38% 25%,#ffab78,#ea693b 64%,#a63410 74%);border-color:#a23f1d}
+.slider{display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;gap:9px;align-items:center;height:32px}
+.slider input{width:100%;min-width:0;accent-color:#a43813}
+.screen{border:1px solid #50575a;background:#0d1a19;box-shadow:inset 0 3px 6px #05080b;border-radius:6px;color:var(--mint);padding:5px 9px}
+.screen div{font:12px var(--mono)}
+#scope{display:block;width:100%;height:49px;background:repeating-linear-gradient(90deg,#5bafa919 0 1px,transparent 1px 23px)}
+.strip{margin:8px 0 12px}
+#range{color:#d9dcde;font:13px var(--mono);margin-right:auto}
+.pads button{background:#181a1e;border-top:3px solid #ed744b;padding:6px 15px}
+.pads button:active,.pads .lit{background:#ff9e74;color:#161719}
+kbd{font:12px var(--mono);color:#b2b9bf}
+#keys{position:relative;height:132px;background:#121418;border:5px solid #17191a;border-radius:8px;box-shadow:0 1px #ffffff4d;touch-action:none;cursor:crosshair;user-select:none}
+#keys button{position:absolute;bottom:0;width:9.09%;height:100%;border-radius:2px 2px 5px 5px;color:#33373b;background:linear-gradient(#bdbbb1,#f9f5e9 20%,#dfdace);border:1px solid #242a2b;box-shadow:inset 0 -4px #aaa69c;pointer-events:none;padding:0 0 8px;display:flex;align-items:flex-end;justify-content:center;gap:7px}
+#keys button.black{height:61%;top:0;width:5.6%;color:#f6f3eb;z-index:1;background:linear-gradient(90deg,#17191c,#333638 24%,#272829 86%,#101113);box-shadow:inset 0 -6px #15171a,0 3px 4px #0005}
+#keys button.lit{background:#ff895f;color:#17191c;box-shadow:inset 0 -3px #b64f29}
+#keys button:focus-visible{outline-offset:-4px;outline-color:#0b9397}
+.tips{font:12px var(--mono);margin-top:12px;color:#d0d2d5}
+.routing{margin:25px 2px 15px;justify-content:flex-start}
+#enable{background:var(--mint);color:var(--ink);border:0}
+#input{max-width:min(310px,100%)}
+#status{font-size:13px;color:#c5cdd3;flex:1 1 220px}
+details{padding:13px 2px;border-top:1px solid #3a4044;color:#c6ced3}
+summary{cursor:pointer}
+details p{max-width:83ch;margin:12px 0;line-height:1.6}
+@media(max-width:960px){.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.rack section{padding:12px}.shell{padding:14px}.top{gap:15px}.knobs{gap:5px}.vcf .dial{--d:78px}.rack select{max-width:165px}}
+@media(max-width:520px){.rack section{gap:6px;padding:9px 7px}.dial,.vcf .dial{--d:54px}label,.knobs output,h2 span{font-size:11px}.rack select{padding:3px;font-size:12px;min-height:28px;min-width:0;width:58%}.rack label{gap:2px;flex-wrap:wrap}.shell{padding:8px;border-radius:12px}.identity{font-size:12px}.toolbar{gap:6px}.toolbar button,.toolbar select{padding:5px}.top{padding:7px}.rack{margin:12px 0}.top p,#range{font-size:11px}#keys{height:101px}#keys button{font-size:11px}.tips{font-size:11px}.pads{width:100%}.pads button{flex:1;padding:6px}.screen{padding:3px 5px}#scope{height:36px}h2{font-size:15px}header{margin-bottom:12px}nav{gap:6px}a{font-size:12px;margin:0}.slider{display:grid}}
+
+#compareUnits input{min-width:0;max-width:185px;color:var(--paper)}
+#compareUnits label{min-width:0}
+#compareUnits .routing{margin:12px 0}
+#compareResult{color:var(--mint);font:14px/1.7 var(--mono)}
+@media(min-width:961px) and (max-height:820px){
+ main{padding-top:9px}header{margin-bottom:9px}.shell{padding:12px 18px}
+ .rack{margin:10px 0}.rack section,.bass .rack section{gap:4px;padding:8px 14px}
+ .dial,.bass .dial{--d:46px}.vcf .dial,.bass .vcf .dial{--d:72px}
+ .bass .osc .dial{--d:42px}.bass #keys,#keys{height:94px}
+ .routing{margin:14px 0 10px}.tips{margin-top:7px}
+}
+
+.bass{--accent:#fc694e;--mint:#ffd184;--paper:#f6f0e5;background:radial-gradient(ellipse at 50% 0,#413834,#100f12 76%)}
+.bass .shell{background:linear-gradient(125deg,#4b4543,#28282c 63%,#434041);border-color:#726762}
+.bass .rack{grid-template-columns:1.04fr 1.08fr 1fr 1fr}
+.bass .rack section{gap:6px;padding:12px 15px}
+.bass .dial{--d:56px}
+.bass .vcf .dial{--d:88px}
+.bass .vcf{background:linear-gradient(120deg,#f3e8cd,#c6b69a)}
+.bass .vcf .knobs{margin:auto 0}
+.bass .osc{display:flex;align-items:center;justify-content:space-between;gap:7px;flex:1;border-bottom:1px solid #474349}
+.bass .osc:last-child{border-bottom:none}
+.bass .osc>label{color:var(--mint);font-weight:700;flex:1}
+.bass .osc select{width:100%;min-width:0}
+.bass .osc .knobs{padding:2px 0;width:70px}
+.bass .osc .dial{--d:50px}
+.bass .osc .knobs label{font-size:0;gap:1px}
+.bass .knobs{padding-top:2px}
+.bass .knobs label{gap:3px}
+.bass .rack h2{font-size:16px}
+.bass .screen{color:#9eedd4}
+.bass .pads button{border-color:#ff7458;background:#442729;color:#ffb68d;min-width:72px}
+.bass .pads button[aria-pressed=true]{border-color:#777;background:#1d1b20;color:#c5beb8;text-decoration:line-through}
+.bass #keys{height:120px}
+.bass .vcf .slider{grid-template-columns:6ch minmax(20px,1fr) 4ch}
+@media(max-width:960px){.bass .rack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){
+ .bass .rack{grid-template-columns:repeat(2,minmax(0,1fr))}.bass .rack section{padding:9px 6px;gap:7px}
+ .bass .osc{gap:1px}.bass .osc>label{min-width:0;flex-direction:column}.bass .osc .knobs{width:55px}
+ .bass .osc .dial{--d:44px}.bass .dial,.bass .vcf .dial{--d:47px}
+ .bass .knobs label{font-size:10px}.bass .rack h2 span{font-size:10px}
+ .bass .vcf .slider{grid-template-columns:auto 4ch;height:auto}.bass .slider input{grid-column:1/-1;grid-row:2}
+ .bass .pads button{padding:4px}.bass .rack select{font-size:11px;padding:2px}
+ .bass .rack .knobs{gap:1px}.bass h1{font-size:29px}
+}
+</style>
+</head>
+<body class="bass">
+<main>
+<header>
+  <div class="identity"><svg width="30" height="28" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL</div>
+  <nav><a href="solo.html" target="_blank" rel="noopener">MONOTRIBE Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
+</header>
+<section class="shell" aria-label="Instrument">
+  <div class="top">
+    <div><h1>volca bass <b>SOLO</b></h1><p>Three oscillators &nbsp; / &nbsp; Bass synthesizer</p></div>
+    <div class="toolbar">
+      <label class="patch">Patch <select id="preset" aria-label="Patch"></select></label>
+      <button id="openPatch">Open</button><input hidden type="file" id="file" accept=".json">
+      <button id="savePatch">Save</button>
+      <button id="panic" title="Release all voices (Esc)">Panic</button>
+    </div>
+  </div>
+  <div class="rack">
+    <section class="bank"><h2>VCO <span>Mix / tune</span></h2>
+      <div class="osc"><label>01<select aria-label="Oscillator 1" id="wave1"></select></label><div class="knobs" data-knobs="pitch1"></div></div>
+      <div class="osc"><label>02<select aria-label="Oscillator 2" id="wave2"></select></label><div class="knobs" data-knobs="pitch2"></div></div>
+      <div class="osc"><label>03<select aria-label="Oscillator 3" id="wave3"></select></label><div class="knobs" data-knobs="pitch3"></div></div>
+    </section>
+    <section class="vcf"><h2>VCF <span>12 dB / oct</span></h2>
+      <div class="knobs" data-knobs="cutoff,peak"></div>
+      <label class="slider">EG int<input type="range" id="amount" min="0" max="100"><output for="amount"></output></label>
+      <label class="slider">Drive<input type="range" id="drive" min="0" max="100"><output for="drive"></output></label>
+    </section>
+    <section><h2>LFO <span>Modulation</span></h2>
+      <label>Wave<select id="mod"></select></label>
+      <label>Target<select id="target"></select></label>
+      <div class="knobs" data-knobs="rate,depth"></div>
+      <h2>EG <span>Contour</span></h2>
+      <label>Sustain<select id="sustain"></select></label>
+      <div class="knobs" data-knobs="attack,decay"></div>
+    </section>
+    <section><h2>VCA <span>Output</span></h2>
+      <div class="screen"><canvas id="scope" width="460" height="108" aria-label="Live voice waveform"></canvas>
+      <div><span id="power">STANDBY</span><strong id="pitch">—</strong></div></div>
+      <label>Control<select id="amp"></select></label>
+      <label>Octave<select id="octave"></select></label>
+      <div class="knobs" data-knobs="glide,level"></div>
+    </section>
+
+  </div>
+  <div class="playing">
+    <div class="strip">
+      <label>Ribbon<select id="ribbon"></select></label>
+      <span id="range"></span>
+      <div class="pads" aria-label="Oscillator mute controls"><button id="mute1" aria-pressed="false">VCO 1</button><button id="mute2" aria-pressed="false">VCO 2</button><button id="mute3" aria-pressed="false">VCO 3</button></div>
+
+    </div>
+    <div id="keys" role="group" aria-label="Ribbon keyboard. Drag to slide."></div>
+    <div class="tips"><span>Press a key or slide across the ribbon</span><span>Octave <kbd>Z</kbd> <kbd>X</kbd> &nbsp; · &nbsp; Panic <kbd>Esc</kbd></span></div>
+  </div>
+</section>
+<div class="routing">
+  <button id="enable">Enable MIDI</button>
+  <select id="input" disabled aria-label="MIDI input"><option>No input</option></select>
+  <label>Channel <select id="channel"></select></label>
+  <span id="status" role="status">Play with the keyboard, mouse or touch. No MIDI input selected.</span>
+</div>
+<details><summary>Playing guide &amp; MIDI assignments</summary>
+<p>Start at low volume. Hold A, press S, then release S. The latest key wins. Slide above zero connects overlapping notes without retriggering the envelope or LFO. Set Slide to zero for a fresh attack on each press. Narrow and Wide use continuous touch pitch.</p>
+<p>Choose a saw or square for each oscillator. Press 1, 2 or 3 to mute or restore it. Tune in cents with the arrow keys or drag a dial. Hold Shift for small changes. Double-click a dial to restore its default. One octave equals 1,200 cents.</p>
+<p>Try Acid slide and vary Peak and EG int. The envelope always shapes the filter. To hear its effect on volume, choose EG in the VCA section. With Sustain on, the envelope stays up until release.</p>
+<p>Choose Enable MIDI, an input and any channel. At 16′, MIDI uses concert pitch. Pitch bend spans ±2 semitones. Use CC 5 for slide, 11 for level, 40 for octave, 41 and 42 for LFO rate and depth, 43–45 for oscillator tuning, 46 and 47 for attack and decay, and 48 for filter envelope amount. Hold notes until Note Off. Sequencer gate length (49) has no effect here.</p>
+<p>Additional Solo controls include CC 1 for depth, 7 for level, 64 for pedal, 71 for peak and 74 for cutoff. Nothing is sent to a device. Use Chrome or Edge on HTTPS for Web MIDI. Save and open Bass patches here. No controller details or held notes are saved.</p>
+
+</details>
+
+</main>
+
+<script>// Shared key ownership for the standalone instruments.
+'use strict'
+globalThis.SoloKeys=(()=>{
+  // Most recently pressed wins. Moving a ribbon or releasing to a held key
+  // preserves the envelope. Note-off and damper messages own only MIDI keys.
+  function keys(emit,hit,control,{mapping,drums=true,transpose=()=>0,convert=(id,v)=>Math.round(v*100/127)}={}){
+    const stack=new Map()
+    let pedal=false,bend=0
+    const current=()=>Array.from(stack.values()).at(-1)
+    const sound=(trigger=false)=>{
+      const row=current()
+      emit(row?{note:row.pitch+(row.midi?bend+transpose():0),velocity:row.velocity,trigger}:{off:true})
+    }
+    function down(id,pitch,velocity=100,midi=false){
+      stack.delete(id)
+      stack.set(id,{pitch,velocity,midi,pressed:true})
+      sound(true)
+    }
+    function up(id){
+      const old=stack.get(id)
+      if(!old)return
+      if(pedal&&old.midi){old.pressed=false;return}
+      const active=old===current()
+      stack.delete(id)
+      if(active)sound()
+    }
+    function move(id,pitch){
+      const item=stack.get(id)
+      if(item){item.pitch=pitch;if(item===current())sound()}
+    }
+    function clear(){
+      stack.clear();pedal=false;bend=0;emit({panic:true})
+    }
+    function midi(data,channel){
+      if(data.length===1&&data[0]===255)return clear()
+      if(data.length!==3)return
+      const [status,key,value]=data,ch=(status&15)+1,type=status>>4,id='m'+key
+      if(![key,value].every(n=>Number.isInteger(n)&&n>=0&&n<=127))return
+      if(drums&&ch===10){
+        const part={36:'kick',38:'snare',42:'hat'}[key]
+        if(part&&type===9&&value)hit(part,value)
+        if(type===11&&[120,123].includes(key))clear()
+        return
+      }
+      if(ch!==channel)return
+      if(type===9&&value)down(id,key,value,true)
+      else if(type===8||type===9)up(id)
+      else if(type===14){bend=2*((value*128+key)-8192)/8192;if(current()?.midi)sound()}
+      else if(type===11){
+        if(key===120||key===123)return clear()
+        if(key===64||key===121){
+          pedal=key===64&&value>=64
+          if(key===121)bend=0
+          if(!pedal){
+            for(const [k,n] of stack)if(!n.pressed)stack.delete(k)
+            sound()
+          }
+        }else if(mapping[key]){
+          control(mapping[key],convert(mapping[key],value))
+          if(mapping[key]==='octave'&&current()?.midi)sound()
+        }
+      }
+    }
+    return {down,move,up,midi,clear}
+  }
+  return keys
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloKeys
+</script>
+<script>// External MIDI clock follower. Receiving timing never requires a MIDI output.
+'use strict'
+globalThis.TribeClock = (() => {
+  const timeout = 250
+
+  // Only capture reads these times. Never move a clock, monitor or send
+  // because an incoming message has a calibration offset. A timestamp must
+  // be on the page's monotonic clock and within the clock-loss window.
+  function inputTime(stamp,received){
+    return Number.isFinite(stamp)&&stamp>=0&&stamp<=received+1&&received-stamp<timeout?
+      stamp:received
+  }
+  function inputStep(step,pulseStamp,bpm,time,offset){
+    // Raw receipt can advance at most one external pulse. The signed edit
+    // belongs to the recording and may cover more than one pulse.
+    const rate=bpm/15000
+    return step+Math.min(1/6,(time-pulseStamp)*rate)+offset*rate
+  }
+
+  // Median slope over a short rolling history. The longer spans reduce
+  // timestamp quantization. One jittery arrival affects only a few slopes.
+  function estimate(times, previous) {
+    // A browser may stamp a batch of pulses with one time. Preserve every
+    // pulse for phase, and wait for time to advance before changing speed.
+    if (times.at(-1)===times.at(-2)) return previous
+    if (times.length<3) return null
+    const periods=[]
+    for (let i=1;i<times.length;i++)
+      for (let j=0;j<i;j++) periods.push((times[i]-times[j])/(i-j))
+    periods.sort((a,b)=>a-b)
+    const mid=periods.length>>1
+    const ms=periods.length%2 ? periods[mid] : (periods[mid-1]+periods[mid])/2
+    if (!(ms>0)) return previous
+    return Math.min(240,Math.max(40,Math.round(100*60000/(24*ms))/100))
+  }
+
+  function create({event,ports}, browser=globalThis) {
+    let running=false, pulse=0, bpm=null, watchdog=null
+    let lastReceipt, lastStamp
+    const times=[]
+    const now=()=>browser.performance.now()
+    function emit(type,time,tick=pulse) {
+      event({type,time,bpm,position:tick/6})
+    }
+    function resetTempo() {
+      times.length=0
+      bpm=null
+    }
+    function halt(type,time=now()) {
+      running=false
+      browser.clearTimeout(watchdog)
+      if (type==='loss') resetTempo()
+      emit(type,time)
+    }
+    function pause() {
+      if (running) halt('pause')
+    }
+    function watch(time) {
+      lastStamp=time
+      lastReceipt=now()
+      browser.clearTimeout(watchdog)
+      watchdog=browser.setTimeout(()=>halt('loss'),timeout)
+    }
+    function receive(message) {
+      const {data,timeStamp}=message
+      if (!data?.length) return
+      const time=Number.isFinite(timeStamp) && timeStamp>=0 ? timeStamp : now()
+      // A delayed task queue may deliver a new pulse before a due watchdog.
+      if (running && (time-lastStamp>=timeout || now()-lastReceipt>=timeout))
+        halt('loss')
+      if (data.length===3 && data[0]===0xf2 && !running) {
+        if ([data[1],data[2]].every(b=>Number.isInteger(b) && b>=0 && b<128)) {
+          pulse=6*(data[1]+128*data[2])
+          emit('locate',time)
+        }
+        return
+      }
+      if (data.length!==1) return
+      switch (data[0]) {
+        case 0xfa: // Start and Continue arm the *next* clock as the downbeat.
+        case 0xfb:
+          if (running) break
+          if (data[0]===0xfa) pulse=0
+          if (time-times.at(-1)>=timeout) resetTempo()
+          running=true
+          watch(time)
+          emit(data[0]===0xfa?'start':'continue',time)
+          break
+        case 0xfc:
+          if (running) halt('stop',time)
+          break
+        case 0xff:
+          pulse=0
+          resetTempo()
+          halt('stop',time)
+          break
+        case 0xf8:
+          // A sender may keep clocking while stopped. Follow tempo without
+          // advancing song position or restarting after a lost clock.
+          if (time-times.at(-1)>=timeout || time<times.at(-1)) resetTempo()
+          times.push(time)
+          if (times.length>13) times.shift()
+          bpm=estimate(times,bpm)
+          if (running) {
+            watch(time)
+            emit('tick',time,pulse++)
+          }
+          break
+      }
+    }
+
+    const link=device('input',{ports,receive,detach(lost) {
+      if (lost) halt('disconnect')
+      else pause()
+      pulse=0
+      resetTempo()
+    }},browser)
+    return {
+      enable:link.enable,select:link.select,pause,close:link.close,
+      get selected(){return link.selected},
+      get enabled(){return link.enabled},
+      get running(){return running}
+    }
+  }
+
+  // Clock and notes may refer to the same MIDIAccess or input. Don't replace
+  // another subscriber, or close its port when leaving one mode.
+  const owners=new WeakMap(), listeners=new WeakMap()
+  function listen(target,type,fn) {
+    if (target.addEventListener) {
+      target.addEventListener(type,fn)
+      return ()=>target.removeEventListener(type,fn)
+    }
+    // Minimal MIDI shims may only implement onstatechange/onmidimessage.
+    const key='on'+type
+    if (!listeners.has(target)) {
+      const handlers=new Set()
+      listeners.set(target,handlers)
+      target[key]=message=>{for (const handler of handlers) handler(message)}
+    }
+    const handlers=listeners.get(target)
+    handlers.add(fn)
+    return ()=>{
+      handlers.delete(fn)
+      if (!handlers.size) {
+        target[key]=null
+        listeners.delete(target)
+      }
+    }
+  }
+  function device(type,{ports,receive,detach:notify},browser=globalThis) {
+    let access=null, active=null, opening=null, version=0, unwatch, unsubscribe
+    let lostRoute=null, unlisten
+    const same=(p,saved)=>p.id===saved.id&&p.name===saved.name&&p.manufacturer===saved.manufacturer
+    const available=p=>p.connection!=='closed'&&p.connection!=='pending'
+    const collection=()=>type==='input'?access?.inputs:access?.outputs
+    function list() {
+      const choices=[]
+      if (access) for (const port of collection().values()) {
+        if (port.state!=='disconnected')
+          choices.push({id:port.id,name:port.name||(type==='input'?'Input ':'Output ')+(choices.length+1)})
+      }
+      // Identity is a hint, never permission to open a new device.
+      const candidate=lostRoute&&collection()?.get(lostRoute.id)
+      if(candidate&&lostRoute.name&&same(candidate,lostRoute)&&
+         choices.filter(p=>p.name===lostRoute.name).length===1){
+        const choice=choices.find(p=>p.id===candidate.id)
+        if(choice)choice.returned=true
+      }
+      ports(choices)
+    }
+    function release(port) {
+      if (owners.has(port)) return
+      if (type==='input' && !port.addEventListener) port.onmidimessage=null
+      try { port.close()?.catch(()=>{}) } catch {}
+    }
+    function detach(lost=false) {
+      const port=active||opening
+      active=opening=null
+      unlisten?.()
+      unlisten=null
+      unsubscribe?.()
+      unsubscribe=null
+      if (!port) return
+      let queue
+      if(lost){
+        lostRoute={id:port.id,name:port.name,manufacturer:port.manufacturer}
+        // Pending output can return with timed messages still waiting.
+        if(type==='output'){
+          queue='unavailable'
+          try{
+            if(typeof port.clear==='function'){port.clear();queue='requested'}
+          }catch{queue='failed'}
+        }
+      }
+      notify(lost,port,queue)
+      const remaining=owners.get(port)-1
+      if (remaining) owners.set(port,remaining)
+      else {
+        owners.delete(port)
+        release(port)
+      }
+    }
+    function present(port) {
+      return port.state!=='disconnected' && collection()?.get(port.id)===port
+    }
+    function refresh() {
+      const port=active||opening
+      if (port && (!present(port) || active&&!available(active))) {
+        ++version
+        detach(true)
+      }
+      list()
+    }
+    async function enable() {
+      if (access) {list();return true}
+      if (!browser.navigator?.requestMIDIAccess)
+        throw Error('Web MIDI is unavailable. Try Chrome or Edge over HTTPS.')
+      const ticket=++version
+      let grant
+      try {
+        grant=await browser.navigator.requestMIDIAccess({sysex:false,software:true})
+      } catch {
+        if (ticket!==version) return false
+        throw Error('MIDI '+type+' permission is unavailable. Check browser permissions.')
+      }
+      if (ticket!==version) return false
+      access=grant
+      unwatch=listen(grant,'statechange',()=>{if(access===grant) refresh()})
+      list()
+      return true
+    }
+    async function select(id) {
+      const ticket=++version
+      detach()
+      lostRoute=null
+      if (id==='') return true
+      const port=collection()?.get(id)
+      if (!port || !present(port)) throw Error('Choose an available MIDI '+type+'.')
+      opening=port
+      if(port.addEventListener)unlisten=listen(port,'statechange',()=>{
+        if(ticket===version)refresh()
+      })
+      owners.set(port,(owners.get(port)||0)+1)
+      try {
+        await port.open()
+      } catch {
+        if (ticket!==version) return false
+        detach()
+        throw Error('Could not open this MIDI '+type+'.')
+      }
+      // Permission and port opening can outlive a cancelled selection.
+      if (ticket!==version) {
+        release(port)
+        return false
+      }
+      if (!present(port) || !available(port)) {
+        detach(true)
+        list()
+        throw Error('MIDI '+type+' disconnected. Please select it again.')
+      }
+      active=port
+      opening=null
+      if (receive) unsubscribe=listen(port,'midimessage',message=>{
+        if (ticket!==version || active!==port) return
+        if (!present(port) || !available(port)) return refresh()
+        receive(message)
+      })
+      return true
+    }
+    function close() {
+      ++version
+      unwatch?.()
+      unwatch=null
+      access=null
+      lostRoute=null
+      detach()
+      list()
+    }
+    return {
+      enable,select,close,present,
+      check(){if(active&&(!present(active)||!available(active)))refresh();return !!active},
+      get port(){return active},
+      get pending(){return active||opening},
+      get selected(){return active?.id||''},
+      get enabled(){return !!access},
+    }
+  }
+  return {create,device,inputTime,inputStep,timeout}
+})()
+if (typeof module==='object' && module.exports) module.exports=globalThis.TribeClock
+</script>
+<script>// Original, monophonic three-oscillator instrument. No sequencer or device I/O.
+'use strict'
+globalThis.BassVoice=(()=>{
+  const defaults={wave1:'saw',wave2:'saw',wave3:'square',pitch1:0,pitch2:7,pitch3:-1200,
+    octave:16,glide:24,cutoff:56,peak:42,amount:45,drive:25,attack:3,decay:43,
+    sustain:'off',amp:'gate',mod:'triangle',target:'filter',rate:35,depth:0,level:58,ribbon:'key'}
+  const waves=['saw','square','off']
+  const menus={wave1:waves,wave2:waves,wave3:waves,octave:[64,32,16,8,4,2],
+    sustain:['off','on'],amp:['gate','eg'],mod:['triangle','square'],
+    target:['filter','pitch','amp','filter + pitch','filter + amp','pitch + amp','all'],
+    ribbon:['key','narrow','wide']}
+  const labels={level:'Volume',amount:'EG int',attack:'Attack',decay:'Decay / rel',glide:'Slide'}
+  const bounds={pitch1:[-1200,1200],pitch2:[-1200,1200],pitch3:[-1200,1200]}
+  const patches={
+    'Copper stack':{},
+    'Round sub':{wave1:'square',wave2:'off',pitch3:0,cutoff:39,peak:15,amp:'eg',sustain:'on',amount:12},
+    'Acid slide':{wave2:'off',wave3:'off',cutoff:37,peak:86,amount:72,drive:59,glide:46,decay:37},
+    'Open fifth':{pitch2:702,pitch3:-1200,cutoff:64,peak:24,attack:11,amp:'eg',sustain:'on'},
+    'Pulse motor':{wave1:'square',wave2:'square',pitch2:-9,mod:'square',depth:58,rate:64,target:'filter + amp',peak:54},
+    'Glass wire':{pitch2:1200,pitch3:4,amp:'eg',cutoff:46,attack:6,decay:38,peak:65,amount:62}
+  }
+  // CC49 is a sequencer gate length. Solo gates follow Note Off.
+  const mapping={5:'glide',11:'level',40:'octave',41:'rate',42:'depth',43:'pitch1',44:'pitch2',45:'pitch3',
+    46:'attack',47:'decay',48:'amount',1:'depth',7:'level',71:'peak',74:'cutoff'}
+  function convert(key,v){
+    if(key==='octave')return menus.octave[Math.floor(v*menus.octave.length/128)]
+    if(Object.hasOwn(bounds,key)){
+      const x=(v-64)/(v<64?64:63)
+      return Math.round(1200*x*Math.abs(x))
+    }
+    return Math.round(v*100/127)
+  }
+  const keyFactory=typeof module==='object'?require('../monotribe/solo_keys'):globalThis.SoloKeys
+  const keys=(emit,hit,control,patch=()=>defaults)=>keyFactory(emit,hit,control,{mapping,convert,drums:false,
+    transpose:()=>12*Math.log2(16/patch().octave)})
+  function validate(p){
+    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==Object.keys(defaults).length||
+      Object.keys(defaults).some(k=>{
+        const v=p[k],[min,max]=bounds[k]??[0,100]
+        return !Object.hasOwn(p,k)||(menus[k]?!menus[k].includes(v):!Number.isInteger(v)||v<min||v>max)
+      }))throw Error('Invalid VOLCA Bass patch.')
+    return {...p}
+  }
+  function read(data){
+    if(data?.format!=='volca-bass-voice/1'||Object.keys(data).length!==2)throw Error('Choose a VOLCA Bass patch.')
+    return validate(data.patch)
+  }
+  const patchFile=patch=>({format:'volca-bass-voice/1',patch})
+  // The common controller displays absolute keyboard pitch. MIDI notes
+  // enter at concert pitch and are transposed by the panel octave relative to 16'.
+  function pitchAt(x,p){
+    x=Math.max(0,Math.min(1,x))
+    const n=(p.ribbon==='wide'?12+102*x:21+12*Math.log2(64/p.octave)+17*x)
+    return p.ribbon==='key'?Math.round(n):n
+  }
+  class Engine{
+    constructor(rate,p){
+      this.rate=rate;this.p=p
+      this.phase=[0,.19,.43];this.tune=[p.pitch1,p.pitch2,p.pitch3]
+      this.low=this.band=this.lfo=this.env=this.gate=this.amp=this.velocity=0
+      this.cut=p.cutoff;this.vol=p.level;this.pitch=this.target=48;this.rising=false
+      this.waves=[p.wave1,p.wave2,p.wave3]
+      this.pitches=[...this.tune]
+    }
+    command(e){
+      if(e.patch){
+        this.p=e.patch
+        this.waves=[this.p.wave1,this.p.wave2,this.p.wave3]
+        this.pitches=[this.p.pitch1,this.p.pitch2,this.p.pitch3]
+      }else if(e.panic){
+        this.low=this.band=this.env=this.gate=this.amp=this.velocity=0
+        this.rising=false
+      }else if(e.off){this.gate=0;this.rising=false}
+      else if(Number.isFinite(e.note)){
+        const slide=this.gate&&this.p.glide>0
+        if(!this.gate)this.pitch=e.note
+        if(!this.gate||e.trigger&&!slide){this.lfo=0;this.rising=true}
+        this.target=e.note;this.gate=1;this.velocity=e.velocity/127
+      }
+    }
+    blep(t,dt){
+      if(t<dt){const x=t/dt;return x+x-x*x-1}
+      if(t>1-dt){const x=(t-1)/dt;return x*x+2*x+1}
+      return 0
+    }
+    render(out){
+      const p=this.p,sr=this.rate
+      if(!this.gate&&this.amp<1e-6&&this.env<1e-6){out.fill(0);return}
+      const modPitch=p.target==='all'||p.target.includes('pitch')
+      const modCut=p.target==='all'||p.target.includes('filter')
+      const modAmp=p.target==='all'||p.target.includes('amp')
+      const speed=.05*800**(p.rate/100)/sr,depth=(p.depth/100)**1.6
+      const slew=t=>1-Math.exp(-1/(sr*t))
+      const glide=slew(.00035+.26*(p.glide/100)**2),edge=slew(.0016),smooth=slew(.005)
+      const attack=1/(sr*(.001+1.45*(p.attack/100)**2)),fall=slew(.012+1.8*(p.decay/100)**2)
+      const damping=1.92-1.84*(p.peak/100)**.7
+      for(let i=0;i<out.length;i++){
+        const l=(p.mod==='triangle'?1-4*Math.abs(this.lfo-.5):this.lfo<.5?1:-1)*depth
+        this.lfo=(this.lfo+speed)%1
+        this.pitch+=glide*(this.target-this.pitch)
+        const hz=440*2**((this.pitch-69+(modPitch?l*12:0))/12)
+        let sum=0
+        for(let j=0;j<3;j++){
+          this.tune[j]+=smooth*(this.pitches[j]-this.tune[j])
+          const dt=Math.min(.44,hz*2**(this.tune[j]/1200)/sr),t=this.phase[j]
+          this.phase[j]=(t+dt)%1
+          if(this.waves[j]==='saw')sum+=2*t-1-this.blep(t,dt)
+          if(this.waves[j]==='square')sum+=(t<.5?1:-1)+this.blep(t,dt)-this.blep((t+.5)%1,dt)
+        }
+        if(this.rising){
+          this.env=Math.min(1,this.env+attack)
+          if(this.env>=1)this.rising=false
+        }else if(!this.gate||p.sustain==='off')this.env*=1-fall
+        this.cut+=smooth*(p.cutoff-this.cut)
+        const freq=35*2**(this.cut*.085+this.env*p.amount*.043+(modCut?l*3:0))
+        const g=Math.tan(Math.PI*Math.min(.42,freq/sr)),x=Math.tanh(sum*(.31+p.drive*.006))
+        const v=(this.band+g*(x-this.low))/(1+g*(g+damping))
+        const low=this.low+g*v
+        this.band=2*v-this.band;this.low=2*low-this.low
+        const gain=(p.amp==='eg'?this.env:this.gate)*this.velocity*(modAmp?1+(l-depth)*.5:1)
+        this.amp+=edge*(gain-this.amp)
+        this.vol+=smooth*(p.level-this.vol)
+        out[i]=Math.tanh(low*1.45)*this.amp*this.vol*.006
+      }
+    }
+  }
+  function worklet(){
+    return Engine.toString()+`
+      class Bass extends AudioWorkletProcessor{
+        constructor(opts){
+          super()
+          this.engine=new Engine(sampleRate,opts.processorOptions)
+          this.port.onmessage=e=>this.engine.command(e.data)
+        }
+        process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
+      }
+      registerProcessor('bass-voice',Bass)`
+  }
+  return {defaults,menus,labels,bounds,patches,mapping,convert,validate,read,pitchAt,keys,Engine,worklet,patchFile}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.BassVoice
+</script>
+<script>'use strict'
+;(()=>{
+  const $=id=>document.getElementById(id),bass=document.body.classList.contains('bass')
+  const V=bass?BassVoice:TribeVoice
+  const status=text=>$('status').textContent=text
+  const name=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
+  const labels={noise:'Noise',glide:'Glide',cutoff:'Cutoff',peak:'Peak',rate:'Rate',depth:'Depth',level:'Synth',drums:'Rhythm',pitch1:'Tune 1',pitch2:'Tune 2',pitch3:'Tune 3',...V.labels}
+  const letters='awsedftgyhujkolp;\'',codes=Array.from(letters,k=>k===';'?'Semicolon':k==="'"?'Quote':'Key'+k.toUpperCase())
+  const notes=[],pads=bass?[]:['kick','snare','hat'],strikes=new Set()
+  const muted=['saw','saw','square']
+  let patch={...V.defaults,...Object.values(V.patches)[0]},ctx,node,meter,pending,epoch=0,active,scopeTimer,ribbon
+  const display=$('scope').getContext('2d'),trace=new Float32Array(1024)
+  if(location.protocol==='file:')$('studioLink').href=/\/docs\/(solo|bass)\.html$/.test(location.pathname)?'index.html':'studio.html'
+  function draw(){
+    display.clearRect(0,0,460,108)
+    if(meter)meter.getFloatTimeDomainData(trace)
+    else trace.fill(0)
+    let start=0
+    while(start<500&&!(trace[start]<0&&trace[start+1]>=0))start++
+    display.beginPath()
+    for(let i=0;i<460;i++)display.lineTo(i,54-Math.max(-52,Math.min(52,trace[i+start]*115)))
+    display.strokeStyle='#81e3bc';display.lineWidth=2;display.stroke()
+    if(meter)scopeTimer=requestAnimationFrame(draw)
+  }
+  draw()
+  function releaseAudio(){
+    ++epoch;pending=null;node?.port.close();node=null
+    meter=null;cancelAnimationFrame(scopeTimer);draw()
+    ctx?.close().catch(()=>{});ctx=null
+    $('power').textContent='STANDBY'
+  }
+  async function movingClock(context,ticket){
+    // An installed worklet and a resolved resume() can still precede the
+    // first render quantum. A complete MIDI gesture can otherwise land at 0.
+    const first=context.currentTime,deadline=performance.now()+4000
+    while(context.currentTime<=first){
+      if(ticket!==epoch)return
+      if(performance.now()>=deadline)throw Error('Audio clock did not start. Select an active audio output and retry.')
+      await new Promise(resolve=>setTimeout(resolve,5))
+    }
+  }
+  function unlock(){
+    if(node){
+      if($('power').textContent==='STARTING')return pending
+      if(ctx.state!=='running')return ctx.resume()
+      return Promise.resolve()
+    }
+    if(pending)return pending
+    const ticket=epoch
+    pending=(async()=>{
+      const context=ctx=new AudioContext({latencyHint:'interactive'})
+      if(!context.audioWorklet)throw Error('Use HTTPS or open the offline file in Chrome or Edge.')
+      const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
+      await Promise.all([context.resume(),context.audioWorklet.addModule(url)])
+      if(epoch!==ticket)return
+      node=new AudioWorkletNode(context,bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
+        outputChannelCount:[1],processorOptions:patch})
+      meter=context.createAnalyser()
+      meter.fftSize=1024
+      node.connect(meter).connect(context.destination)
+      node.onprocessorerror=()=>{panic();releaseAudio();status('Audio stopped. Press a key to restart.')}
+      $('power').textContent='STARTING'
+      await movingClock(context,ticket)
+      if(ticket!==epoch)return
+      $('power').textContent='AUDIO ON'
+      draw()
+    })().catch(e=>{
+      if(epoch===ticket){releaseAudio();panic();status('Audio unavailable. '+e.message)}
+    })
+    return pending
+  }
+  function post(message){
+    if(node&&ctx.state==='running'&&$('power').textContent!=='STARTING')node.port.postMessage(message)
+    else if(!message.off&&!message.panic){
+      const ticket=epoch
+      unlock().then(()=>{if(ticket===epoch&&message===active)node?.port.postMessage({...message,trigger:true})})
+    }
+  }
+  function showNote(e){
+    active=e.note===undefined?null:e
+    $('pitch').textContent=active?name(Math.round(Math.max(0,e.note))):'—'
+    notes.forEach((key,i)=>key.classList.toggle('lit',!!active&&Math.round(e.note)===Math.round(V.pitchAt(i/17,{...patch,ribbon:'key'}))))
+    post(e)
+  }
+  function hit(part,velocity=110){
+    const ticket=epoch
+    unlock().then(()=>{
+      if(!node||ticket!==epoch)return
+      $(part).classList.add('lit')
+      setTimeout(()=>$(part).classList.remove('lit'),120)
+      const voice=TribeAudio.hit(ctx,{drumModel:'analog'},part,Math.round(velocity*patch.drums/100))
+      strikes.add(voice)
+      setTimeout(()=>strikes.delete(voice),3000)
+    })
+  }
+  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()},()=>patch)
+  function toggle(i){
+    const key='wave'+i
+    if(patch[key]==='off')patch[key]=muted[i-1]
+    else {muted[i-1]=patch[key];patch[key]='off'}
+    refresh()
+  }
+  if(bass)for(let i=1;i<=3;i++)$('mute'+i).onclick=()=>toggle(i)
+  function panic(){
+    ribbon=null;keys.clear()
+    for(const voice of strikes)voice.stop()
+    strikes.clear()
+  }
+  $('panic').onclick=()=>{panic();status('All notes released.')}
+  function refresh(){
+    const match=Object.keys(V.patches).find(k=>{
+      const preset={...V.defaults,...V.patches[k]}
+      return Object.keys(preset).every(id=>patch[id]===preset[id])
+    })
+    $('preset').value=match??''
+    for(const [id,value] of Object.entries(patch)){
+      const field=$(id)
+      field.value=value
+      if(V.menus[id])continue
+      const [min,max]=V.bounds?.[id]??[0,100]
+      field.parentElement.style.setProperty('--sweep',((value-min)*280/(max-min))+'deg')
+      const label=id.startsWith('pitch')?(value>0?'+':'')+value+' ct':
+        bass&&id==='rate'?+(.05*800**(value/100)).toPrecision(3)+' Hz':id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
+        id==='cutoff'?Math.round(35*2**(value*.085))+' Hz':value+'%'
+      field.setAttribute('aria-valuetext',label)
+      document.querySelector('output[for="'+id+'"]').textContent=label
+    }
+    if(bass)for(let i=1;i<=3;i++){
+      const button=$('mute'+i),off=patch['wave'+i]==='off'
+      button.setAttribute('aria-pressed',String(off))
+      button.title=(off?'Restore':'Mute')+' oscillator '+i+' ('+i+')'
+    }
+    $('range').textContent=name(V.pitchAt(0,patch))+' — '+name(V.pitchAt(1,patch))
+    $('octave').disabled=patch.ribbon==='wide'
+    for(const [i,k] of notes.entries())k.setAttribute('aria-label',name(Math.round(V.pitchAt(i/17,{...patch,ribbon:'key'})))+' · '+letters[i])
+    node?.port.postMessage({patch})
+  }
+  for(const group of document.querySelectorAll('[data-knobs]')){
+    for(const id of group.dataset.knobs.split(',')){
+      const label=document.createElement('label')
+      label.innerHTML=labels[id]+'<span class="dial"><input id="'+id+'" type="range" min="0" max="100" aria-label="'+labels[id]+'"></span><output for="'+id+'"></output>'
+      group.append(label)
+      const field=$(id)
+      const [min,max]=V.bounds?.[id]??[0,100]
+      field.min=min;field.max=max
+      let drag
+      field.onpointerdown=e=>{
+        e.preventDefault();field.focus({preventScroll:true});field.setPointerCapture(e.pointerId)
+        drag={id:e.pointerId,y:e.clientY,x:e.clientX,value:+field.value}
+      }
+      field.onpointermove=e=>{
+        if(drag?.id!==e.pointerId)return
+        field.value=drag.value+Math.round((drag.y-e.clientY+e.clientX-drag.x)*(e.shiftKey ? (max>100?1:.18) : (max-min)*.0085))
+        field.dispatchEvent(new Event('input'))
+      }
+      field.onlostpointercapture=()=>{drag=null}
+      field.ondblclick=()=>{field.value=V.defaults[id];field.dispatchEvent(new Event('input'))}
+    }
+  }
+  for(const [id,choices] of Object.entries(V.menus))
+    for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='eg'?'EG':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
+  for(const id of Object.keys(patch))$(id).oninput=()=>{
+    patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
+    refresh()
+  }
+  for(const key in V.patches)$('preset').add(new Option(key,key))
+  const custom=new Option('Custom','')
+  custom.disabled=true
+  $('preset').add(custom)
+  $('preset').onchange=()=>{panic();patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
+  $('savePatch').onclick=()=>{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(V.patchFile(patch))],{type:'application/json'}))
+    a.download=bass?'volca-bass.voice.json':'monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  $('openPatch').onclick=()=>$('file').click()
+  $('file').onchange=async e=>{
+    const f=e.target.files[0]
+    e.target.value=''
+    if(!f)return
+    try{
+      if(f.size>16384)throw Error()
+      const next=V.read(JSON.parse(await f.text()))
+      panic();patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
+    }catch{status('Invalid patch. The current sound is unchanged.')}
+  }
+  const strip=$('keys')
+  let whites=0
+  for(const [i,letter] of Array.from(letters).entries()){
+    const k=document.createElement('button'),black=[1,3,6,8,10].includes((9+i)%12)
+    k.classList.toggle('black',black)
+    k.style.left=(whites*100/11-(black?2.8:0))+'%'
+    if(!black)whites++
+    k.textContent=letter.toUpperCase()
+    k.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press(i)}}
+    k.onkeyup=k.onblur=()=>keys.up('key'+i)
+    k.onclick=e=>{if(!e.detail){press(i);setTimeout(()=>keys.up('key'+i),240)}}
+    strip.append(k);notes.push(k)
+  }
+  function press(i){keys.down('key'+i,V.pitchAt(i/17,{...patch,ribbon:'key'}))}
+  function position(e){
+    const rect=strip.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width
+    if(patch.ribbon!=='key')return V.pitchAt(x,patch)
+    const target=notes.slice().sort((a,b)=>b.classList.contains('black')-a.classList.contains('black')).find(k=>{
+      const r=k.getBoundingClientRect()
+      return r.left<=e.clientX&&e.clientX<r.right&&e.clientY<=r.bottom
+    })
+    return V.pitchAt(target?notes.indexOf(target)/17:x,patch)
+  }
+  strip.onpointerdown=e=>{
+    if(ribbon!=null)return
+    e.preventDefault();strip.setPointerCapture(e.pointerId);ribbon=e.pointerId;keys.down('strip',position(e))
+  }
+  strip.onpointermove=e=>{if(ribbon===e.pointerId)keys.move('strip',position(e))}
+  strip.onpointercancel=strip.onpointerup=strip.onlostpointercapture=e=>{
+    if(ribbon===e.pointerId){keys.up('strip');ribbon=null}
+  }
+  for(const part of pads)$(part).onclick=()=>hit(part)
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Escape')return panic()
+    if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+    const i=codes.indexOf(e.code)
+    if(i!==-1){e.preventDefault();press(i)}
+    if(['KeyZ','KeyX'].includes(e.code)&&!$('octave').disabled){
+      const f=$('octave')
+      f.selectedIndex=Math.max(0,Math.min(f.options.length-1,f.selectedIndex+(e.code==='KeyX'?1:-1)))
+      f.dispatchEvent(new Event('input'))
+    }
+    if(/^Digit[123]$/.test(e.code))bass?toggle(+e.code.at(-1)):hit(pads[+e.code.at(-1)-1])
+  })
+  document.addEventListener('keyup',e=>keys.up('key'+codes.indexOf(e.code)))
+  const input=$('input'),enable=$('enable'),channel=$('channel')
+  let connecting=false,attempt=0
+  for(let c=1;c<=16;c++)if(bass||c!==10)channel.add(new Option(String(c),c))
+  channel.onchange=panic
+  const link=TribeClock.device('input',{
+    ports:list=>{
+      input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
+      // The port list may arrive before the worklet is installed. Do not
+      // accept a route until both are ready or overwrite a completed selection.
+      input.disabled=connecting||!link.enabled
+      input.value=link.pending?.id||''
+    },
+    receive:e=>keys.midi(e.data,+channel.value),
+    detach:lost=>{panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
+  })
+  function close(){
+    ++attempt
+    connecting=false;link.close();panic();enable.textContent='Enable MIDI'
+  }
+  enable.onclick=async()=>{
+    if(connecting||link.enabled){close();status('MIDI disabled.');return}
+    const ticket=++attempt
+    connecting=true;enable.textContent='Cancel'
+    try{
+      const audio=unlock()
+      if(!await link.enable())return
+      await audio
+      if(ticket!==attempt||!link.enabled)return
+      if(!node)throw Error('Check your audio device.')
+      // The user may be enabling MIDI on an existing, resumed context.
+      await movingClock(ctx,epoch)
+      if(ticket!==attempt||!link.enabled)return
+      connecting=false;input.disabled=false;enable.textContent='Disable MIDI'
+      status(input.options.length>1?(bass?'Select a MIDI input.':'Select an input. Channel 10 plays the drums.'):'No MIDI input detected. Connect a keyboard.')
+    }catch(e){if(ticket===attempt){close();status(e.message)}}
+  }
+  input.onchange=async()=>{
+    const id=input.value
+    try{
+      if(!await link.select(id))return
+      status(id?(bass?'MIDI ready. Bass on the selected channel.':'MIDI ready. Synth on the selected channel and drums on 10.'):'No MIDI input selected.')
+    }catch(e){status(e.message)}
+    input.value=link.selected
+  }
+  window.addEventListener('blur',panic)
+  function disarm(){close();releaseAudio();status('Audio stopped. Reselect MIDI or play a key to resume.')}
+  window.addEventListener('pagehide',disarm)
+  document.addEventListener('freeze',disarm)
+  refresh()
+})()
+</script>
+
+</body>
+</html>

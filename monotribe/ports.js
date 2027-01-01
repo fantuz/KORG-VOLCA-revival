@@ -821,7 +821,11 @@ globalThis.TribePorts=(()=>{
           jitter?.select(false,[])
           const disconnected=lost&&type==='output'
           const risk=disconnected&&playback?.releaseCounts()
-          if(disconnected)safety.lost(port.id)
+          if(disconnected){
+            safety.lost(port.id)
+            const warning=$('receiverWarning')
+            if(warning)warning.hidden=false
+          }
           silence(disconnected,queue)
           calibration.select(null,lost)
           if(type==='input'){
