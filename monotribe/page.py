@@ -40,7 +40,7 @@ def instrument(kind="monotribe"):
     if kind == "keys":
         src = src.replace('  <div class="playing">', (root / "capture.html").read_text(encoding="utf-8")
                           + '  <div class="playing">')
-    for name in ("instrument.css", "clock.js", "solo_keys.js", "instrument.js"):
+    for name in ("instrument.css", "clock.js", "midi_watch.js", "solo_keys.js", "instrument.js"):
         parts[name] = (HERE / name).read_text(encoding="utf-8")
     for name in ("voice.js", "rack.html", "playing.html", "pads.html"):
         parts[name] = (root / name).read_text(encoding="utf-8")

@@ -91,6 +91,8 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
  .routing{margin:14px 0 10px}.tips{margin-top:7px}
 }
 
+#midiWatch{padding:.6rem 1rem;color:#92e6cf;background:#111e27;font:600 .86rem/1.5 ui-monospace,monospace;border-left:3px solid #54b79d;overflow-wrap:anywhere}
+
 .beats{--mint:#8fe0c2;--accent:#ff8960;background:radial-gradient(ellipse at 44% -30%,#384047,#0e1012 78%)}
 .beats .shell{background:linear-gradient(130deg,#373a40,#21242a 60%,#32353a)}
 .beats .rack{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -188,6 +190,7 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
   <label>Channel <select id="channel"></select></label>
   <span id="status" role="status">Tap a pad or press A to ; for drums. No MIDI input selected.</span>
 </div>
+<div id="midiWatch" hidden></div>
 <details><summary>Playing guide &amp; MIDI assignments</summary>
 <p>Play from the home row or touch several pads. The labels show MIDI note numbers. Closed and open hats choke each other. Adjust each level above its pad. Select the M button to mute a part. Esc clears every tail and repeat.</p>
 <p>Drag dials up or sideways. Hold Shift for finer control and double-click to reset. Depth adds up to five repeats per hit. Time runs from 38 to 338 ms. The orange sample section controls the speed of four original generated sounds. Kits store sound settings and levels. Mutes and MIDI ports stay local.</p>
@@ -198,6 +201,40 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
 </main>
 
 <script></script>
+<script>// Passive input monitor. Keep notes and controllers separate so clock ticks,
+// note releases and dense sweeps cannot bury the last knob movement.
+'use strict'
+globalThis.MidiWatch=function(output,targets,channel,tribe=false){
+  const names={rate:'LFO rate',depth:'LFO depth',filterLfo:'LFO cutoff',amount:'VCF EG',vcoEG:'VCO EG',
+    glide:'Portamento',pitch1:'Pitch 1',pitch2:'Pitch 2',pitch3:'Pitch 3'}
+  let note='',cc='',frame,clock=false
+  function draw(){
+    if(frame)return
+    frame=requestAnimationFrame(()=>{
+      frame=0
+      output.textContent=[note,cc].filter(Boolean).join('  ·  ')||(clock?'Clock received. Move a knob.':'')
+      output.hidden=!output.textContent
+    })
+  }
+  return {
+    reset(){note=cc='';clock=false;draw()},
+    receive(data,ready=true){
+      const [status,key,value]=data,ch=(status&15)+1,op=status&240
+      if(status===248&&!clock){clock=true;draw();return}
+      if(data.length!==3||![128,144,176].includes(op)||key>127||value>127)return
+      const wrong=+channel.value&&ch!==+channel.value&&!(tribe&&ch===10&&op!==176)
+      const suffix=wrong?' · different channel':!ready?' · audio paused':''
+      const prefix='Ch '+ch+' · '
+      if(op===176){
+        const id=targets[key]
+        const text=id?(names[id]||id[0].toUpperCase()+id.slice(1)):'unmapped'
+        cc=prefix+'CC '+key+' = '+value+(suffix||' → '+text)
+      }else note=prefix+'Note '+key+(op===144&&value?' on':' off')+suffix
+      draw()
+    }
+  }
+}
+</script>
 <script>// External MIDI clock follower. Receiving timing never requires a MIDI output.
 'use strict'
 globalThis.TribeClock = (() => {
@@ -987,14 +1024,17 @@ globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
   }
   const channel=$('channel'),enable=$('enable'),input=$('input')
   for(let i=1;i<=16;i++)channel.add(new Option(String(i),i))
-  channel.value='10';channel.onchange=panic
+  const watch=MidiWatch($('midiWatch'),{...Object.fromEntries(V.controls.map((id,i)=>[40+i,
+    i<10?V.names[i]+' level':id==='depth'?'Stutter depth':id==='time'?'Stutter time':id])),120:'panic',123:'panic'},channel)
+  channel.value='10';channel.onchange=()=>{watch.reset();panic()}
   const link=TribeClock.device('input',{
     ports:list=>{
       input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
       input.value=link.pending?.id||''
     },
-    detach:lost=>{panic();if(lost)say('MIDI disconnected. Select the returning input manually.')},
+    detach:lost=>{watch.reset();panic();if(lost)say('MIDI disconnected. Select the returning input manually.')},
     receive:e=>{
+      watch.receive(e.data,live&&context.state==='running')
       if(!live||context.state!=='running')return
       const event=V.midi(e.data,+channel.value)
       if(event?.panic)panic()

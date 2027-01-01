@@ -60,6 +60,68 @@ globalThis.SoloParts=(()=>{
     else delete p.soloCurves
   }
   const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
+  // A null slot is the source currently in the ordinary take editor.
+  // Each other slot owns its own original, movement overrides and bar map.
+  const slots=(p,k)=>p.soloBank?.[k]??[null]
+  function entry(p,k){
+    const {grid,frozen}=route(p,k)
+    return {take:take(p,k),map:mapping(p,k).slice(),curves:p.soloCurves?.[k]??null,grid,frozen}
+  }
+  function forScene(p,k,scene){
+    if(!p.soloBank?.[k])return p
+    const source=slots(p,k).find(x=>x&&x.map[scene]>=0)
+    if(!source)return p
+    const {grid,frozen}=source
+    const view={...p,[k+'Take']:source.take,soloPlacement:{...p.soloPlacement,[k]:source.map},
+      soloCurves:{...p.soloCurves,[k]:source.curves??undefined}}
+    if(p.soloPair)view.soloPair={...p.soloPair,[k]:{...p.soloPair[k],grid,frozen}}
+    else {view.soloGrid=grid;view.soloStatic=frozen}
+    return view
+  }
+  function switchTake(song,k,n,remove=false){
+    const p=Score.snapshot(song),list=slots(p,k),active=list.indexOf(null),other=list[n]
+    if(!other||!Number.isInteger(n))throw Error('Select another take.')
+    list[active]=entry(p,k);list[n]=null
+    p[k+'Take']=other.take
+    p.soloPlacement={...p.soloPlacement,[k]:other.map}
+    setting(p,k,'grid',other.grid);setting(p,k,'frozen',other.frozen)
+    if(other.curves)p.soloCurves={...p.soloCurves,[k]:other.curves}
+    else if(p.soloCurves){
+      delete p.soloCurves[k]
+      if(!Object.keys(p.soloCurves).length)delete p.soloCurves
+    }
+    if(remove){
+      list.splice(active,1)
+      if(list.length===1){
+        delete p.soloBank[k]
+        if(!Object.keys(p.soloBank).length)delete p.soloBank
+      }
+      if(!other.map.some(i=>i>=0)&&!list.some(x=>x?.map.some(i=>i>=0)))
+        throw Error('Place a different take before removing the only scheduled take.')
+    }
+    return Score.validate(p)
+  }
+  function validateBank(p,check){
+    check(object(p.soloBank)&&Object.keys(p.soloBank).length>0)
+    for(const [k,list] of Object.entries(p.soloBank)){
+      check(kinds.includes(k)&&take(p,k)&&Array.isArray(list)&&list.length>=2&&list.length<=4)
+      check(list.filter(x=>x===null).length===1)
+      const used=mapping(p,k).map(i=>i>=0)
+      for(const x of list){
+        if(x===null)continue
+        check(object(x)&&Object.keys(x).length===5&&typeof x.grid==='boolean'&&typeof x.frozen==='boolean')
+        try{(k==='keys'?KeysCapture:BeatsCapture).validate(x.take)}catch{check(false)}
+        check(Array.isArray(x.map)&&x.map.length===8)
+        for(let i=0;i<8;i++){
+          const b=x.map[i]
+          check(Number.isInteger(b)&&b>=-1&&b<(x.take.bars||1))
+          if(b>=0){check(!used[i]);used[i]=true}
+        }
+        if(x.curves!==null)validate({[k+'Take']:x.take,soloCurves:{[k]:x.curves}},check)
+      }
+      check(used.some(Boolean))
+    }
+  }
   function validate(p,check){
     if(Object.hasOwn(p,'soloPair')){
       check(p.keysTake&&p.beatsTake&&object(p.soloPair)&&Object.keys(p.soloPair).length===2)
@@ -72,10 +134,11 @@ globalThis.SoloParts=(()=>{
     if(Object.hasOwn(p,'soloPlacement')){
       check(object(p.soloPlacement)&&Object.keys(p.soloPlacement).length)
       for(const [k,map] of Object.entries(p.soloPlacement)){
-        check(kinds.includes(k)&&take(p,k)&&Array.isArray(map)&&map.length===8&&map.some(i=>i>=0))
+        check(kinds.includes(k)&&take(p,k)&&Array.isArray(map)&&map.length===8&&(p.soloBank?.[k]||map.some(i=>i>=0)))
         check(Array.from(map).every(i=>Number.isInteger(i)&&i>=-1&&i<(take(p,k).bars||1)))
       }
     }
+    if(Object.hasOwn(p,'soloBank'))validateBank(p,check)
     if(!Object.hasOwn(p,'soloCurves'))return
     check(object(p.soloCurves)&&Object.keys(p.soloCurves).length)
     for(const [k,curves] of Object.entries(p.soloCurves)){
@@ -128,22 +191,30 @@ globalThis.SoloParts=(()=>{
   }
   // Copying a selection reuses its original take and curve edits. Importing
   // a new source replaces only the projected rows shown in the review.
-  function merge(song,t,{native=false,extend=false,place=null,reuse=false}={}){
+  function merge(song,t,{native=false,extend=false,place=null,reuse=false,keep=false}={}){
     const S=Score,k=KeysCapture.accepts(t)?'keys':'beats',other=k==='keys'?'beats':'keys'
     if(reuse&&t!==take(song,k))throw Error('Take changed. Reopen the review.')
     const incoming=(k==='keys'?KeysCapture:BeatsCapture).project(t,S)
     const p=S.snapshot(song),previous=take(p,k),bars=t.bars||1
     const plan=placement(t,place||{})
     const tracks=k==='keys'?[3]:Array.from({length:10},(_,i)=>12+i)
-    const map=reuse?mapping(p,k).slice():Array(8).fill(-1)
+    if(previous&&keep){
+      const list=slots(p,k)
+      if(list.length>=4)throw Error('Four takes already stored. Remove one or replace the selected take.')
+      list[list.indexOf(null)]=S.clone(entry(p,k))
+      list.push(null)
+      p.soloBank={...p.soloBank,[k]:list}
+    }
+    const map=reuse&&!keep?mapping(p,k).slice():Array(8).fill(-1)
     for(const {scene,bar} of plan){
+      for(const other of p.soloBank?.[k]??[])if(other)other.map[scene]=-1
       map[scene]=bar
       for(const i of tracks)p.scenes[scene][i]=S.clone(incoming.scenes[bar][i])
     }
     // Older direct imports replaced all preceding source rows. Explicit
     // placement instead protects every row outside the selected scenes.
     const count=place?plan.length:Math.max(bars,previous?(previous.bars||1):0)
-    if(!place)for(let j=bars;j<count;j++)for(const i of tracks)p.scenes[j][i]=S.empty(i)
+    if(!place&&!p.soloBank?.[k])for(let j=bars;j<count;j++)for(const i of tracks)p.scenes[j][i]=S.empty(i)
     if(!reuse){
       if(p.soloCurves?.[k]){
         delete p.soloCurves[k]
@@ -169,6 +240,6 @@ globalThis.SoloParts=(()=>{
     }
     return {project:S.validate(p),k,tracks,count,bars,replacing:!!previous,plan}
   }
-  return {bar,mapping,placement,range,kinds,kind,take,length,enabled,route,setting,select,points,lane,events,setLane,validate,merge}
+  return {slots,entry,switchTake,forScene,bar,mapping,placement,range,kinds,kind,take,length,enabled,route,setting,select,points,lane,events,setLane,validate,merge}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloParts

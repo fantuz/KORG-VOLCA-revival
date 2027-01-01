@@ -100,6 +100,22 @@ def retry_readiness(frame):
                 signalToAudioMs=None if audio == 0xffffffff else audio)
 
 
+def retry_reader(driver, editor):
+    """Hold a read-only handle across the disposable retry project checks."""
+    if driver.stdout.read(4) != b"UI48":
+        return None
+    before = guard.exclusive_error(editor)
+    with editor.open("rb"):
+        during = guard.exclusive_error(editor)
+        driver.stdin.write(b"R")
+        # This is the only reply. Signal EOF immediately so a Windows pipe
+        # cannot keep the driver alive while the observer waits for exit.
+        driver.stdin.close()
+        if driver.stdout.read(4) != b"END8":
+            return None
+    return dict(beforeCode=before, readerCode=during, afterCode=guard.exclusive_error(editor))
+
+
 class ObservedUpgrade(upgrade.Upgrade):
     """Observe the installed files as soon as Node sees the Electron child exit."""
 
@@ -121,6 +137,7 @@ class ObservedUpgrade(upgrade.Upgrade):
                 if driver.poll() is None:
                     self.known = known
         if getattr(self, "launch_start", None) is not None and self.first_signal is not None:
+            self.reader_control = retry_reader(driver, Path(self.executable).parent / "resources" / "app" / "studio.html")
             self.readiness = retry_readiness(driver.stdout.read(16))
         # Discard any unrelated output. The driver's diagnostics use stderr.
         while driver.stdout.read(8192):
@@ -129,9 +146,10 @@ class ObservedUpgrade(upgrade.Upgrade):
     def run_driver(self, phase, version):
         args = ["node", upgrade.DRIVER, self.executable, self.work, version, phase]
         env = dict(os.environ, STUDIO_SETUP_OBSERVER="pipe")
-        self.first_signal = self.readiness = None
+        self.first_signal = self.readiness = self.reader_control = None
         self.launch_start = final_launch_read(self.executable) if phase == "retry" else None
-        with subprocess.Popen(args, env=env, stdout=subprocess.PIPE) as driver:
+        extra = {"stdin": subprocess.PIPE} if phase == "retry" else {}
+        with subprocess.Popen(args, env=env, stdout=subprocess.PIPE, **extra) as driver:
             with ThreadPoolExecutor(max_workers=1) as pool:
                 reader = pool.submit(self.identify_driver, driver)
                 try:
@@ -146,6 +164,10 @@ class ObservedUpgrade(upgrade.Upgrade):
                       launchToSignalMs=elapsed)
                 event("retry-readiness", "observed" if self.readiness else "unknown",
                       **(self.readiness or {}))
+                event("retry-project-reader", "observed" if self.reader_control else "unknown",
+                      **(self.reader_control or {}))
+                if not status and (not self.reader_control or self.reader_control["readerCode"] != 32):
+                    raise ValueError("Missing controlled reader during retry project verification")
                 if not status and not self.readiness:
                     raise ValueError("Missing retry UI and project readiness evidence")
             if status:

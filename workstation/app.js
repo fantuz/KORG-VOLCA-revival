@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.47'
-  document.title='Volca Revival Studio 2.47 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.48'
+  document.title='Volca Revival Studio 2.48 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -160,7 +160,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
-  if(globalThis.StudioAutomation?.armed||playing&&(p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
+  if(globalThis.StudioAutomation?.armed||playing&&(p.fmTakes||src.at(-1).fmTakes||p.soloBank||src.at(-1).soloBank||p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -217,7 +217,11 @@ $('file').onchange=async e=>{
         return
       }
       if(file.size>4194304)throw Error('Project or library exceeds 4 MiB.')
-      if(BeatsCapture.accepts(data)){
+      if(data?.format===FMCapture.format){
+        const t=FMCapture.validate(data),song=S.make()
+        song.bpm=t.bpm;song.name='FM Solo'
+        project(FMCapture.place(song,t,0,0),['FM Solo · '+t.notes.length+' notes. The recorded patch and detailed timings are preserved on Bass VCO 1.'])
+      }else if(BeatsCapture.accepts(data)){
         const draft=BeatsCapture.project(data,S)
         const warnings=['BEATS Solo · '+data.bars+' bar(s). Studio plays audible hits at 96 PPQ. Use Compare take to hear the original kit, stutter and mutes. Editing a row switches it to the simpler grid.']
         if(data.expression||data.trimmed)warnings.push('Input trimmed or some gestures omitted. Check the original take.')

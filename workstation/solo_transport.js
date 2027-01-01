@@ -37,6 +37,7 @@ globalThis.SoloTransport=(()=>{
   class Sequence{
     constructor(rate){this.rate=rate;this.next=0;this.pending=[]}
     step(p,{scene,position},when,elapsed,chase=false){
+      if(p.soloBank)p=SoloParts.forScene(p,SoloParts.kind(p),scene)
       const keys=!!p.keysTake,t=p.keysTake||p.beatsTake,patch=t.patch||t.kit
       const bar=SoloParts.bar(p,keys?'keys':'beats',scene)
       const pos=(bar<0?scene+8:bar)*16+position%16,source=index(p)[pos]

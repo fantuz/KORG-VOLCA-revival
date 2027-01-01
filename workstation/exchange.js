@@ -65,7 +65,11 @@ $('saveBeatgrid').onclick=()=>{
       '. In Beatgrid Studio open the matching WAV, then choose Import JSON.'
   }catch(error){out.textContent=error.message}
 }
+function renderLead(){return $('leadIn').value==='all'?'all':+$('leadIn').value}
 function updateStemInfo(){
+  const from=+$('firstBar').value,start=StudioMix.leadStart(from,renderLead())
+  $('leadInfo').textContent=from>start?'Process from bar '+start+'. Audio files still start at bar '+from+'.':
+    'Include earlier notes and effect tails without adding bars to the export.'
   $('gridResult').hidden=true
   const dry=stemMode()
   $('stemInfo').hidden=!dry;$('quickInfo').hidden=dry
@@ -82,7 +86,7 @@ function updateStemInfo(){
     $('directSave').disabled=s.requiresStream
   }catch(error){$('estimate').textContent=error.message}
 }
-for(const id of ['source','firstBar','lastBar'])$(id).addEventListener('input',updateStemInfo)
+for(const id of ['source','firstBar','lastBar','leadIn'])$(id).addEventListener('input',updateStemInfo)
 $('cancelAudio').onclick=()=>exportController?.abort()
 $('outputs').addEventListener('close',()=>exportController?.abort())
 window.addEventListener('pagehide',()=>{testController?.abort();exportController?.abort()})
@@ -96,7 +100,7 @@ async function renderStems(){
   const [from,to]=[+$('firstBar').value,+$('lastBar').value]
   const mode=$('source').value,snapshot=S.clone(p)
   const filename='Studio-'+mode+'-'+from+'-'+to+'.zip'
-  const controls=['source','firstBar','lastBar','renderAudio','directSave']
+  const controls=['source','firstBar','lastBar','leadIn','renderAudio','directSave']
   exportController=new AbortController()
   const {signal}=exportController
   controls.forEach(id=>$(id).disabled=true)
@@ -116,7 +120,7 @@ async function renderStems(){
     }
     while(renders.length)URL.revokeObjectURL(renders.pop())
     $('files').replaceChildren()
-    const result=await StudioStems.render(snapshot,mode,from,to,{signal,writable,
+    const result=await StudioStems.render(snapshot,mode,from,to,{signal,writable,leadIn:renderLead(),
       onProgress({done,total,index,count,name}){
         bar.max=total;bar.value=done
         progress.textContent=index+' / '+count+' · '+name+' · '+Math.round(done*100/total)+'%'

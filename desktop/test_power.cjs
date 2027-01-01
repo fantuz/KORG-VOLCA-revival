@@ -21,9 +21,9 @@ async function launch(platform='darwin',mode='normal',files={}){
       if(expression.startsWith('StudioBenchmark.matchedPlan('))
         return StudioBenchmark.matchedPlan(platform,'arm64')
       if(expression==='StudioBenchmark.liveWindow'){history.push(['trace',held.size]);return []}
-      if(expression.startsWith('StudioBenchmark.'))history.push(['probe',held.size])
-      const buffer=expression.match(/^StudioOutput\.apply\("(interactive|playback)"\); StudioBenchmark\.rehearse\(/)
-      if(buffer)history.push(['probe',held.size,buffer[1]])
+      const rehearsal=expression.match(/^StudioBenchmark\.rehearse\((.+)\)$/)
+      if(rehearsal)history.push(['probe',held.size,JSON.parse(rehearsal[1]).buffer])
+      else if(expression.startsWith('StudioBenchmark.'))history.push(['probe',held.size])
       return false
     }
   })

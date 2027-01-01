@@ -418,7 +418,7 @@ globalThis.StudioBenchmark=(()=>{
     return request.done
   }
   let liveWindow=[]
-  async function take(song,mode,signal,load,sustained,session=null,onRestart,onRetry){
+  async function take(song,mode,signal,load,sustained,session=null,onRestart,onRetry,requestedBuffer){
     // A cancellation can return control before the device releases its
     // clock. Join that exact close on an immediate retry, never open two.
     if(closing){
@@ -437,7 +437,7 @@ globalThis.StudioBenchmark=(()=>{
     const {poll}=timing.settings
     const {steps,secondsAt}=Score.timeline(song,1,session?song.chain.length:sustained?4:1)
     const started=performance.now()
-    const buffer=globalThis.StudioOutput?.current??'interactive'
+    const buffer=requestedBuffer??globalThis.StudioOutput?.current??'interactive'
     const ctx=new AudioContext({latencyHint:buffer})
     const created=performance.now()
     let interval,recorder,monitor,cue,closed=false,phase='resume'
@@ -560,6 +560,7 @@ globalThis.StudioBenchmark=(()=>{
             while(j<steps.length&&budget--&&canSchedule(timing,when,now,song,steps,load,loadSteps,j)){
               stepMs=round((when-now)*1000)
               if(traceLive&&j>=48&&j<56)liveWindow.push({step:j+1,gapMs:wakeMs,marginMs:stepMs,
+                depth:timing.futureSteps.length,queuedMs:round(Math.max(0,(timing.futureSteps.at(-1)??now)-now)*1000),
                 clockMs:round(now*1000),wallMs:round(performance.now()-started),early:timing.liveEarlyReads})
               if(setup)setup.begin(j,now,stepMs,performance.now())
               const preview=timing.preview,restarted=timing.observeStep(when,now)
@@ -595,6 +596,7 @@ globalThis.StudioBenchmark=(()=>{
                 const sample=liveWindow.at(-1)
                 sample.setupMs=round(performance.now()-started-sample.wallMs)
                 sample.audioMs=round(ctx.currentTime*1000-sample.clockMs)
+                sample.remainingMs=round(stepMs-sample.audioMs)
               }
               when+=elapsed(24)
               j++
@@ -613,6 +615,8 @@ globalThis.StudioBenchmark=(()=>{
       phase='flush'
       recorder.stop()
       const wav=await done
+      if(traceLive&&liveWindow.length)Object.assign(liveWindow[0],{readyMs:round(ready-started),
+        armedMs:startupMs,firstSignal:recorder.firstSignal??null,baseMs:round((ctx.baseLatency||0)*1000)})
       const continuity=recorder.continuity
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
@@ -712,7 +716,8 @@ globalThis.StudioBenchmark=(()=>{
 
   // One clock and one uninterrupted capture for the entire rehearsal.
   // The ordinary paired benchmark keeps its original score and receipt.
-  async function rehearse({signal,mode='balanced',cycles=8,onProgress,onClock,onPartial,onRestart,onRetry,workload='dense'}={}){
+  async function rehearse({signal,mode='balanced',cycles=8,onProgress,onClock,onPartial,onRestart,onRetry,workload='dense',buffer}={}){
+    if(buffer!==undefined&&!['interactive','balanced','playback'].includes(buffer))throw Error('Unknown rehearsal buffer.')
     if(busy)throw Error('A timing check is already running.')
     const session=StudioLongRehearsal.session(mode,cycles,onProgress,workload,onClock)
     if(signal?.aborted)throw Error('Rehearsal cancelled.')
@@ -721,7 +726,7 @@ globalThis.StudioBenchmark=(()=>{
     busy=true
     try{
       const song=session.repeat(fixture(true)),load=workload==='reference'?null:session.repeat(denseFixture(true))
-      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session,onRestart,onRetry)
+      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session,onRestart,onRetry,buffer)
       interrupted=false
       // Reuse one offline four-bar reference. Compare all bars with a
       // single offset so a mid-song slip survives the block boundaries.

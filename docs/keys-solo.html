@@ -91,6 +91,8 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
  .routing{margin:14px 0 10px}.tips{margin-top:7px}
 }
 
+#midiWatch{padding:.6rem 1rem;color:#92e6cf;background:#111e27;font:600 .86rem/1.5 ui-monospace,monospace;border-left:3px solid #54b79d;overflow-wrap:anywhere}
+
 .keys{--accent:#ffd180;--mint:#93e3da;background:radial-gradient(ellipse at 50% -20%,#574535,#101012 75%)}
 .keys .shell{background:linear-gradient(145deg,#4a4038,#242526)}
 .keys .rack section{min-width:0;gap:10px}
@@ -238,6 +240,7 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
   <label>Channel <select id="channel"></select></label>
   <span id="status" role="status">Play with the keyboard, mouse or touch. No MIDI input selected.</span>
 </div>
+<div id="midiWatch" hidden></div>
 <details><summary>Playing guide &amp; MIDI assignments</summary>
   <p>Hold A, E and G together in Poly. Add a fourth note and release it to bring the oldest held note back. The three oscillators share one envelope and filter. The three note indicators show the sounding pitches. On a touchscreen, use separate fingers.</p>
   <p>Use 1 for Poly, 2 for Unison and 3 for Poly ring. The mode menu also offers Octave, Fifth and Unison ring. Turn up Detune to spread pitch. Delay feedback at zero removes the echo. Drag a dial, hold Shift to fine tune or double-click to reset. Z and X move the octave. Escape clears keys and echoes.</p>
@@ -323,6 +326,40 @@ globalThis.SoloKeys=(()=>{
   return keys
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloKeys
+</script>
+<script>// Passive input monitor. Keep notes and controllers separate so clock ticks,
+// note releases and dense sweeps cannot bury the last knob movement.
+'use strict'
+globalThis.MidiWatch=function(output,targets,channel,tribe=false){
+  const names={rate:'LFO rate',depth:'LFO depth',filterLfo:'LFO cutoff',amount:'VCF EG',vcoEG:'VCO EG',
+    glide:'Portamento',pitch1:'Pitch 1',pitch2:'Pitch 2',pitch3:'Pitch 3'}
+  let note='',cc='',frame,clock=false
+  function draw(){
+    if(frame)return
+    frame=requestAnimationFrame(()=>{
+      frame=0
+      output.textContent=[note,cc].filter(Boolean).join('  ·  ')||(clock?'Clock received. Move a knob.':'')
+      output.hidden=!output.textContent
+    })
+  }
+  return {
+    reset(){note=cc='';clock=false;draw()},
+    receive(data,ready=true){
+      const [status,key,value]=data,ch=(status&15)+1,op=status&240
+      if(status===248&&!clock){clock=true;draw();return}
+      if(data.length!==3||![128,144,176].includes(op)||key>127||value>127)return
+      const wrong=+channel.value&&ch!==+channel.value&&!(tribe&&ch===10&&op!==176)
+      const suffix=wrong?' · different channel':!ready?' · audio paused':''
+      const prefix='Ch '+ch+' · '
+      if(op===176){
+        const id=targets[key]
+        const text=id?(names[id]||id[0].toUpperCase()+id.slice(1)):'unmapped'
+        cc=prefix+'CC '+key+' = '+value+(suffix||' → '+text)
+      }else note=prefix+'Note '+key+(op===144&&value?' on':' off')+suffix
+      draw()
+    }
+  }
+}
 </script>
 <script>// External MIDI clock follower. Receiving timing never requires a MIDI output.
 'use strict'
@@ -1495,7 +1532,8 @@ globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
   const input=$('input'),enable=$('enable'),channel=$('channel')
   let connecting=false,attempt=0
   for(let c=1;c<=16;c++)if(!tribe||c!==10)channel.add(new Option(String(c),c))
-  channel.onchange=panic
+  const watch=MidiWatch($('midiWatch'),{...V.mapping,64:'sustain',120:'panic',121:'reset',123:'panic'},channel,tribe)
+  channel.onchange=()=>{watch.reset();panic()}
   const link=TribeClock.device('input',{
     ports:list=>{
       input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
@@ -1507,13 +1545,15 @@ globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
     receive:e=>{
       // A controller can send notes while the output device is asleep.
       // The state change clears held notes once. Drop traffic until the clock advances.
-      if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON'){
+      const ready=node&&ctx.state==='running'&&$('power').textContent==='AUDIO ON'
+      watch.receive(e.data,ready)
+      if(!ready){
         if(node&&active)panic()
         return
       }
       keys.midi(e.data,+channel.value)
     },
-    detach:lost=>{panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
+    detach:lost=>{watch.reset();panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
   })
   function close(){
     ++attempt

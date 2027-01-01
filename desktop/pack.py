@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.47.0"
+VERSION = "2.48.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -92,7 +92,7 @@ def smoke(executable, *, install_only=False, legacy_live=False, show=False):
                 control = result.pop("bufferRehearsal")
                 print("Studio playback buffer", json.dumps(control, separators=(",", ":")), flush=True)
                 if (control.get("mode") != long_mode or control.get("format") != "studio-rehearsal/1"
-                        or control.get("voices") != 5504 or len(control.get("clocks", [])) != 8):
+                        or control.get("buffer") != "playback" or control.get("voices") != 5504 or len(control.get("clocks", [])) != 8):
                     raise ValueError("Incomplete Playback buffer check")
             rehearsal = result.pop("longRehearsal")
             print("Studio desktop rehearsal", json.dumps(rehearsal, separators=(",", ":")), flush=True)

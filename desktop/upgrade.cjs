@@ -41,6 +41,24 @@ async function closeAndWait(app,timeout=20000,onExit=null){
   }
 }
 
+async function waitForReader(){
+  // Synchronize with the disposable Setup observer only. Time out rather
+  // than leaving an app running if the observer cannot start its reader.
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{
+      process.stdin.destroy()
+      reject(Error('Retry reader did not acknowledge'))
+    },15000)
+    process.stdin.once('data',chunk=>{
+      clearTimeout(timer)
+      process.stdin.destroy()
+      if(chunk.toString()!=='R')reject(Error('Unexpected retry response'))
+      else resolve()
+    })
+    process.stdout.write('UI48')
+  })
+}
+
 async function exercise(page,work,phase,version,uiReady=()=>{}){
   page.setDefaultTimeout(20000)
   const file=path.join(work,'Performance.mid')
@@ -53,7 +71,7 @@ async function exercise(page,work,phase,version,uiReady=()=>{}){
     // Only replace test music or allow one local checkpoint on this temporary profile.
     window.confirm=text=>/^Replace the current draft\?|^Store the full song, samples/.test(text)
   })
-  uiReady()
+  await uiReady()
   const inspect=async()=>page.evaluate(async()=>{
     const points=(await StudioCheckpoints.inspect()).points
     if(points.length!==1||points[0].invalid||ports.access||draftPaused||playing||unsavedProject)
@@ -187,11 +205,16 @@ async function main(){
     await page.waitForURL('**/studio.html?desktop')
     assert.equal(fs.realpathSync(fileURLToPath(page.url())),fs.realpathSync(path.join(actual.dir,'studio.html')))
     progress('exercise')
-    result=await exercise(page,work,phase,version,()=>{uiMs=Math.round(performance.now()-started)})
+    result=await exercise(page,work,phase,version,async()=>{
+      if(started===undefined)return
+      uiMs=Math.round(performance.now()-started)
+      await waitForReader()
+    })
     if(started!==undefined){
       // Report only elapsed time on the private observer pipe. This check
       // runs after MIDI, autosave, sample and checkpoint hashes match.
       const projectMs=Math.round(performance.now()-started)
+      process.stdout.write('END8')
       const active=await page.evaluate(async()=>{
         try{
           return await Promise.race([new Promise(resolve=>setTimeout(()=>resolve(false),3000)),
@@ -234,5 +257,5 @@ async function main(){
   if(result)fs.writeFileSync(path.join(work,phase+'.json'),JSON.stringify(result),{flag:'wx'})
 }
 
-module.exports={exercise,closeAndWait}
+module.exports={exercise,closeAndWait,waitForReader}
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,5 +1,7 @@
 # Volca Keys · Chord variations
 
+[Connect a modified instrument to Solo](../workstation/guide-2.48.md#connect-your-hardware) · Check the channel, the last CC and its destination before recording.
+
 [Arrange a Solo take](../workstation/guide-2.47.md#place-bars) · Place selected source bars in scenes A–H, repeat them and [move or copy automation points](../workstation/guide-2.47.md#edit-a-range). Keep the original take in Project MIDI.
 
 **[Play VOLCA Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)** · [Playing guide and controllers](../workstation/guide-2.42.md) · [Sound checks](../workstation/results-2.42.md)

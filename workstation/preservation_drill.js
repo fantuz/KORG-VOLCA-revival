@@ -305,11 +305,22 @@ globalThis.PreservationDrill=(()=>{
               panel.push('M'+(i+1)+' · Traffic outside the observed interval remains unknown')
           }
           const before=a.passes?.[id]?.[i]??[],after=b.passes?.[id]?.[i]??[]
+          function boundaryCoverage(passes,log,n){
+            const prev=passes[n-1],row=passes[n]
+            if(!prev||!row)return 'no pair'
+            if(log?.fromMs==null||log.fromMs>prev.startMs||log.toMs<row.endMs)return 'outside monitor coverage'
+            if(prev.endMs!==row.startMs)return (row.startMs-prev.endMs)+' ms between logged passes'
+            if([prev.pulse,row.pulse].includes('unknown'))return 'clock activity unknown'
+            if([prev.pulse,row.pulse].includes('quiet'))return 'quiet clock pass'
+            return row.gapMs==null?'active, interval unmeasured':'measured'
+          }
           for(let n=0;n<Math.max(before.length,after.length);n++){
             const bounds=r=>r?r.startMs+'–'+r.endMs+' ms':'unknown'
             const compare=k=>pair(before[n]?.[k]??'unknown',after[n]?.[k]??'unknown')
             panel.push('M'+(i+1)+' · Pass '+(n+1)+' · '+pair(bounds(before[n]),bounds(after[n]))+
               ' · Notes/CC '+compare('notes')+' · MIDI clock '+compare('pulse')+' · Transport/position '+compare('transport'))
+            if(n>0)panel.push('M'+(i+1)+' · Pass '+(n+1)+' · Clock evidence '+
+              pair(boundaryCoverage(before,x,n),boundaryCoverage(after,y,n)))
             if(before[n]?.event||after[n]?.event){
               const interval=r=>r?.gapMs==null?'unknown':r.gapMs+' ms'
               panel.push('M'+(i+1)+' · Pass '+(n+1)+' boundary · Event '+compare('event')+

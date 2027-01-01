@@ -11,11 +11,11 @@ import sys
 from . import pack, release
 from .progress import phase
 
-PREVIOUS = "2.46.0"
+PREVIOUS = "2.47.0"
 # Pin the published packages. The independent rebuild has different hashes.
-HISTORY = pack.ROOT / "workstation/installations-2.46.json"
-HISTORY_SHA = "e04145f2fc504659f079df18fa2d1d9810782bbbb0f920d96b84177e06c495d0"
-EDITOR_SHA = "53ccf8bf1d32dc4a12b20ed581c1d47fc4abb227fb96f67961365c3cf196d9c9"
+HISTORY = pack.ROOT / "workstation/installations-2.47.json"
+HISTORY_SHA = "0571b089cf9b0c2496251c6b920bd32795cbf48aba62c9e8e999ce86a8c019c4"
+EDITOR_SHA = "7af70c5a0de548165a163b8225c82f3685f66b1778e193616d32c1b55951ae91"
 WINDOWS = "Windows-X64"
 EDITIONS = {"setup": "-setup.exe", "portable": ".zip"}
 DRIVER = Path(__file__).with_suffix(".cjs")

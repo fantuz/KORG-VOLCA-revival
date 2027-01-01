@@ -1,36 +1,36 @@
-# FM Solo, take placement and automation editing
+# FM recording, multiple takes and render lead-in
 
-[Play FM](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo) · [Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Play Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) · [Play MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Playing guide](../workstation/guide-2.47.md) · [Handbook](../workstation/README.md)
+[Play FM](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo) · [Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Play Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) · [Play MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Playing guide](../workstation/guide-2.48.md) · [Handbook](../workstation/README.md)
 
-Play a three-voice FM keyboard, shape its six operators and apply the patch to a track. Choose where each Keys and BEATS take enters the song. Repeat bars, move or copy a curve and reopen the session from Project MIDI.
+Record FM performances, keep independent Keys and BEATS takes and bring earlier echoes into a selected export. Connect a MIDI controller to see exactly which notes and knob movements reach each Solo interface.
 
 ### Choose a download
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.47.0/Volca-Revival-Studio-2.47-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.47.0/Volca-Revival-Studio-2.47.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.47.0/Volca-Revival-Studio-2.47.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.47.0/Volca-Revival-Studio-2.47.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.47.0/Volca-Revival-Studio-2.47.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.47.0/volca-revival-studio_2.47.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.47.0/Volca-Revival-Studio-2.47.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/volca-revival-studio_2.48.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.47.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.47.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.48.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 ### What to try
 
 | Feature | Try it |
 | --- | --- |
-| [FM Solo](../workstation/guide-2.47.md#play-fm-solo) | Hold A, D and G, adjust OP 2, and play again. Four software algorithms, MIDI input and Studio patch files. No hardware output or DX7 import. |
-| [Place bars](../workstation/guide-2.47.md#place-bars) | Use **Add Solo…** to preview the source bars, scene destinations and repeat count. |
-| [Edit a range](../workstation/guide-2.47.md#edit-a-range) | Copy or shift selected points and preview beat snapping before applying the edit. |
-| [Dry stems](../workstation/results-2.47.md#dry-stems) | Compare split exports at two rates. Render from the start to keep earlier tails. |
-| [Mac timing](../workstation/results-2.47.md#timing) | Check Live scheduling and first-note behavior after resume or a controller replacement. |
-| [Preservation](../recovery/research.md) | Compare observed transport changes and measured clock intervals across adjacent cycles. |
-| [Windows](../desktop/install_check.md) | Track launch, project verification and audio readiness separately during a Setup retry. |
+| [Record FM](../workstation/guide-2.48.md#record-fm-solo) | Record a sustained chord, preview key releases and place the take in a scene. |
+| [MIDI inputs](../workstation/guide-2.48.md#connect-your-hardware) | Match channels, check incoming controllers and try MONOTRIBE LFO rate on CC 16. |
+| [Separate takes](../workstation/guide-2.48.md#arrange-several-takes) | Keep up to eight FM, four Keys and four BEATS performances in a project. |
+| [Render lead-in](../workstation/guide-2.48.md#render-with-lead-in) | Choose From the start to retain earlier tails without adding bars to the exported audio. |
+| [Mac timing](../workstation/results-2.48.md#timing) | Compare two test buffers without altering live output. |
+| [Recovery](../recovery/research.md) | Distinguish an unobserved clock interval from a quiet pass. |
+| [Windows](../desktop/install_check.md) | Verify project recovery with a controlled reader during a Setup retry. |
 
 ### Verification and limits
 
@@ -47,9 +47,9 @@ Play a three-voice FM keyboard, shape its six operators and apply the patch to a
 
 </details>
 
-The [combined checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml) include both Mac architectures for this release. The full matrix has four native targets and five additional jobs to check clean installation, upgrades from 2.46, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
+The [combined checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml) include both Mac architectures for this release. The full matrix has four native targets and five additional jobs to check clean installation, upgrades from 2.47, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
 
-Use Solo sound for native Keys and BEATS synthesis. A seek restarts the voice and drops earlier echoes. Grid edits can simplify a row. Continuous bend trajectories are omitted. Keep an original take for comparison.
+Use Solo sound for native Keys and BEATS synthesis. Use a render lead-in to carry echoes into an export. A live seek still starts fresh. Grid edits can simplify a row. Continuous bend trajectories are omitted. Keep an original take for comparison.
 
 Keep the scene take as well as the Live project. A take preserves landed jumps and final patterns. It omits the live tempo history and timing of overdub edits. In a [local rehearsal](../monotribe/scenes.md), one heavily loaded replay missed three of 32 simulated MIDI attacks and the sampler missed audio. A repeat completed 128 turns. Rehearse on the intended system before a show.
 

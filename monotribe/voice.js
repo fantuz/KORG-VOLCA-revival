@@ -14,7 +14,7 @@ globalThis.TribeVoice=(()=>{
     'Slow drift':{warmth:57,wave:'triangle',env:'attack',noise:24,target:'both',glide:50,depth:15,rate:20,ribbon:'narrow'},
     'Metal sweep':{warmth:72,wave:'square',mode:'fast',rate:60,depth:56,target:'both',env:'decay',ribbon:'wide'}
   }
-  const mapping={1:'depth',5:'glide',7:'level',71:'peak',74:'cutoff',76:'rate'}
+  const mapping={1:'depth',5:'glide',7:'level',11:'level',16:'rate',71:'peak',74:'cutoff',76:'rate'}
   function validate(p){
     if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==Object.keys(defaults).length||
         Object.keys(defaults).some(k=>!Object.hasOwn(p,k)||(menus[k]?!menus[k].includes(p[k]):

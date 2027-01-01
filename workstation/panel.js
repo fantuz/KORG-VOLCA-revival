@@ -80,7 +80,7 @@ $('renderAudio').onclick=async()=>{
   if(stemMode())return renderStems()
   const source=+$('source').value,from=+$('firstBar').value,to=+$('lastBar').value
   const groups=source===-2?S.groups.map((_,i)=>i):[source]
-  const snapshot=S.clone(p),base=safeName()
+  const snapshot=S.clone(p),base=safeName(),leadIn=renderLead()
   $('renderAudio').disabled=true
   try{
     while(renders.length)URL.revokeObjectURL(renders.pop())
@@ -89,7 +89,7 @@ $('renderAudio').onclick=async()=>{
       const label=S.groups[group]||'Mix'
       $('progress').textContent='Rendering '+label+'…'
       await new Promise(resolve=>setTimeout(resolve,25))
-      const wav=await StudioMix.render(snapshot,group,from,to)
+      const wav=await StudioMix.render(snapshot,group,from,to,{leadIn})
       const link=add($('files'),'a',null,label+' ↓')
       link.download=base+'-'+label.replaceAll(' ','-')+'-'+from+'-'+to+'.wav'
       link.href=URL.createObjectURL(wav);renders.push(link.href)

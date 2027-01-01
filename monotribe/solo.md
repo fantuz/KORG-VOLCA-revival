@@ -1,5 +1,7 @@
 # MONOTRIBE Solo
 
+[Connect a modified instrument to Solo](../workstation/guide-2.48.md#connect-your-hardware) · Check the channel, the last CC and its destination before recording.
+
 [Play Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Keyboard and MIDI guide](../workstation/guide-2.41.md) · [Sequence with MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Timing and tone tests](https://github.com/fantuz/KORG-VOLCA-revival/issues/310)
 
 [![Amber bass playing A2, with the voice waveform at the right](../workstation/solo-2.40.png)](https://fantuz.github.io/KORG-VOLCA-revival/solo.html)

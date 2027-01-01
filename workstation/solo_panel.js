@@ -239,7 +239,14 @@
     const t=take(),bars=t.bars||1,keys=selected==='keys',song=R.select(p,selected)
     $('soloKeys').hidden=!p.keysTake;$('soloBeats').hidden=!p.beatsTake
     $('soloKeys').setAttribute('aria-pressed',keys);$('soloBeats').setAttribute('aria-pressed',!keys)
-    $('soloAdd').textContent=p.soloPair?'Replace take…':'Add take…'
+    $('soloAdd').textContent='Add take…'
+    const list=R.slots(p,selected)
+    $('soloPick').hidden=$('soloRemove').hidden=list.length===1
+    options('soloSlot',list.length,list.indexOf(null),i=>{
+      const e=list[i]??R.entry(p,selected)
+      const scenes=e.map.map((b,j)=>b>=0?S.letters[j]:'').join('')
+      return (i+1)+' · '+(scenes||'Unplaced')+' · '+e.take.bpm+' BPM'
+    })
     if(!keep)point=0
     route();automation(t,keep)
     $('soloHeading').textContent=(keys?'Keys':'BEATS')+' · '+bars+(bars===1?' bar':' bars')+' · '+t.bpm+' BPM'
@@ -269,6 +276,22 @@
   for(const k of R.kinds)$(k==='keys'?'soloKeys':'soloBeats').onclick=()=>{
     cancel();dismiss();selected=k;refresh();render()
   }
+  function chooseTake(index,remove=false){
+    if(busy())return
+    cancel();dismiss()
+    try{
+      const next=R.switchTake(p,selected,index,remove)
+      change(()=>{p=next})
+      refresh()
+    }catch(e){refresh();status.textContent=e.message}
+  }
+  $('soloSlot').onchange=e=>chooseTake(+e.target.value)
+  $('soloRemove').onclick=()=>{
+    const list=R.slots(p,selected)
+    if(!confirm('Remove this original and its curve edits? Its rows stay on the grid. Undo restores it.'))return
+    const mapped=list.findIndex(x=>x?.map.some(i=>i>=0))
+    chooseTake(mapped<0?list.findIndex(Boolean):mapped,true)
+  }
   function options(id,n,value,label=i=>i+1){
     const list=$(id)
     list.replaceChildren(...Array.from({length:n},(_,i)=>new Option(label(i),i)))
@@ -284,20 +307,29 @@
     options('soloSize',Math.min(bars-first,8-at),size-1)
     options('soloTimes',Math.floor((8-at)/settings().size),times-1)
     const plan=R.placement(input,settings()),replaced=!reuse&&R.take(p,k)
-    const old=R.mapping(p,k)
+    const old=R.mapping(p,k),keep=$('soloKeep').checked
+    const list=R.slots(p,k),active=list.indexOf(null)
+    const label=keep?'Add independent take':reuse?'Place bars':replaced?'Replace selected take':'Add take'
+    $('soloCommit').textContent=label
+    $('soloCommit').disabled=keep&&list.length>=4
     box.replaceChildren()
     for(let i=0;i<8;i++){
       const target=plan.find(x=>x.scene===i)
       const cell=add(box,'span',target?'target':'')
       add(cell,'strong',null,S.letters[i])
-      cell.append(target?'Bar '+(target.bar+1):!replaced&&old[i]>=0?'Bar '+(old[i]+1):'–')
+      const source=list.findIndex(x=>x&&x.map[i]>=0)
+      cell.append(target?'Bar '+(target.bar+1):source>=0?'Take '+(source+1):
+        (!replaced||keep)&&old[i]>=0?'T'+(active+1)+' · '+(old[i]+1):'–')
     }
     $('soloImportSummary').textContent='Replace '+(k==='keys'?'the Keys row':'all ten BEATS rows')+
       ' in '+plan.map(x=>S.letters[x.scene]).join(', ')+', including grid edits and locks.'+
-      (replaced?' The previous take and its curve edits will be replaced. Its other rows will play from the grid.':
+      (keep&&list.length>=4?' Four takes stored. Remove one or reuse a slot.':
+       keep?' Keeps the other originals. Only one take per instrument plays in each scene. Curves on the new take are independent.':
+       replaced?' The previous take and its curve edits will be replaced. Its other rows will play from the grid.':
        reuse?' All copies share this take and its curves. Other scenes keep their rows.':'')+
       ' Tempo and mixer stay unchanged. Undo is available.'
   }
+  $('soloKeep').onchange=previewPlacement
   for(const id of ['soloDest','soloFirst','soloSize','soloTimes'])$(id).onchange=previewPlacement
   function review(input,reuse=false){
     const {k,bars,replacing}=R.merge(p,input)
@@ -308,6 +340,9 @@
     $('soloKeys').hidden=!p.keysTake;$('soloBeats').hidden=!p.beatsTake
     if(!take())$('soloHeading').textContent='Import into '+p.name
     $('soloImport').hidden=false
+    $('soloKeepRow').hidden=!replacing
+    $('soloKeep').checked=!!replacing&&!reuse
+    $('soloKeepLabel').textContent=reuse?' Make an independent copy with separate curves':' Keep the selected take and its edits'
     $('soloImportName').textContent=(reuse?'Place ':replacing?'Replace ':'Add ')+name+' · '+bars+' bar(s) at '+input.bpm+' BPM'
     options('soloDest',8,reuse?p.scene:0,i=>S.letters[i])
     options('soloFirst',bars,0);options('soloSize',bars,bars-1);options('soloTimes',8,0)
@@ -348,7 +383,7 @@
     if(!pending||busy()||pending.owner!==p){dismiss();return}
     try{
       const {project:next,k}=R.merge(p,pending.input,{place:settings(),reuse:pending.reuse,
-        native:$('soloBoth').checked,extend:$('soloExtend').checked})
+        keep:$('soloKeep').checked,native:$('soloBoth').checked,extend:$('soloExtend').checked})
       cancel();dismiss();halt(true);globalThis.StudioRehearsal?.reset()
       selected=k;change(()=>{p=next})
       refresh()

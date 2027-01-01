@@ -114,7 +114,17 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.47 checks](workstation/results-2.47.md)** · [FM Solo, placement and range editing](workstation/guide-2.47.md), Live scheduling, Windows readiness and cycle intervals.
 
-### Proposed Studio 2.48 priorities
+**[Studio 2.48 checks](workstation/results-2.48.md)** · [FM recording, multiple sources, MIDI inputs and render lead-in](workstation/guide-2.48.md).
+
+### Proposed Studio 2.49 priorities
+
+1. **MIDI controllers** · Compare real MIDI OUT kits per model. Save local remapping profiles for nonstandard CCs and make pickup optional.
+2. **FM Solo** · Show the original polyphonic events beside the grid and support recording a second performance while a backing scene plays.
+3. **Arranging** · Show every source in one scene overview and audition changes before replacing an assigned scene.
+4. **Timing** · Repeat paired buffer tests in reverse order. Compare output stability against measured first-note cost.
+5. **Recovery** · Separate controlled Windows readers from asynchronous activity after release. Compare versioned panel logs with the audio and document remaining unknowns.
+
+### Original Studio 2.48 priorities
 
 1. **FM Solo** · Capture a performance with velocity and sustain, preview the result and retain the patch when moving to Studio.
 2. **Arranging** · Preview multiple sources for the same instrument and make the difference between a shared curve and an independent copy explicit.

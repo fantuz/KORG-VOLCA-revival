@@ -142,8 +142,8 @@ globalThis.StudioStems = (() => {
 
   // Sum the previous block's overlap into this one before rounding to 16 bits.
   // Only unconsumed tails need to survive the next offline context.
-  function join(audio,carry,frames,item){
-    const pcm=zeros(frames*4),tail=[]
+  function join(audio,carry,frames,item,skip=0){
+    const pcm=zeros((frames-skip)*4),tail=[]
     for(let ch=0;ch<2;ch++){
       const now=audio?.getChannelData(ch),before=carry[ch]
       const length=Math.max(now?.length??0,before?.length??0)
@@ -153,10 +153,11 @@ globalThis.StudioStems = (() => {
         const value=(now?.[j]??0)+(before?.[j]??0)
         if(!Number.isFinite(value))throw Error('Invalid audio sample.')
         if(j>=frames){remaining[j-frames]=value;continue}
+        if(j<skip)continue
         const abs=Math.abs(value)
         if(abs>peak)peak=abs
         if(abs>1)clipped++
-        pcm.setInt16(j*4+ch*2,Math.round(Math.max(-1,Math.min(1,value))*32767),true)
+        pcm.setInt16((j-skip)*4+ch*2,Math.round(Math.max(-1,Math.min(1,value))*32767),true)
       }
       item.peak=peak
       item.clipped=clipped
@@ -188,19 +189,24 @@ globalThis.StudioStems = (() => {
     return {file,name,tracks,peak:0,clipped:0}
   }
 
-  async function render(project,mode,from,to,{signal,onProgress,writable}={}){
+  async function render(project,mode,from,to,{signal,onProgress,writable,leadIn=0}={}){
     try{
       check(signal)
-      const {steps,frame,stats,map}=plan(project,mode,from,to)
+      const range=plan(project,mode,from,to)
+      const {stats,map}=range
+      const start=StudioMix.leadStart(from,leadIn)
+      const warm=start===from?range:plan(project,mode,start,to)
+      const {frame,steps}=warm,skip=frame(0,warm.map.bars[from-start].tick)
       const {count,frames,seconds}=stats
       if(!writable&&stats.requiresStream)
         throw Error('Use direct saving, fewer bars or groups for this ZIP.')
       const p=Score.clone(project)
       const zip=new Archive(writable,signal)
-      const timing=map.events.map(e=>({...e,seconds:map.secondsAt(e.tick),sample:frame(0,e.tick)}))
+      const timing=map.events.map(e=>({...e,seconds:map.secondsAt(e.tick),sample:range.frame(0,e.tick)}))
       const bpm=Math.round(60000000/timing[0].us)
       const manifest={format:'volca-revival/stems-1',mode,bpm,from,to,rate,channels:2,bits:16,ppq:96,timing,
         frames,tailFrames:rate,seconds,stems:[],extras:[]}
+      if(skip)manifest.leadIn={from:start,frames:skip}
       const total=count*Math.ceil(steps.length/block)
       let done=0
       for(let i=0;i<count;i++){
@@ -214,12 +220,13 @@ globalThis.StudioStems = (() => {
           for(let first=0;first<steps.length;first+=block){
             check(signal)
             const end=Math.min(first+block,steps.length)
-            const length=(end===steps.length?frames:frame(end))-frame(first)
-            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,map.secondsAt,solo)
+            const length=(end===steps.length?skip+frames:frame(end))-frame(first)
+            const trim=Math.min(length,Math.max(0,skip-frame(first)))
+            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,warm.map.secondsAt,solo)
             check(signal)
-            const joined=join(audio,carry,length,item)
+            const joined=join(audio,carry,length,item,trim)
             carry=joined.tail
-            await write(joined.pcm)
+            if(trim<length)await write(joined.pcm)
             onProgress?.({done:++done,total,index:i+1,count,name:item.name})
             await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
           }

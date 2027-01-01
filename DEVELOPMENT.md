@@ -1,5 +1,22 @@
 # Reproducing this checkpoint
 
+## Studio 2.48
+
+Run from the repository root with the [browser prerequisites](workstation/README.md). The input fixtures are synthetic.
+
+```sh
+python -m monotribe.page
+python -m workstation.bundle
+python -m recovery.restore_page
+python -m unittest desktop.test_locks238 desktop.test_install_check workstation.test_package workstation.test_release
+node --test workstation/test_solo248.cjs desktop/test_power.cjs
+node workstation/test_solo248_ui.cjs docs/
+node workstation/test_solo248_ui.cjs docs/ --firefox
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --observe --playback-buffer
+```
+
+See [test definitions](workstation/results-2.48.md) for the trim comparison, audio settings and recovery limits.
+
 ## Studio 2.47
 
 Regenerate Studio and Solo as below. The browser test loads synthetic takes, checks a replacement input and a narrow display, then compares a continuous render with split stereo blocks at two rates and two start positions. Its only audio destinations are muted or offline.

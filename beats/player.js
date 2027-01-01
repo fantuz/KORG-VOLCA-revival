@@ -164,14 +164,17 @@
   }
   const channel=$('channel'),enable=$('enable'),input=$('input')
   for(let i=1;i<=16;i++)channel.add(new Option(String(i),i))
-  channel.value='10';channel.onchange=panic
+  const watch=MidiWatch($('midiWatch'),{...Object.fromEntries(V.controls.map((id,i)=>[40+i,
+    i<10?V.names[i]+' level':id==='depth'?'Stutter depth':id==='time'?'Stutter time':id])),120:'panic',123:'panic'},channel)
+  channel.value='10';channel.onchange=()=>{watch.reset();panic()}
   const link=TribeClock.device('input',{
     ports:list=>{
       input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
       input.value=link.pending?.id||''
     },
-    detach:lost=>{panic();if(lost)say('MIDI disconnected. Select the returning input manually.')},
+    detach:lost=>{watch.reset();panic();if(lost)say('MIDI disconnected. Select the returning input manually.')},
     receive:e=>{
+      watch.receive(e.data,live&&context.state==='running')
       if(!live||context.state!=='running')return
       const event=V.midi(e.data,+channel.value)
       if(event?.panic)panic()

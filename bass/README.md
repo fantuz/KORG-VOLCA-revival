@@ -1,5 +1,7 @@
 # Volca Bass Revival · Groove 0.2 and Classic 0.1
 
+[Connect a modified instrument to Solo](../workstation/guide-2.48.md#connect-your-hardware) · Check the channel, the last CC and its destination before recording.
+
 **[Play VOLCA Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html)** · [Playing and MIDI guide](../workstation/guide-2.41.md#volca-bass-solo)
 
 Try three independently tuned oscillators on one keyboard. The [software voice](voice.js) runs without the sequencer or an instrument connection. It saves its own patch files. The firmware preservation experiments below remain separate.
