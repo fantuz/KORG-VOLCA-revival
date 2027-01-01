@@ -23,9 +23,11 @@ class RestartAfterReader(TestCase):
             exe.write_bytes(b"original")
             project = work / "Performance.mid"
             project.write_bytes(b"synthetic")
-            out = StringIO()
+            out = self.trace = StringIO()
             with patch.object(fixture, "exercise_profile") as launch, \
                     patch.object(fixture.guard, "observe_roles", return_value=[held if blocked else clear]), \
+                    patch.object(fixture.file_users, "after_conflict", return_value=[{"state": "unknown"}]), \
+                    patch.object(fixture.guard, "quiet_samples", return_value={"codes": [0, 32, 0]}), \
                     patch.object(fixture.guard, "release_samples", side_effect=reads), redirect_stdout(out):
                 fixture.restart_visits(SimpleNamespace(executable=exe), work,
                                        dict(project=fixture.pack.checksum(project)), prior)
@@ -33,6 +35,15 @@ class RestartAfterReader(TestCase):
             self.assertEqual([c.args[2] for c in launch.call_args_list],
                              ["launch-after", "reopen-after", "reopen-final", "launch-final"])
             return json.loads(out.getvalue().splitlines()[-1])
+
+    def test_failed_restart_keeps_original_gate_and_separate_later_evidence(self):
+        with self.assertRaisesRegex(ValueError, "New refusal"):
+            self.trial(blocked=True)
+        original, follow = map(json.loads, self.trace.getvalue().splitlines())
+        self.assertEqual(original["gate"]["codes"], [32])
+        self.assertEqual(follow["later"]["codes"], [0, 32, 0])
+        self.assertTrue(follow["projectPreserved"])
+        self.assertEqual(follow["owners"], [{"state": "unknown"}])
 
     def test_four_new_controls_retain_original_refusals(self):
         result = self.trial()

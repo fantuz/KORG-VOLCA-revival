@@ -4,7 +4,7 @@
 
 ## Playing
 
-The local Windows suite passed 711 Node tests, 157 Python tests and all seven Chromium version comparisons. The Python installation cases use temporary files and simulated failures. Hosted package installation, Mac timing and public file verification are reported separately on the release and issue threads.
+The local Windows suite passed 711 Node tests, 158 Python tests and all seven Chromium version comparisons. The Python installation cases use temporary files and simulated failures. Hosted package installation, Mac timing and public file verification are reported separately on the release and issue threads.
 
 The [sample comparison](test_solo245.cjs) split two-bar Keys and BEATS performances into sequencer packets. At 44.1 and 48 kHz the peak absolute difference between the sum of the strips before the mixer and the Solo preview was below 0.00001. The cases cover a note held across a scene, two simultaneous drums, a mute cut, a sample, changing controls and a tempo change. Seek tests start with the preceding patch, drum mask or held keys. A discontinuous restart does not reconstruct earlier effects.
 
@@ -17,6 +17,10 @@ The [browser check](test_solo245_ui.cjs) used synthetic MIDI and fixed gesture t
 | Edge | 5,263 | 8,406 | Live meter, 75% loop, stereo and group WAV, dry stems |
 
 Peak values are absolute 16-bit PCM samples. Within each browser, group and mix peak and rolling checksum agreed for a single isolated instrument. Freezing controls or reverting to Studio sound changed the checksum. The test opened each group WAV in the ZIP and found audio only in the expected group. Different browsers can render different samples.
+
+### Long stems
+
+An additional eight-bar check exposed a packet left in the queue after exactly 64 steps. Starting a fresh offline context could then silence the second block. Studio retires the packet at its final sample and retains the instrument state. In Chromium and Firefox, an eight-bar pass at 137 BPM with a subsequent tempo change matched two consecutive 64-step blocks to better than 0.000001 across 640,915 stereo frames for each instrument. This test now runs with the browser checks.
 
 ## Timing
 
@@ -34,5 +38,7 @@ These observations are from one Windows host. Earlier scheduling protects audio 
 ## Recovery
 
 Chromium and Firefox read reviews v1–5 and detected 500 ms outside a monitored interval. Unit tests reject invalid divisions, reversed bounds and channels outside 1–16. The [manual review](../recovery/research.md) separates observed settings from firmware claims.
+
+In the [first validation run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/53089319166/job/164396926139), the previously installed 2.44 executable remained busy through 20 probes after the controlled reader closed. This was a fresh refusal at the final reopen. The owner remains unknown. Subsequent builds retain a separate set of late observations and the saved project status without relaxing that deadline. The run was stopped after this failure and the long-stem finding. It produced no release.
 
 The Windows driver separately records an installation error, failed pre-launch check or launch failure, and the saved project digest status. Tests cover changed, preserved and unreadable files. A controlled reader exercises the pre-launch guard on disposable Windows hosts. Follow [Windows results](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) and [physical evidence](https://github.com/fantuz/KORG-VOLCA-revival/issues/15). No device or programmer was involved.

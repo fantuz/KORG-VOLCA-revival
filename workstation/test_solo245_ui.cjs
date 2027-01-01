@@ -108,6 +108,56 @@ async function run(){
       assert.deepEqual(errors,[])
       console.log(JSON.stringify({engine:engine.name(),instrument,changes:changes.length,...result}))
     }
+    // Compare two 64-step stem blocks with an uninterrupted eight-bar pass.
+    const r=await page.evaluate(async()=>{
+     const stats=[]
+     for(const keys of [true,false]){
+      let ms=0,take
+      const save=t=>take=t,now=()=>ms
+      if(keys){
+       const r=KeysCapture.recorder(()=>KeysVoice.defaults,save,now)
+       r.arm(120,8);r.down('a',57,108)
+       ms=5800;r.control('cutoff',25)
+       ms=7971;r.down('b',62,100)
+       ms=8145;r.control('cutoff',84)
+       ms=14980;r.up('a');r.up('b');r.stop()
+      }else{
+       const muted=BeatsVoice.notes.map(()=>false)
+       const r=BeatsCapture.recorder(()=>BeatsVoice.defaults,muted,save,now)
+       r.arm(120,8);r.hit(8,115)
+       ms=5111;r.control('depth',67)
+       ms=7900;r.hit(9,117);ms=7992;r.hit(0,110)
+       ms=8064;r.hit(1,101);ms=8120;muted[9]=true;r.mutes()
+       ms=15210;r.hit(5,120);r.stop()
+      }
+      const p=(keys?KeysCapture:BeatsCapture).project(take,Score)
+      p.soloNative=true;p.bpm=137
+      p.timing=[{bar:5,tick:37,us:407127}]
+      const rate=44100,tracks=keys?[3]:BeatsVoice.notes.map((_,i)=>i+12)
+      const map=Score.timeline(p),steps=StudioMix.timeline(p,1,8,map)
+      const frame=(j,offset=0)=>Math.round(map.secondsAt(24*j+offset)*rate)
+      const track=()=>new SoloTransport.Track(rate,p,true)
+      const render=(a,b,t)=>StudioMix.dryBlock(p,steps,tracks,a,b,frame,rate,null,map.secondsAt,t)
+      const ref=await render(0,128,track()),t=track(),a=await render(0,64,t),b=await render(64,128,t)
+      let peak=0,max=0,diff=0,at=null
+      for(const ch of [0,1]){
+       const left=a.getChannelData(ch),right=b.getChannelData(ch),all=ref.getChannelData(ch)
+       if(left.length!==frame(64)||right.length+left.length!==all.length)throw Error('Length changed')
+       for(let i=0;i<all.length;i++){
+        const v=i<left.length?left[i]:right[i-left.length]
+        if(i>left.length-2000&&i<left.length+2000)peak=Math.max(peak,Math.abs(v))
+        const error=Math.abs(v-all[i])
+        if(error>max){max=error;at=i}
+        if(error>1e-5)diff++
+       }
+      }
+      stats.push({keys,frames:frame(128)+rate,split:frame(64),peak,max,diff,at})
+     }
+     return stats
+    })
+    console.log(JSON.stringify({dryBlocks:r}))
+    for(const t of r){assert.ok(t.peak>.0001);assert.equal(t.diff,0)}
+    assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

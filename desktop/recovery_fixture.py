@@ -47,7 +47,17 @@ def restart_visits(driver, work, earlier, refused):
         start = time.monotonic()
         gate, = guard.observe_roles({"executable": exe}, start=start)
         if not guard.released(gate):
+            # Retain the decision before observing the reader. Even a later
+            # clear sample cannot authorize another launch in this trial.
             print(json.dumps(dict(fixture="blocked-restart", stage=stage, gate=gate)), flush=True)
+            owners = file_users.after_conflict({"executable": exe}, [gate], start)
+            later = guard.quiet_samples(exe, "executable", start) if owners else None
+            try:
+                preserved = pack.checksum(work / "Performance.mid") == earlier["project"]
+            except OSError:
+                preserved = None
+            print(json.dumps(dict(fixture="blocked-restart-evidence", stage=stage, owners=owners,
+                                  later=later, projectPreserved=preserved)), flush=True)
             raise ValueError("New refusal after controlled reader closed")
         clear = guard.release_samples(exe, "executable", start)
         ordinary = file_users.snapshot(exe)

@@ -107,6 +107,10 @@ globalThis.SoloTransport=(()=>{
         if(this.keys)this.player.engine.render(lanes[0])
         else this.player.engine.render(this.scratch.subarray(0,n),lanes)
         i+=n
+        // The next dry stem block has a fresh OfflineAudioContext and its
+        // frame counter starts over. Drop a completed packet immediately,
+        // keeping only the instrument state across the cut.
+        if(at+n===packet.end)this.queue.shift()
       }
     }
   }
