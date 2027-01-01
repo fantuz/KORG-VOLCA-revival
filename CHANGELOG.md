@@ -2,6 +2,8 @@
 
 ## [Studio 2.41](workstation/guide-2.41.md) · Web and validation builds
 
+[Playing guide](workstation/guide-2.41.md) · [Measurements and limits](workstation/results-2.41.md) · [Temporary downloads](workstation/results-2.41.md#validation-downloads) · [Checksums](workstation/SHA256SUMS-2.41.txt)
+
 - Play [VOLCA Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) with three oscillators, slide, envelopes, modulation, six patches and independent MIDI input.
 - Adjust Warmth on [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) and compare two dry recordings locally. Existing patches open at zero Warmth.
 - Check both clocks in a rehearsal, review two dates for seven instruments and preserve staged music when a reader arrives during a Windows copy.
