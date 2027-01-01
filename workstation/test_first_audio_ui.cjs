@@ -14,11 +14,14 @@ const factors=process.argv.includes('--factors')
 const cueSeries=process.argv.includes('--cue-series')
 // Use the same flag for the expected edition and positional file parsing.
 // Historical comparisons before 2.25 have their own reference editions.
+const latestEdition='--studio247'
 const editions=process.argv.slice(2).filter(f=>f.startsWith('--studio'))
 assert.ok(editions.length<=1,'Choose one Studio version')
 const [editionFlag]=editions
-if(editionFlag)assert.match(editionFlag,/^--studio2(?:2[2-9]|[3-9]\d|[1-9]\d{2,})$/)
+if(editionFlag)assert.match(editionFlag,/^--studio2[1-9]\d+$/)
 const minor=editionFlag?Number(editionFlag.slice('--studio2'.length)):0
+if(editionFlag)assert.ok(minor>=22&&minor<=Number(latestEdition.slice('--studio2'.length)),
+  'Supported comparison editions run from --studio222 through '+latestEdition)
 const candidate='2.'+Math.max(25,minor)
 const studio225=minor>=25
 const studio224=minor===24
