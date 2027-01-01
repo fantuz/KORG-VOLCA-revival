@@ -252,6 +252,7 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const placement=!legacy&&p&&Object.hasOwn(p,'soloPlacement')
     const curves=!legacy&&p&&Object.hasOwn(p,'soloCurves')
     const beatsTake=!legacy && p && Object.hasOwn(p,'beatsTake')
     const soloNative=!legacy && p && Object.hasOwn(p,'soloNative')
@@ -261,7 +262,7 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
-      ...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
+      ...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
       ...(keysTake?{keysTake:null}:{}),...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
@@ -275,7 +276,7 @@ globalThis.Score = (() => {
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
-    if(pair||curves)SoloParts.validate(p,check)
+    if(pair||curves||placement)SoloParts.validate(p,check)
     if(original){
       try{globalThis.TribePerformance.validate(p.monotribeOriginal)}
       catch{check(false)}

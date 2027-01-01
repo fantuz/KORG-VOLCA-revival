@@ -251,7 +251,7 @@ if(typeof document!=='undefined'){
             menu.value=cycle[key];menu.onchange=()=>{cycle[key]=menu.value}
           }
           const passes=review.passes[id][+position.value],group=add(controls,'div','cyclePasses')
-          add(group,'p',null,'Optional cycle log · Use one recording and channel. Enter up to 16 non-overlapping cycles. Keep partial or unmonitored streams unknown.')
+          add(group,'p',null,'Optional cycle log · Use one recording and channel. Enter up to 16 non-overlapping cycles. Leave gaps unknown unless two adjacent cycles have recorded clock. Measure from the last tick before the boundary to the first at or after it.')
           const list=add(group,'div'),append=add(group,'button',null,'Add observed cycle')
           function paintPasses(){
             list.replaceChildren();append.disabled=passes.length>=16
@@ -269,7 +269,17 @@ if(typeof document!=='undefined'){
                 for(const value of ['unknown','quiet','active'])menu.add(new Option(value,value))
                 menu.value=pass[key];menu.onchange=()=>{pass[key]=menu.value}
               }
-              add(box,'button',null,'Remove pass').onclick=()=>{passes.splice(index,1);paintPasses()}
+              const boundary=add(add(box,'label',null,'At start '),'select','boundaryEvent')
+              for(const x of ['unknown','start','continue','stop','position'])boundary.add(new Option(x,x))
+              boundary.value=pass.event??'unknown'
+              boundary.onchange=()=>{pass.event=boundary.value}
+              if(index){
+                const interval=add(add(box,'label',null,'Clock interval (ms) '),'input','boundaryGap')
+                interval.type='number';interval.min=1;interval.max=86400000
+                interval.placeholder='Unknown';interval.value=pass.gapMs??''
+                interval.oninput=()=>{pass.gapMs=interval.value===''?null:interval.valueAsNumber}
+              }
+              add(box,'button',null,'Remove pass').onclick=()=>{passes.splice(index,1);if(passes[index])delete passes[index].gapMs;paintPasses()}
             })
           }
           append.onclick=()=>{

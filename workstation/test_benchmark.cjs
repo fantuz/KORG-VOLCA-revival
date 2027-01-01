@@ -59,15 +59,16 @@ async function main(){
       const key=workload+alternate
       run=key===previous?run+1:1
       previous=key
-      const {report,unchanged,protectedOpening,liveOpening}=await page.evaluate(async ({first,dense,sustained,alternate})=>{
+      const {report,unchanged,protectedOpening,liveOpening,tail}=await page.evaluate(async ({first,dense,sustained,alternate})=>{
         const before=JSON.stringify(p)
         const report=await StudioBenchmark.run({first,dense,sustained,alternate})
-        return {report,liveOpening:typeof StudioTiming.prototype.openingLead==='function',protectedOpening:typeof StudioTiming.prototype.opening==='function',unchanged:before===JSON.stringify(p)&&!window.midiRequests&&!ports.access&&!playing&&!ctx}
+        return {report,tail:sustained?StudioBenchmark.liveWindow:null,liveOpening:typeof StudioTiming.prototype.openingLead==='function',protectedOpening:typeof StudioTiming.prototype.opening==='function',unchanged:before===JSON.stringify(p)&&!window.midiRequests&&!ports.access&&!playing&&!ctx}
       },{first,dense,sustained,alternate})
       if(!matched)await page.close()
       assert.deepEqual(errors,[])
       assert.ok(unchanged,'Probe touched the project, main audio context or MIDI')
       const receipt={browser:choice,version:browser.version(),platform:process.platform,arch:process.arch,run,...report}
+      if(tail)console.log(JSON.stringify({format:'live-window/1',browser:choice,first,run,tail}))
       reports.push(receipt)
       console.log(JSON.stringify(receipt))
       assert.equal(report.format,'studio-timing/1')

@@ -1014,9 +1014,10 @@ globalThis.KeysCapture=(()=>{
   }
   function source(p,scene=0){
     const t=p.keysTake
-    if(!t||p.soloGrid||p.soloPair?.keys.grid||scene>=(t.bars||1))return null
+    const bar=p.soloPlacement?.keys?.[scene]??scene
+    if(!t||bar<0||p.soloGrid||p.soloPair?.keys.grid||bar>=(t.bars||1))return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
-    const {row,hits}=cache.get(t)[scene],part=p.scenes[scene][3]
+    const {row,hits}=cache.get(t)[bar],part=p.scenes[scene][3]
     return part.length===16&&row.steps.every((s,i)=>s.note===part.steps[i].note&&s.gate===part.steps[i].gate&&
       s.chord===part.steps[i].chord&&s.velocity===part.steps[i].velocity&&s.offset===part.steps[i].offset)?hits:null
   }
@@ -1148,12 +1149,15 @@ globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
     $('power').textContent='STANDBY'
     $('resumeAudio').hidden=true
   }
-  let clockSerial=0,resuming=null
+  // Prepare the source without opening audio, a port or a permission prompt.
+  let clockSerial=0,resuming=null,source
+  const workletUrl=()=>source??='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
+  if(poly&&window.requestIdleCallback)window.requestIdleCallback(workletUrl)
   async function movingClock(context,ticket,confirmRender=false){
     // An installed worklet and a resolved resume() can still precede the
     // first render quantum. A complete MIDI gesture can otherwise land at 0.
     const first=context.currentTime,deadline=performance.now()+4000
-    while(context.currentTime<=first){
+    while((!poly||!confirmRender)&&context.currentTime<=first){
       if(ticket!==epoch)return
       if(performance.now()>=deadline)throw Error('Audio clock did not start. Select an active audio output and retry.')
       await new Promise(resolve=>setTimeout(resolve,5))
@@ -1182,7 +1186,7 @@ globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
     pending=(async()=>{
       const context=ctx=new AudioContext({latencyHint:'interactive'})
       if(!context.audioWorklet)throw Error('Use HTTPS or open the offline file in Chrome or Edge.')
-      const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
+      const url=workletUrl()
       await Promise.all([context.resume(),context.audioWorklet.addModule(url)])
       if(epoch!==ticket)return
       node=new AudioWorkletNode(context,poly?'keys-voice':bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
@@ -1203,7 +1207,7 @@ globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
       }
       node.onprocessorerror=()=>{panic();releaseAudio();status('Audio stopped. Press a key to restart.')}
       $('power').textContent='STARTING'
-      await movingClock(context,ticket)
+      await movingClock(context,ticket,poly)
       if(ticket!==epoch)return
       $('power').textContent='AUDIO ON'
       draw()

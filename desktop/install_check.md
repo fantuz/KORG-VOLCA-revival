@@ -1,5 +1,17 @@
 # Desktop installation and upgrade checks
 
+## Studio 2.47 · Windows retry readiness
+
+The Setup rehearsal uses a temporary profile and muted audio. After the final executable read, **retry-heartbeat** measures launch to the driver's first signal. **retry-readiness** reports three cumulative durations from that signal, in milliseconds.
+
+| Field | What finished |
+| --- | --- |
+| signalToUiMs | The correct Studio page and storage controls became available. |
+| signalToProjectMs | Draft, sample, saved checkpoint and Project MIDI checks finished. |
+| signalToAudioMs | The muted audio clock advanced. A null value means progress was unconfirmed within the observation window or the context was unavailable. |
+
+Do not add these three values together. The two processes use separate monotonic clocks. The private pipe carries a fixed-size timing record. The diagnostic log reports no process identifiers or local paths from this record. Missing or invalid evidence fails a successful retry check. The test neither forces a locked file open nor simulates a real power cut.
+
 In 2.46 the driver checks the executable once more after verifying the installed tree, immediately before launching the retry driver. A failed read stops the retry. The disposable Setup and portable fixtures also introduce a reader after the previous clear check. Look for `retry-final-reader`, a sharing or lock violation (32 or 33) and an unchanged saved project. This is a deliberate refusal.
 
 On a successful Setup retry, `launchToSignalMs` measures the interval from the last check to the driver's first launch signal. It includes process startup. It does not measure UI or audio readiness. A reader could still acquire a handle during that interval. Keep unexpected refusals in the evidence even if a subsequent job succeeds. Never terminate an unknown reader or delete a profile to make this test pass.

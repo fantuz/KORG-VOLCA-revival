@@ -53,6 +53,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.extraReads=this.sceneReads=this.liveSceneReads=this.deepSceneReads=this.sceneDeferrals=0
     this.openingReads=this.fourthReads=this.rollReads=this.liveEarlyReads=0
     this.liveCandidate=null
+    this.liveReserve=null
     this.busyBatch=null
     this.lastDenseCost=null
     this.rollCandidate=false
@@ -375,6 +376,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(!Number.isFinite(now)||now<0)return
     this.restScene=null
     this.previousWake=now
+    this.liveReserve=null
     this.wakeGapMs=previous===null?null:Math.round((now-previous)*1000)/1000
     const previousHorizon=this.horizon
     // Snapshot before reacting. The margin is to the next unread step.
@@ -577,6 +579,7 @@ globalThis.StudioTiming=class StudioTiming {
   }
   cancelRollPair(){
     this.liveCandidate=null
+    this.liveReserve=null
     this.busyBatch=null
     this.lastDenseCost=null
     this.rollCandidate=false
@@ -636,7 +639,7 @@ globalThis.StudioTiming=class StudioTiming {
     // One local chord only. A shallow start and a busy passage with
     // consecutive slow polls have different exposure to the next stall.
     const candidate=this.liveCandidate
-    if(!safe)this.liveCandidate=null
+    if(!safe)this.liveCandidate=this.liveReserve=null
     if(safe&&candidate&&this.mode==='live'&&candidate.scene===next.scene&&candidate.position===next.position&&
         candidate.step===this.steps&&candidate.score===score){
       const opening=this.steps===2&&this.sinceRestart===2&&next.position===2&&
@@ -644,6 +647,20 @@ globalThis.StudioTiming=class StudioTiming {
       const passage=this.sinceRestart>16&&candidate.audible>=8&&window===.208&&
         this.futureSteps.length>=2&&this.wakeGapMs>=28&&this.wakeGapMs<64&&
         this.recentWakes.at(-2)?.gapMs>=24&&due<now+.384
+      // A 71 ms poll left 278 ms of lead in the Intel Live trace. The
+      // next stall stranded two adjacent chords. Only cover the warning
+      // step and up to two more dense groups within this same callback.
+      const warning=this.sinceRestart>16&&this.futureSteps.length>=2&&window===.208&&
+        this.wakeGapMs>=64&&this.wakeGapMs<112&&due<now+.320
+      const carry=this.liveReserve
+      const follow=carry&&carry.score===score&&carry.scene===next.scene&&
+        carry.position+1===next.position&&candidate.audible>=8&&due<now+.560
+      if(warning||follow){
+        const left=carry?carry.left-1:2
+        this.liveReserve=left?{score,scene:next.scene,position:next.position,left}:null
+        this.liveCandidate=null
+        this.liveEarlyReads++;return true
+      }
       if(opening||passage){
         this.liveCandidate=null
         this.liveEarlyReads++

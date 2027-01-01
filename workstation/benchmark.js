@@ -417,6 +417,7 @@ globalThis.StudioBenchmark=(()=>{
     })()
     return request.done
   }
+  let liveWindow=[]
   async function take(song,mode,signal,load,sustained,session=null,onRestart,onRetry){
     // A cancellation can return control before the device releases its
     // clock. Join that exact close on an immediate retry, never open two.
@@ -441,6 +442,8 @@ globalThis.StudioBenchmark=(()=>{
     const created=performance.now()
     let interval,recorder,monitor,cue,closed=false,phase='resume'
     const markers=[]
+    const traceLive=!session&&sustained&&mode==='live'
+    if(traceLive)liveWindow=[]
     const progress=()=>({phase,elapsedMs:round(performance.now()-started),clockMs:round(ctx.currentTime*1000),
       steps:timing.steps,probes:markers.length,voices:timing.voices,lateVoices:timing.lateVoices,
       restarts:timing.restarts,maxGapMs:round(timing.maxGapMs),firstReadyMs:markers[0]?.readyMs??null})
@@ -556,6 +559,8 @@ globalThis.StudioBenchmark=(()=>{
             timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&canSchedule(timing,when,now,song,steps,load,loadSteps,j)){
               stepMs=round((when-now)*1000)
+              if(traceLive&&j>=48&&j<56)liveWindow.push({step:j+1,gapMs:wakeMs,marginMs:stepMs,
+                clockMs:round(now*1000),wallMs:round(performance.now()-started),early:timing.liveEarlyReads})
               if(setup)setup.begin(j,now,stepMs,performance.now())
               const preview=timing.preview,restarted=timing.observeStep(when,now)
               if(restarted){
@@ -586,6 +591,11 @@ globalThis.StudioBenchmark=(()=>{
               if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               schedule(song,graph,steps[j],steps.length-j,elapsed)
               if(setup)setup.end(j,performance.now())
+              if(traceLive&&j>=48&&j<56){
+                const sample=liveWindow.at(-1)
+                sample.setupMs=round(performance.now()-started-sample.wallMs)
+                sample.audioMs=round(ctx.currentTime*1000-sample.clockMs)
+              }
               when+=elapsed(24)
               j++
               if(band)timing.previewNext(load,loadSteps[j])
@@ -661,6 +671,7 @@ globalThis.StudioBenchmark=(()=>{
     if(!['balanced',alternate].includes(first))throw Error('Choose which of the two modes to run first.')
     if(typeof dense!=='boolean'||typeof sustained!=='boolean')throw Error('Choose a reference, dense or sustained test.')
     busy=true
+    liveWindow=[]
     const report={format:'studio-timing/1',first,workload:sustained?'sustained':dense?'dense':'reference'}
     try{
       const song=fixture(sustained),load=dense||sustained?denseFixture(sustained):null
@@ -763,6 +774,6 @@ globalThis.StudioBenchmark=(()=>{
         (r.restartLog?' · '+r.restartLog.events.map(e=>'Step '+e.step+' shifted '+e.shiftMs+' ms').join(' · '):'')
     }).join('\n')
   }
-  return Object.freeze({run,matchedPlan,canSchedule,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
+  return Object.freeze({get liveWindow(){return liveWindow.slice()},run,matchedPlan,canSchedule,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
     observeOpening,timeoutFields:Object.freeze(timeoutFields),timeoutProgress,timeoutText,probeEvidence:timingEvidence,probeSummary,probeSpacing,openingClocks})
 })()

@@ -1,5 +1,18 @@
 # Reproducing this checkpoint
 
+## Studio 2.47
+
+Regenerate Studio and Solo as below. The browser test loads synthetic takes, checks a replacement input and a narrow display, then compares a continuous render with split stereo blocks at two rates and two start positions. Its only audio destinations are muted or offline.
+
+```sh
+node --test workstation/test_solo247.cjs
+node workstation/test_solo247_ui.cjs docs/
+node workstation/test_solo247_ui.cjs docs/ --firefox
+python -m unittest desktop.test_locks238 workstation.test_release workstation.test_package
+```
+
+Use `--edge` on Windows or `--offline` with the extracted web directory. See the [measurement definitions](workstation/results-2.47.md).
+
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
 ## Studio 2.46

@@ -147,7 +147,7 @@ async function main(){
         await passes.getByText('Add observed cycle').click()
         const box=passes.locator('fieldset').nth(n)
         await box.locator('input').first().fill(String(n*2000))
-        await box.locator('input').last().fill(String(n*2000+2000))
+        await box.locator('input').nth(1).fill(String(n*2000+2000))
         await box.locator('select').first().selectOption('quiet')
         await box.locator('select').nth(1).selectOption('active')
       }
@@ -157,6 +157,14 @@ async function main(){
       await page.setInputFiles('#datedReviews',[file('sixth.json',sixth),file('first.json',first)])
       await wait('dateRows','Pass 2 · unknown → 2000–4000 ms')
       await wait('dateRows','MIDI clock unknown → active')
+      const pass=passes.locator('fieldset').nth(1)
+      await pass.locator('select').nth(2).selectOption('active')
+      await pass.locator('.boundaryEvent').selectOption('continue')
+      await pass.locator('.boundaryGap').fill('42')
+      const seventh=JSON.parse(await download('saveReview'))
+      assert.equal(seventh.format,'revival-review/7')
+      await page.setInputFiles('#datedReviews',[file('seventh.json',seventh),file('first.json',first)])
+      await wait('dateRows','Event unknown → continue · Clock interval unknown → 42 ms')
       second.units['monotribe-a'].alias='replaced'
       await page.setInputFiles('#datedReviews',[file('first.json',first),file('second.json',second)])
       await wait('dateNote','Previous comparison unchanged')

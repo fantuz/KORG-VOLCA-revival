@@ -1,5 +1,25 @@
 # Independent firmware research
 
+## Studio 2.47 · What crossed the cycle boundary?
+
+For Bass, Keys and BEATS, keep a private time-stamped log beside the video. The optional version 7 review accepts a boundary event (Start, Continue, Stop or Song Position Pointer) only with covered, active transport. Leave it unknown when attribution is ambiguous. Earlier reviews open without inferred events.
+
+Measure the interval from the final Timing Clock before the boundary to the first tick at or after it. Enter whole milliseconds on the **second** of two touching passes, with clock activity documented in each. Keep the raw times separately. A gap in monitor coverage, a disconnected device or a stopped clock means **unknown**. A silent note channel says nothing about clock continuity.
+
+| Observation | Interpretation |
+| --- | --- |
+| 42 ms at a nominal 120 BPM | Timing Clock runs at 24 pulses per quarter. The nominal interval is 20.83 ms. Compare neighboring intervals and the capture resolution before attributing a lost tick. |
+| Continue with no new position recorded | Record Continue. Do not invent a position or assume the sequence resumed at the first step. |
+| Position value 16 | The unit is six clocks. This corresponds to 96 clocks, four quarter notes. Keep the actual value in the private log. |
+
+The [MIDI Association message summary](https://midi.org/summary-of-midi-1-0-messages) defines these units. The review records observations and never transmits a transport command.
+
+### Original FM follow-up
+
+Keep generation, observed system version, clock source, receive settings and monitor direction alongside each take. The [original chart](https://cdn.korg.com/us/support/download/files/0ee40bc9fbbb72aa51d519df2af5697d.pdf) ties clock and command reception to the Auto clock setting and CC 41 to short-message reception. [KORG Japan's 1.07 history](https://www.korg.com/jp/support/download/software/0/558/3011/) documents a fix for Song Position Pointer reception. This makes the version and distinction between Continue and Position important when comparing two existing traces. The cycle form covers Bass, Keys and BEATS. Keep FM evidence in the [FM timeline](fm_takes.md) and separate source log.
+
+The [original specifications](https://www.korg.com/us/products/dj/volca_fm/specifications.php) describe three voices, six operators and 32 algorithms. Studio's four routes are independent software models. Neither hearing a similar patch nor matching transport establishes firmware identity. Keep [both original updater stages](fm_evidence.md) separate from [FM2 1.12](https://www.korg.com/us/support/download/software/0/892/4964/). WorkFlash, touch-controller state, user material and recovery without SYNC remain open. This review used public documents and synthetic records only.
+
 ## Studio 2.46 · What happened on each pass?
 
 A running clock can accompany a silent channel. A transport message can change the observed position. For each return to the same step in Bass, Keys or BEATS, line up the video and private monitor log on one time axis. Record the device alias, slot, observed firmware version and monitoring settings separately.

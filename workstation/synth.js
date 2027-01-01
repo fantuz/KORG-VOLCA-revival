@@ -1,7 +1,13 @@
 // Software sound patches. No device discovery, MIDI messages or vendor programs.
 'use strict'
 globalThis.StudioSynth=(()=>{
+  const six=Object.freeze({
+    cascade6:Object.freeze([-1,0,1,2,3,4]),trios6:Object.freeze([-1,0,1,-1,3,4]),
+    pairs6:Object.freeze([-1,0,-1,2,-1,4]),fan6:Object.freeze([-1,0,0,0,0,0])
+  })
+  const sixNames=Object.freeze({cascade6:'Cascade',trios6:'Two stacks',pairs6:'Three pairs',fan6:'Fan'})
   const algorithms=Object.freeze({
+    ...six,
     chain:Object.freeze([-1,0,1,2]), pairs:Object.freeze([-1,0,-1,2]),
     fan:Object.freeze([-1,0,0,0]), parallel:Object.freeze([-1,-1,-1,-1])
   })
@@ -49,7 +55,7 @@ globalThis.StudioSynth=(()=>{
   function validate(voice,patch){
     if(family(voice)==='fm')return shape(patch,['algorithm','operators'])&&
       typeof patch.algorithm==='string'&&Object.hasOwn(algorithms,patch.algorithm)&&
-      array(patch.operators,4,op=>shape(op,['ratio','level','attack','decay'])&&
+      array(patch.operators,algorithms[patch.algorithm].length,op=>shape(op,['ratio','level','attack','decay'])&&
         ratio(op.ratio)&&integer(op.level,0,100)&&integer(op.attack,1,250)&&integer(op.decay,20,2000))
     return voice==='modular'&&shape(patch,['wave','ratio','fold','rate','contour','routes'])&&
       waves.includes(patch.wave)&&ratio(patch.ratio)&&integer(patch.fold,0,100)&&
@@ -94,7 +100,7 @@ globalThis.StudioSynth=(()=>{
     storage.setItem(key,JSON.stringify([...presets].map(([name,patch])=>({name,patch}))))
     return true
   }
-  const api=Object.freeze({validate,make,presets,graph:routing,foldCurve,storageKey,library,save})
+  const api=Object.freeze({sixNames,validate,make,presets,graph:routing,foldCurve,storageKey,library,save})
   if(typeof document!=='undefined'){
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true})
     else setup()
@@ -279,10 +285,10 @@ globalThis.StudioSynth=(()=>{
         const roles=[]
         const redraw=()=>{
           const feeds=routing(draft.algorithm)
-          diagram.textContent={chain:'4 → 3 → 2 → 1 → Out',pairs:'2 → 1 + 4 → 3',fan:'2 + 3 + 4 → 1 → Out',parallel:'1 + 2 + 3 + 4 → Out'}[draft.algorithm]
+          diagram.textContent=sixNames[draft.algorithm]||({chain:'4 → 3 → 2 → 1 → Out',pairs:'2 → 1 + 4 → 3',fan:'2 + 3 + 4 → 1 → Out',parallel:'1 + 2 + 3 + 4 → Out'}[draft.algorithm])
           roles.forEach((el,i)=>{el.textContent=feeds[i]<0?'Output':'→ Op '+(feeds[i]+1)})
         }
-        choose(top,'synthAlgorithm','Algorithm',draft,'algorithm',{chain:'Chain',pairs:'Two pairs',fan:'Three into one',parallel:'Parallel'},redraw)
+        choose(top,'synthAlgorithm','Algorithm',draft,'algorithm',draft.operators.length===6?sixNames:{chain:'Chain',pairs:'Two pairs',fan:'Three into one',parallel:'Parallel'},redraw)
         draft.operators.forEach((op,i)=>{
           const row=add(panel,'div','synthRow synthOp')
           const heading=add(row,'strong',null,'Op '+(i+1))

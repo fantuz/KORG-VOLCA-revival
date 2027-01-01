@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 2.47](workstation/guide-2.47.md) · FM Solo and take placement
+
+[Play FM](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo) · [Checks](workstation/results-2.47.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.47.0)
+
+- Play a three-voice, six-operator keyboard with a MIDI input and apply the sound to a Studio track.
+- Preview Keys and BEATS bars in A–H. Copy or shift automation points with optional snapping. Reopen the sources and edits from Project MIDI.
+- Prepare Solo playback during resume, protect a short run of dense Live chords and compare uninterrupted renders with split exports.
+- Separate Windows retry launch, project and audio readiness. Compare cycle events and adjacent MIDI clock intervals using private evidence.
+
 ## [Studio 2.46](workstation/guide-2.46.md) · Keys and BEATS together
 
 [Play Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Checks](workstation/results-2.46.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.46.0)

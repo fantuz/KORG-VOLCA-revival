@@ -69,6 +69,13 @@ globalThis.SoloParts=(()=>{
       }
       check(!p.soloGrid&&!p.soloNative&&!p.soloStatic)
     }
+    if(Object.hasOwn(p,'soloPlacement')){
+      check(object(p.soloPlacement)&&Object.keys(p.soloPlacement).length)
+      for(const [k,map] of Object.entries(p.soloPlacement)){
+        check(kinds.includes(k)&&take(p,k)&&Array.isArray(map)&&map.length===8&&map.some(i=>i>=0))
+        check(Array.from(map).every(i=>Number.isInteger(i)&&i>=-1&&i<(take(p,k).bars||1)))
+      }
+    }
     if(!Object.hasOwn(p,'soloCurves'))return
     check(object(p.soloCurves)&&Object.keys(p.soloCurves).length)
     for(const [k,curves] of Object.entries(p.soloCurves)){
@@ -87,32 +94,81 @@ globalThis.SoloParts=(()=>{
       }
     }
   }
-  // Produce a fully validated candidate first. The caller can cancel the swap.
-  function merge(song,t,{native=false,extend=false}={}){
+  function mapping(p,k){
+    const t=take(p,k)
+    return p.soloPlacement?.[k]??Array.from({length:8},(_,i)=>i<(t?.bars??(t?1:0))?i:-1)
+  }
+  function bar(p,k,scene){
+    const map=p.soloPlacement?.[k]
+    return map?map[scene]:scene<(take(p,k)?.bars??1)?scene:-1
+  }
+  function placement(t,{at=0,first=0,size=(t.bars||1)-first,times=1}={}){
+    if(![at,first,size,times].every(Number.isInteger)||at<0||first<0||times<1||size<1||
+        first+size>(t.bars||1)||at+size*times>8)
+      throw Error('Choose whole source bars and a destination that ends by scene H.')
+    return Array.from({length:size*times},(_,i)=>({scene:at+i,bar:first+i%size}))
+  }
+  // Move or duplicate a range in capture time. Never quantize unselected
+  // points or overwrite them just because two targets share a timestamp.
+  function range(t,rows,{from,to,beats=0,copy=false,snap=0}){
+    if(![from,to].every(Number.isInteger)||from<0||to<from||to>=rows.length||
+        !Number.isFinite(beats)||Math.abs(beats)>32||![0,1,2,4,8].includes(snap))
+      throw Error('Check the first and last point and the beat offset.')
+    const beat=60000000/t.bpm,keep=rows.filter((_,i)=>copy||i<from||i>to)
+    const used=new Set(keep.map(x=>x.at))
+    const moved=rows.slice(from,to+1).map(({at,value})=>{
+      const target=at+beats*beat
+      at=Math.round(snap?Math.round(target*snap/beat)*beat/snap:target)
+      if(at<0||at>=length(t))throw Error('The selection would fall outside the take.')
+      if(used.has(at))throw Error('Two points would overlap. Choose another shift or a finer grid.')
+      used.add(at)
+      return {at,value}
+    })
+    return {list:keep.concat(moved).sort((a,b)=>a.at-b.at),moved}
+  }
+  // Copying a selection reuses its original take and curve edits. Importing
+  // a new source replaces only the projected rows shown in the review.
+  function merge(song,t,{native=false,extend=false,place=null,reuse=false}={}){
     const S=Score,k=KeysCapture.accepts(t)?'keys':'beats',other=k==='keys'?'beats':'keys'
+    if(reuse&&t!==take(song,k))throw Error('Take changed. Reopen the review.')
     const incoming=(k==='keys'?KeysCapture:BeatsCapture).project(t,S)
-    const p=S.snapshot(song),previous=take(p,k)
-    const bars=t.bars||1,count=Math.max(bars,previous?(previous.bars||1):0)
+    const p=S.snapshot(song),previous=take(p,k),bars=t.bars||1
+    const plan=placement(t,place||{})
     const tracks=k==='keys'?[3]:Array.from({length:10},(_,i)=>12+i)
-    for(let s=0;s<count;s++)for(const i of tracks)p.scenes[s][i]=incoming.scenes[s][i]
-    if(p.soloCurves?.[k]){
-      delete p.soloCurves[k]
-      if(!Object.keys(p.soloCurves).length)delete p.soloCurves
+    const map=reuse?mapping(p,k).slice():Array(8).fill(-1)
+    for(const {scene,bar} of plan){
+      map[scene]=bar
+      for(const i of tracks)p.scenes[scene][i]=S.clone(incoming.scenes[bar][i])
     }
-    if(take(p,other)&&!p.soloPair){
-      p.soloPair={[other]:route(p,other),[k]:{native:false,grid:false,frozen:false}}
-      delete p.soloNative;delete p.soloGrid;delete p.soloStatic
+    // Older direct imports replaced all preceding source rows. Explicit
+    // placement instead protects every row outside the selected scenes.
+    const count=place?plan.length:Math.max(bars,previous?(previous.bars||1):0)
+    if(!place)for(let j=bars;j<count;j++)for(const i of tracks)p.scenes[j][i]=S.empty(i)
+    if(!reuse){
+      if(p.soloCurves?.[k]){
+        delete p.soloCurves[k]
+        if(!Object.keys(p.soloCurves).length)delete p.soloCurves
+      }
+      if(take(p,other)&&!p.soloPair){
+        p.soloPair={[other]:route(p,other),[k]:{native:false,grid:false,frozen:false}}
+        delete p.soloNative;delete p.soloGrid;delete p.soloStatic
+      }
+      p[k+'Take']=take(incoming,k)
+      setting(p,k,'grid',false);setting(p,k,'frozen',false)
     }
-    p[k+'Take']=take(incoming,k)
-    setting(p,k,'grid',false);setting(p,k,'frozen',false)
+    if(map.some((b,i)=>b!==(i<bars?i:-1)))p.soloPlacement={...p.soloPlacement,[k]:map}
+    else if(p.soloPlacement){
+      delete p.soloPlacement[k]
+      if(!Object.keys(p.soloPlacement).length)delete p.soloPlacement
+    }
     if(native)for(const id of kinds)if(take(p,id))setting(p,id,'native',true)
-    if(extend&&bars>1){
+    if(extend){
       const chain=p.chaining?p.chain:S.letters[p.scene]
-      const extra=Array.from(S.letters.slice(0,bars)).filter(x=>!chain.includes(x)).join('')
+      const extra=plan.map(x=>S.letters[x.scene]).filter(x=>!chain.includes(x)).join('')
       if(extra){p.chain=chain+extra;p.chaining=true}
     }
-    return {project:S.validate(p),k,tracks,count,bars,replacing:!!previous}
+    return {project:S.validate(p),k,tracks,count,bars,replacing:!!previous,plan}
   }
-  return {kinds,kind,take,length,enabled,route,setting,select,points,lane,events,setLane,validate,merge}
+  return {bar,mapping,placement,range,kinds,kind,take,length,enabled,route,setting,select,points,lane,events,setLane,validate,merge}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloParts

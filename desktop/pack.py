@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.46.0"
+VERSION = "2.47.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -75,6 +75,8 @@ def smoke(executable, *, install_only=False, legacy_live=False, show=False):
                             "STUDIO_SHOW_CHECK": "1" if show else "0",
                             "STUDIO_INSTALL_CHECK": "1" if install_only else "0"})
         result = json.loads(path.read_text(encoding="utf-8"))
+        for sample in result.pop("liveWindows", []):
+            print(json.dumps({"format": "live-window/1", "browser": "electron", **sample}, separators=(",", ":")), flush=True)
         if "keysWake" in result:
             print(json.dumps({"format": "keys-wake/1", **result.pop("keysWake")}, separators=(",", ":")), flush=True)
         if show:

@@ -126,7 +126,12 @@ async function runWake(wake){
     await sleep(75)
     const offStamp=performance.now(),off=sendProbe(0)
     inputStamps.push([onStamp,offStamp])
-    if(wake){cc(64,0);heartbeat(2*k+1)}
+    if(wake){
+      // Include a separate pedal-up gesture after key-up on the first,
+      // replacement and last input. Keep the original key-up timestamp.
+      if(k===0||k===8||k===15)await sleep(24)
+      cc(64,0);heartbeat(2*k+1)
+    }
     inputs.push([on,off])
     await sleep(155)
     const first=signals.length-count

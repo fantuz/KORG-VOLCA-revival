@@ -1,5 +1,7 @@
 # Volca Beats · Four-pass fills
 
+[Arrange a Solo take](../workstation/guide-2.47.md#place-bars) · Place selected source bars in scenes A–H, repeat them and [move or copy automation points](../workstation/guide-2.47.md#edit-a-range). Keep the original take in Project MIDI.
+
 **[Play VOLCA BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)** · [Kit and controller guide](../workstation/guide-2.43.md#play-a-kit) · [Preservation notes](../recovery/research.md)
 
 [![BEATS Solo mixer, kick, snare, toms, hats, sample controls and stutter](../workstation/beats-2.44.png)](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.46</title>
+<title>Volca Revival Studio 2.47</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -556,6 +556,56 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 .cyclePasses fieldset{margin:8px 0;min-width:0;border:1px solid #485565;border-radius:6px}
 .cyclePasses label{display:inline-flex;gap:4px;flex-wrap:wrap;margin:4px}
 .cyclePasses input{max-width:9em}
+
+#soloReview .soloRange{justify-content:flex-start;gap:9px;margin:11px 0}
+#soloReview .soloRange label{margin:0;font-size:12px;gap:4px}
+#soloReview .soloRange input,#soloReview .soloRange select{padding:5px}
+#soloReview .soloRange input{width:61px}
+#soloBatch{margin-top:12px;border-top:1px solid #35404c;padding-top:10px}
+#soloBatch summary{font-weight:650;cursor:pointer;color:#8cdcca;font-size:13px}
+#rangeInfo{margin-top:10px;line-height:1.5;color:#ffcd8c}
+#soloPlan{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#soloPlan span{text-align:center;background:#242f39;color:#b3becb;font-size:11px;padding:6px 2px;border-radius:4px}
+#soloPlan strong{display:block;font-size:16px}
+#soloPlan .target{color:#0e2028;background:#84dcc8}
+#soloReview #soloImportSummary{line-height:1.5;margin:12px 0}
+
+#fmPlayer{width:820px;max-width:calc(100% - 18px);padding:20px 24px;color:#e8e5ec;background:#171920;border:1px solid #494757;border-radius:16px}
+#fmPlayer h2{font-size:22px;letter-spacing:.06em;margin:0 auto 0 0}
+#fmPlayer h2 span{font-size:.62em;color:#ff986b}
+#fmPlayer .actions{gap:9px;justify-content:flex-start;flex-wrap:wrap}
+#fmPlayer button{padding:8px 12px}
+#fmPlayer small{font-size:12px;line-height:1.55;color:#b1bbcc}
+#fmReadout{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#110f14;border-radius:8px;border-left:4px solid #ff986b;padding:9px 18px;margin:14px 0}
+#fmReadout strong{display:block;color:#ffad72;letter-spacing:.05em;font:600 24px ui-monospace,monospace}
+#fmScope{width:100%;display:block}
+#fmPlayer label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+#fmPlayer .fmChoice,#fmAssign{margin:12px 0}
+#fmPlayer input{accent-color:#ff986b}
+#fmPlayer select{font-size:13px;max-width:190px}
+#fmPlayer #fmSave,#fmApply{margin-left:auto}
+#fmOperators{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#fmOperators label{display:grid;gap:2px;padding:12px;border-radius:7px;background:#252935;border:1px solid #343a4a}
+#fmOperators .out{background:#302722;border-color:#7d503e}
+#fmOperators .out strong{color:#ffad72}
+#fmOperators output{font-size:22px;font-variant-numeric:tabular-nums;padding-top:8px}
+#fmOperators input{width:100%;min-width:0}
+#fmPlayer #fmPiano{height:142px;position:relative;border-radius:6px;overflow:hidden;background:#101119;margin-bottom:16px;touch-action:none}
+#fmPlayer #fmPiano button{position:absolute;top:0;width:calc(100% / 14 - 1px);padding:0 0 8px;border:0;border-radius:0 0 4px 4px;display:flex;justify-content:flex-end;flex-direction:column;align-items:center;touch-action:none}
+#fmPiano button.natural{background:#e3e6e6;height:100%;color:#394551;box-shadow:inset 0 -5px #9ea7ab}
+#fmPiano button.natural small{position:absolute;bottom:31px;color:#5a666f}
+#fmPlayer #fmPiano button.accidental{height:61%;width:calc(62% / 14);background:#252731;box-shadow:inset 0 -6px #12141c;z-index:1;color:#c6ccd4}
+#fmPlayer #fmPiano button[aria-pressed=true]{background:#ff986b;color:#18191e;box-shadow:inset 0 -3px #af4b32}
+#fmFeedback{font-size:13px;color:#a7dbc9}
+#fmAssign{border-top:1px solid #40434d;padding-top:14px}
+@media(max-width:680px){
+  #fmPlayer{padding:14px}
+  #fmOperators{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #fmOperators label{padding:7px}
+  #fmPlayer #fmPiano{height:112px}
+  #fmPlayer #fmPiano button{font-size:11px}
+  #fmPlayer #fmSave,#fmApply{margin-left:0}
+}
 </style>
 <style>
 .deck{overflow:hidden;background:#22252b}
@@ -1399,6 +1449,8 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <button data-rack="tribes">Monotribes</button>
   <button data-rack="all">All 23</button>
   <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
+  <button id="placeSolo" title="Import a Keys or BEATS take into the current song">Add Solo…</button>
+  <button id="playFM">FM Solo</button>
   <button hidden class="light" id="compareTake">Compare take</button>
   <button hidden id="takeOriginal" title="Download the original Solo take"></button>
   <button hidden id="takePatch" title="Download the original Solo patch or kit">Keys patch ↓</button>
@@ -1488,7 +1540,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.46</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.47</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1804,6 +1856,32 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  </form>
 </dialog>
 <dialog id="kitDialog" class="stageDialog"></dialog>
+<dialog id="fmPlayer" aria-labelledby="fmTitle">
+  <div class="actions"><h2 id="fmTitle">VOLCA FM <span>SOLO</span></h2><button id="fmPanic">All notes off</button><button id="fmClose">Close</button></div>
+  <div id="fmReadout"><div><strong id="fmNotes">Ready</strong><small>3 voices · 6 operators · Studio model</small></div><canvas width="370" height="68" id="fmScope" aria-label="FM audio signal"></canvas></div>
+  <div class="actions fmChoice">
+    <label>Sound <select id="fmPreset"></select></label><label>Algorithm <select id="fmAlgo"></select></label>
+    <button id="fmSave">Patch ↓</button><button id="fmLoad">Open patch…</button><input type="file" id="fmPatchFile" hidden accept=".json">
+  </div>
+  <div id="fmOperators"></div>
+  <div class="actions fmChoice">
+    <label>Octave <select id="fmOctave"></select></label>
+    <label>Velocity <input type="range" min="1" max="127" value="96" id="fmStrike"><output id="fmLevel">96</output></label>
+    <label><input type="checkbox" id="fmExpressive"> Follow MIDI velocity</label>
+  </div>
+  <div id="fmPiano" role="group" aria-label="Play two octaves"></div>
+  <div class="actions fmChoice">
+    <button id="fmEnable">Enable MIDI</button>
+    <label>Input <select id="fmPort" disabled><option value="">None</option></select></label>
+    <label>Channel <select id="fmChannel"></select></label>
+  </div>
+  <p id="fmFeedback" role="status">Play A W S E D F T G Y H U J or touch the keys. Changes apply on the next note.</p>
+  <div id="fmAssign" class="actions">
+    <label>Track <select id="fmTarget"></select></label><button id="fmRecall">Read track</button>
+    <button id="fmApply" class="light">Use sound in Studio</button>
+  </div>
+  <small>Applies the six operators to this track across all scenes. Notes and MIDI routes stay unchanged. Undo is available.</small>
+</dialog>
 <dialog id="synthDialog" class="stageDialog"></dialog>
 <dialog id="shareAudio" aria-labelledby="audioHeading">
  <h2 id="audioHeading">Include sample audio?</h2>
@@ -2185,17 +2263,26 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <div id="soloInstruments" role="group" aria-label="Select the take to edit">
       <button id="soloKeys">Keys</button><button id="soloBeats">BEATS</button>
     </div>
+    <button id="soloPlace">Place bars…</button>
     <button id="soloAdd">Add take…</button>
     <input type="file" hidden id="soloFile" accept=".json,application/json">
     <button id="soloUndo">Undo</button><button id="soloRedo">Redo</button>
   </div>
   <div id="soloImport" hidden>
     <strong id="soloImportName"></strong>
+    <div class="actions soloRange">
+      <label>Start scene <select id="soloDest"></select></label>
+      <label>From bar <select id="soloFirst"></select></label>
+      <label>Bars <select id="soloSize"></select></label>
+      <label>Passes <select id="soloTimes"></select></label>
+    </div>
+    <div id="soloPlan" aria-live="polite"></div>
     <p id="soloImportSummary"></p>
     <label><input type="checkbox" id="soloBoth" checked> Use Solo sound for both instruments</label>
     <label><input type="checkbox" id="soloExtend"> Append missing scenes to the arrangement</label>
     <div class="actions"><button id="soloCommit" class="light">Add take</button><button id="soloCancel">Cancel</button></div>
   </div>
+  <div id="soloSelected">
   <div class="soloRoute">
     <label>Sequencer &amp; export
       <select id="soloSound"><option value="studio">Studio sound</option><option value="native">Solo sound</option></select>
@@ -2219,6 +2306,17 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
       <button id="soloRestore">Reset curve</button>
     </div>
     <small id="soloTraceInfo"></small>
+    <details id="soloBatch">
+      <summary>Edit a range</summary>
+      <div class="actions soloRange">
+        <label>First <input id="rangeFrom" type="number" min="1" step="1"></label>
+        <label>Last <input id="rangeTo" type="number" min="1" step="1"></label>
+        <label>Shift (beats) <input id="rangeShift" type="number" min="-32" max="32" step="0.25" value="1"></label>
+        <label>Snap <select id="rangeSnap"><option value="0">Off</option><option value="1">1/4</option><option value="2">1/8</option><option value="4">1/16</option><option value="8">1/32</option></select></label>
+      </div>
+      <div class="actions"><label><input type="checkbox" id="rangeCopy"> Keep original points</label><button id="rangeApply">Apply range</button></div>
+      <small id="rangeInfo" role="status"></small>
+    </details>
   </section>
   <p id="soloSummary"></p>
   <div id="soloCounts" aria-label="Source and grid attacks per bar"></div>
@@ -2233,6 +2331,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <p id="soloStatus" role="status"></p>
   <p id="soloLimits"></p>
   <div class="actions"><button id="soloApply">Use grid in Studio</button></div>
+  </div>
 </dialog>
 <script>
 // One-shot sample kits for the ten Beats lanes. File conversion stays on this device.
@@ -2640,7 +2739,13 @@ if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()
 // Software sound patches. No device discovery, MIDI messages or vendor programs.
 'use strict'
 globalThis.StudioSynth=(()=>{
+  const six=Object.freeze({
+    cascade6:Object.freeze([-1,0,1,2,3,4]),trios6:Object.freeze([-1,0,1,-1,3,4]),
+    pairs6:Object.freeze([-1,0,-1,2,-1,4]),fan6:Object.freeze([-1,0,0,0,0,0])
+  })
+  const sixNames=Object.freeze({cascade6:'Cascade',trios6:'Two stacks',pairs6:'Three pairs',fan6:'Fan'})
   const algorithms=Object.freeze({
+    ...six,
     chain:Object.freeze([-1,0,1,2]), pairs:Object.freeze([-1,0,-1,2]),
     fan:Object.freeze([-1,0,0,0]), parallel:Object.freeze([-1,-1,-1,-1])
   })
@@ -2688,7 +2793,7 @@ globalThis.StudioSynth=(()=>{
   function validate(voice,patch){
     if(family(voice)==='fm')return shape(patch,['algorithm','operators'])&&
       typeof patch.algorithm==='string'&&Object.hasOwn(algorithms,patch.algorithm)&&
-      array(patch.operators,4,op=>shape(op,['ratio','level','attack','decay'])&&
+      array(patch.operators,algorithms[patch.algorithm].length,op=>shape(op,['ratio','level','attack','decay'])&&
         ratio(op.ratio)&&integer(op.level,0,100)&&integer(op.attack,1,250)&&integer(op.decay,20,2000))
     return voice==='modular'&&shape(patch,['wave','ratio','fold','rate','contour','routes'])&&
       waves.includes(patch.wave)&&ratio(patch.ratio)&&integer(patch.fold,0,100)&&
@@ -2733,7 +2838,7 @@ globalThis.StudioSynth=(()=>{
     storage.setItem(key,JSON.stringify([...presets].map(([name,patch])=>({name,patch}))))
     return true
   }
-  const api=Object.freeze({validate,make,presets,graph:routing,foldCurve,storageKey,library,save})
+  const api=Object.freeze({sixNames,validate,make,presets,graph:routing,foldCurve,storageKey,library,save})
   if(typeof document!=='undefined'){
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true})
     else setup()
@@ -2918,10 +3023,10 @@ globalThis.StudioSynth=(()=>{
         const roles=[]
         const redraw=()=>{
           const feeds=routing(draft.algorithm)
-          diagram.textContent={chain:'4 → 3 → 2 → 1 → Out',pairs:'2 → 1 + 4 → 3',fan:'2 + 3 + 4 → 1 → Out',parallel:'1 + 2 + 3 + 4 → Out'}[draft.algorithm]
+          diagram.textContent=sixNames[draft.algorithm]||({chain:'4 → 3 → 2 → 1 → Out',pairs:'2 → 1 + 4 → 3',fan:'2 + 3 + 4 → 1 → Out',parallel:'1 + 2 + 3 + 4 → Out'}[draft.algorithm])
           roles.forEach((el,i)=>{el.textContent=feeds[i]<0?'Output':'→ Op '+(feeds[i]+1)})
         }
-        choose(top,'synthAlgorithm','Algorithm',draft,'algorithm',{chain:'Chain',pairs:'Two pairs',fan:'Three into one',parallel:'Parallel'},redraw)
+        choose(top,'synthAlgorithm','Algorithm',draft,'algorithm',draft.operators.length===6?sixNames:{chain:'Chain',pairs:'Two pairs',fan:'Three into one',parallel:'Parallel'},redraw)
         draft.operators.forEach((op,i)=>{
           const row=add(panel,'div','synthRow synthOp')
           const heading=add(row,'strong',null,'Op '+(i+1))
@@ -4979,9 +5084,10 @@ globalThis.KeysCapture=(()=>{
   }
   function source(p,scene=0){
     const t=p.keysTake
-    if(!t||p.soloGrid||p.soloPair?.keys.grid||scene>=(t.bars||1))return null
+    const bar=p.soloPlacement?.keys?.[scene]??scene
+    if(!t||bar<0||p.soloGrid||p.soloPair?.keys.grid||bar>=(t.bars||1))return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
-    const {row,hits}=cache.get(t)[scene],part=p.scenes[scene][3]
+    const {row,hits}=cache.get(t)[bar],part=p.scenes[scene][3]
     return part.length===16&&row.steps.every((s,i)=>s.note===part.steps[i].note&&s.gate===part.steps[i].gate&&
       s.chord===part.steps[i].chord&&s.velocity===part.steps[i].velocity&&s.offset===part.steps[i].offset)?hits:null
   }
@@ -5238,9 +5344,10 @@ globalThis.BeatsCapture=(()=>{
   }
   function source(p,scene,i){
     const t=p.beatsTake
-    if(!t||p.soloGrid||p.soloPair?.beats.grid||scene>=t.bars||i<12||i>21)return null
+    const bar=p.soloPlacement?.beats?.[scene]??scene
+    if(!t||bar<0||p.soloGrid||p.soloPair?.beats.grid||bar>=t.bars||i<12||i>21)return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
-    const {row,hits}=cache.get(t)[scene][i-12],part=p.scenes[scene][i]
+    const {row,hits}=cache.get(t)[bar][i-12],part=p.scenes[scene][i]
     return part.length===16&&row.steps.every((s,n)=>['velocity','condition','depth','stutter'].every(
       k=>s[k]===part.steps[n][k]))?hits:null
   }
@@ -5327,6 +5434,13 @@ globalThis.SoloParts=(()=>{
       }
       check(!p.soloGrid&&!p.soloNative&&!p.soloStatic)
     }
+    if(Object.hasOwn(p,'soloPlacement')){
+      check(object(p.soloPlacement)&&Object.keys(p.soloPlacement).length)
+      for(const [k,map] of Object.entries(p.soloPlacement)){
+        check(kinds.includes(k)&&take(p,k)&&Array.isArray(map)&&map.length===8&&map.some(i=>i>=0))
+        check(Array.from(map).every(i=>Number.isInteger(i)&&i>=-1&&i<(take(p,k).bars||1)))
+      }
+    }
     if(!Object.hasOwn(p,'soloCurves'))return
     check(object(p.soloCurves)&&Object.keys(p.soloCurves).length)
     for(const [k,curves] of Object.entries(p.soloCurves)){
@@ -5345,33 +5459,82 @@ globalThis.SoloParts=(()=>{
       }
     }
   }
-  // Produce a fully validated candidate first. The caller can cancel the swap.
-  function merge(song,t,{native=false,extend=false}={}){
+  function mapping(p,k){
+    const t=take(p,k)
+    return p.soloPlacement?.[k]??Array.from({length:8},(_,i)=>i<(t?.bars??(t?1:0))?i:-1)
+  }
+  function bar(p,k,scene){
+    const map=p.soloPlacement?.[k]
+    return map?map[scene]:scene<(take(p,k)?.bars??1)?scene:-1
+  }
+  function placement(t,{at=0,first=0,size=(t.bars||1)-first,times=1}={}){
+    if(![at,first,size,times].every(Number.isInteger)||at<0||first<0||times<1||size<1||
+        first+size>(t.bars||1)||at+size*times>8)
+      throw Error('Choose whole source bars and a destination that ends by scene H.')
+    return Array.from({length:size*times},(_,i)=>({scene:at+i,bar:first+i%size}))
+  }
+  // Move or duplicate a range in capture time. Never quantize unselected
+  // points or overwrite them just because two targets share a timestamp.
+  function range(t,rows,{from,to,beats=0,copy=false,snap=0}){
+    if(![from,to].every(Number.isInteger)||from<0||to<from||to>=rows.length||
+        !Number.isFinite(beats)||Math.abs(beats)>32||![0,1,2,4,8].includes(snap))
+      throw Error('Check the first and last point and the beat offset.')
+    const beat=60000000/t.bpm,keep=rows.filter((_,i)=>copy||i<from||i>to)
+    const used=new Set(keep.map(x=>x.at))
+    const moved=rows.slice(from,to+1).map(({at,value})=>{
+      const target=at+beats*beat
+      at=Math.round(snap?Math.round(target*snap/beat)*beat/snap:target)
+      if(at<0||at>=length(t))throw Error('The selection would fall outside the take.')
+      if(used.has(at))throw Error('Two points would overlap. Choose another shift or a finer grid.')
+      used.add(at)
+      return {at,value}
+    })
+    return {list:keep.concat(moved).sort((a,b)=>a.at-b.at),moved}
+  }
+  // Copying a selection reuses its original take and curve edits. Importing
+  // a new source replaces only the projected rows shown in the review.
+  function merge(song,t,{native=false,extend=false,place=null,reuse=false}={}){
     const S=Score,k=KeysCapture.accepts(t)?'keys':'beats',other=k==='keys'?'beats':'keys'
+    if(reuse&&t!==take(song,k))throw Error('Take changed. Reopen the review.')
     const incoming=(k==='keys'?KeysCapture:BeatsCapture).project(t,S)
-    const p=S.snapshot(song),previous=take(p,k)
-    const bars=t.bars||1,count=Math.max(bars,previous?(previous.bars||1):0)
+    const p=S.snapshot(song),previous=take(p,k),bars=t.bars||1
+    const plan=placement(t,place||{})
     const tracks=k==='keys'?[3]:Array.from({length:10},(_,i)=>12+i)
-    for(let s=0;s<count;s++)for(const i of tracks)p.scenes[s][i]=incoming.scenes[s][i]
-    if(p.soloCurves?.[k]){
-      delete p.soloCurves[k]
-      if(!Object.keys(p.soloCurves).length)delete p.soloCurves
+    const map=reuse?mapping(p,k).slice():Array(8).fill(-1)
+    for(const {scene,bar} of plan){
+      map[scene]=bar
+      for(const i of tracks)p.scenes[scene][i]=S.clone(incoming.scenes[bar][i])
     }
-    if(take(p,other)&&!p.soloPair){
-      p.soloPair={[other]:route(p,other),[k]:{native:false,grid:false,frozen:false}}
-      delete p.soloNative;delete p.soloGrid;delete p.soloStatic
+    // Older direct imports replaced all preceding source rows. Explicit
+    // placement instead protects every row outside the selected scenes.
+    const count=place?plan.length:Math.max(bars,previous?(previous.bars||1):0)
+    if(!place)for(let j=bars;j<count;j++)for(const i of tracks)p.scenes[j][i]=S.empty(i)
+    if(!reuse){
+      if(p.soloCurves?.[k]){
+        delete p.soloCurves[k]
+        if(!Object.keys(p.soloCurves).length)delete p.soloCurves
+      }
+      if(take(p,other)&&!p.soloPair){
+        p.soloPair={[other]:route(p,other),[k]:{native:false,grid:false,frozen:false}}
+        delete p.soloNative;delete p.soloGrid;delete p.soloStatic
+      }
+      p[k+'Take']=take(incoming,k)
+      setting(p,k,'grid',false);setting(p,k,'frozen',false)
     }
-    p[k+'Take']=take(incoming,k)
-    setting(p,k,'grid',false);setting(p,k,'frozen',false)
+    if(map.some((b,i)=>b!==(i<bars?i:-1)))p.soloPlacement={...p.soloPlacement,[k]:map}
+    else if(p.soloPlacement){
+      delete p.soloPlacement[k]
+      if(!Object.keys(p.soloPlacement).length)delete p.soloPlacement
+    }
     if(native)for(const id of kinds)if(take(p,id))setting(p,id,'native',true)
-    if(extend&&bars>1){
+    if(extend){
       const chain=p.chaining?p.chain:S.letters[p.scene]
-      const extra=Array.from(S.letters.slice(0,bars)).filter(x=>!chain.includes(x)).join('')
+      const extra=plan.map(x=>S.letters[x.scene]).filter(x=>!chain.includes(x)).join('')
       if(extra){p.chain=chain+extra;p.chaining=true}
     }
-    return {project:S.validate(p),k,tracks,count,bars,replacing:!!previous}
+    return {project:S.validate(p),k,tracks,count,bars,replacing:!!previous,plan}
   }
-  return {kinds,kind,take,length,enabled,route,setting,select,points,lane,events,setLane,validate,merge}
+  return {bar,mapping,placement,range,kinds,kind,take,length,enabled,route,setting,select,points,lane,events,setLane,validate,merge}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloParts
 </script>
@@ -5630,6 +5793,7 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const placement=!legacy&&p&&Object.hasOwn(p,'soloPlacement')
     const curves=!legacy&&p&&Object.hasOwn(p,'soloCurves')
     const beatsTake=!legacy && p && Object.hasOwn(p,'beatsTake')
     const soloNative=!legacy && p && Object.hasOwn(p,'soloNative')
@@ -5639,7 +5803,7 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
-      ...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
+      ...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
       ...(keysTake?{keysTake:null}:{}),...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
@@ -5653,7 +5817,7 @@ globalThis.Score = (() => {
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
-    if(pair||curves)SoloParts.validate(p,check)
+    if(pair||curves||placement)SoloParts.validate(p,check)
     if(original){
       try{globalThis.TribePerformance.validate(p.monotribeOriginal)}
       catch{check(false)}
@@ -10592,6 +10756,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.extraReads=this.sceneReads=this.liveSceneReads=this.deepSceneReads=this.sceneDeferrals=0
     this.openingReads=this.fourthReads=this.rollReads=this.liveEarlyReads=0
     this.liveCandidate=null
+    this.liveReserve=null
     this.busyBatch=null
     this.lastDenseCost=null
     this.rollCandidate=false
@@ -10914,6 +11079,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(!Number.isFinite(now)||now<0)return
     this.restScene=null
     this.previousWake=now
+    this.liveReserve=null
     this.wakeGapMs=previous===null?null:Math.round((now-previous)*1000)/1000
     const previousHorizon=this.horizon
     // Snapshot before reacting. The margin is to the next unread step.
@@ -11116,6 +11282,7 @@ globalThis.StudioTiming=class StudioTiming {
   }
   cancelRollPair(){
     this.liveCandidate=null
+    this.liveReserve=null
     this.busyBatch=null
     this.lastDenseCost=null
     this.rollCandidate=false
@@ -11175,7 +11342,7 @@ globalThis.StudioTiming=class StudioTiming {
     // One local chord only. A shallow start and a busy passage with
     // consecutive slow polls have different exposure to the next stall.
     const candidate=this.liveCandidate
-    if(!safe)this.liveCandidate=null
+    if(!safe)this.liveCandidate=this.liveReserve=null
     if(safe&&candidate&&this.mode==='live'&&candidate.scene===next.scene&&candidate.position===next.position&&
         candidate.step===this.steps&&candidate.score===score){
       const opening=this.steps===2&&this.sinceRestart===2&&next.position===2&&
@@ -11183,6 +11350,20 @@ globalThis.StudioTiming=class StudioTiming {
       const passage=this.sinceRestart>16&&candidate.audible>=8&&window===.208&&
         this.futureSteps.length>=2&&this.wakeGapMs>=28&&this.wakeGapMs<64&&
         this.recentWakes.at(-2)?.gapMs>=24&&due<now+.384
+      // A 71 ms poll left 278 ms of lead in the Intel Live trace. The
+      // next stall stranded two adjacent chords. Only cover the warning
+      // step and up to two more dense groups within this same callback.
+      const warning=this.sinceRestart>16&&this.futureSteps.length>=2&&window===.208&&
+        this.wakeGapMs>=64&&this.wakeGapMs<112&&due<now+.320
+      const carry=this.liveReserve
+      const follow=carry&&carry.score===score&&carry.scene===next.scene&&
+        carry.position+1===next.position&&candidate.audible>=8&&due<now+.560
+      if(warning||follow){
+        const left=carry?carry.left-1:2
+        this.liveReserve=left?{score,scene:next.scene,position:next.position,left}:null
+        this.liveCandidate=null
+        this.liveEarlyReads++;return true
+      }
       if(opening||passage){
         this.liveCandidate=null
         this.liveEarlyReads++
@@ -12156,6 +12337,7 @@ globalThis.StudioBenchmark=(()=>{
     })()
     return request.done
   }
+  let liveWindow=[]
   async function take(song,mode,signal,load,sustained,session=null,onRestart,onRetry){
     // A cancellation can return control before the device releases its
     // clock. Join that exact close on an immediate retry, never open two.
@@ -12180,6 +12362,8 @@ globalThis.StudioBenchmark=(()=>{
     const created=performance.now()
     let interval,recorder,monitor,cue,closed=false,phase='resume'
     const markers=[]
+    const traceLive=!session&&sustained&&mode==='live'
+    if(traceLive)liveWindow=[]
     const progress=()=>({phase,elapsedMs:round(performance.now()-started),clockMs:round(ctx.currentTime*1000),
       steps:timing.steps,probes:markers.length,voices:timing.voices,lateVoices:timing.lateVoices,
       restarts:timing.restarts,maxGapMs:round(timing.maxGapMs),firstReadyMs:markers[0]?.readyMs??null})
@@ -12295,6 +12479,8 @@ globalThis.StudioBenchmark=(()=>{
             timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&canSchedule(timing,when,now,song,steps,load,loadSteps,j)){
               stepMs=round((when-now)*1000)
+              if(traceLive&&j>=48&&j<56)liveWindow.push({step:j+1,gapMs:wakeMs,marginMs:stepMs,
+                clockMs:round(now*1000),wallMs:round(performance.now()-started),early:timing.liveEarlyReads})
               if(setup)setup.begin(j,now,stepMs,performance.now())
               const preview=timing.preview,restarted=timing.observeStep(when,now)
               if(restarted){
@@ -12325,6 +12511,11 @@ globalThis.StudioBenchmark=(()=>{
               if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               schedule(song,graph,steps[j],steps.length-j,elapsed)
               if(setup)setup.end(j,performance.now())
+              if(traceLive&&j>=48&&j<56){
+                const sample=liveWindow.at(-1)
+                sample.setupMs=round(performance.now()-started-sample.wallMs)
+                sample.audioMs=round(ctx.currentTime*1000-sample.clockMs)
+              }
               when+=elapsed(24)
               j++
               if(band)timing.previewNext(load,loadSteps[j])
@@ -12400,6 +12591,7 @@ globalThis.StudioBenchmark=(()=>{
     if(!['balanced',alternate].includes(first))throw Error('Choose which of the two modes to run first.')
     if(typeof dense!=='boolean'||typeof sustained!=='boolean')throw Error('Choose a reference, dense or sustained test.')
     busy=true
+    liveWindow=[]
     const report={format:'studio-timing/1',first,workload:sustained?'sustained':dense?'dense':'reference'}
     try{
       const song=fixture(sustained),load=dense||sustained?denseFixture(sustained):null
@@ -12502,7 +12694,7 @@ globalThis.StudioBenchmark=(()=>{
         (r.restartLog?' · '+r.restartLog.events.map(e=>'Step '+e.step+' shifted '+e.shiftMs+' ms').join(' · '):'')
     }).join('\n')
   }
-  return Object.freeze({run,matchedPlan,canSchedule,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
+  return Object.freeze({get liveWindow(){return liveWindow.slice()},run,matchedPlan,canSchedule,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
     observeOpening,timeoutFields:Object.freeze(timeoutFields),timeoutProgress,timeoutText,probeEvidence:timingEvidence,probeSummary,probeSpacing,openingClocks})
 })()
 </script>
@@ -13707,8 +13899,11 @@ globalThis.SoloPlayback=(()=>{
     }
     const frame=us=>Math.round(us*rate/1e6)
     if(grid){
-      for(let s=0;s<bars;s++)for(let i=keys?3:12;i<=(keys?3:21);i++){
-        for(let n=0;n<16;n++)for(const e of S.events(p.scenes[s][i],i,n,16)){
+      // Grid audition compares the first instance of each source bar.
+      const map=SoloParts.mapping(p,keys?'keys':'beats')
+      const projection=Array.from({length:bars},(_,i)=>map.indexOf(i))
+      for(let s=0;s<bars;s++)if(projection[s]>=0)for(let i=keys?3:12;i<=(keys?3:21);i++){
+        for(let n=0;n<16;n++)for(const e of S.events(p.scenes[projection[s]][i],i,n,16)){
           const tick=s*384+n*24+e.offset,at=Math.round(tick*bar/384)
           if(keys)note(at,Math.round((tick+e.gate)*bar/384),e.note,e.velocity)
           else events.push({frame:at,pad:i-12,velocity:e.velocity})
@@ -13854,7 +14049,8 @@ globalThis.SoloTransport=(()=>{
     constructor(rate){this.rate=rate;this.next=0;this.pending=[]}
     step(p,{scene,position},when,elapsed,chase=false){
       const keys=!!p.keysTake,t=p.keysTake||p.beatsTake,patch=t.patch||t.kit
-      const pos=scene*16+position%16,source=index(p)[pos]
+      const bar=SoloParts.bar(p,keys?'keys':'beats',scene)
+      const pos=(bar<0?scene+8:bar)*16+position%16,source=index(p)[pos]
       const detail=keys?!!KeysCapture.source(p,scene):false
       const lanes=keys?[]:B.notes.map((_,i)=>!!BeatsCapture.source(p,scene,12+i))
       const start=Math.round(when*this.rate),end=Math.round((when+elapsed(24))*this.rate)
@@ -14087,8 +14283,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.46'
-  document.title='Volca Revival Studio 2.46 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.47'
+  document.title='Volca Revival Studio 2.47 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -14185,7 +14381,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
-  if(globalThis.StudioAutomation?.armed||playing&&(p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
+  if(globalThis.StudioAutomation?.armed||playing&&(p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -14647,6 +14843,7 @@ function drawPhase(i){
 }
 function render(){
   const take=p.keysTake||p.beatsTake
+  $('placeSolo').hidden=!!take
   $('takeOriginal').hidden=$('takePatch').hidden=$('compareTake').hidden=!take
   if(take){
     const keys=p.soloPair?globalThis.StudioSolo?.selected!=='beats':!!p.keysTake
@@ -14978,10 +15175,11 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
   }
   const monitor=health
   try{
-    if(ctx.state!=='running')await monitor.wait(ctx.resume())
+    const resumed=ctx.state==='running'?null:monitor.wait(ctx.resume())
+    if(SoloParts.enabled(p))await Promise.all([resumed,SoloTransport.prepare(ctx)])
+    else if(resumed)await resumed
     if(monitor!==health)throw Error('Audio was interrupted.')
     monitor.watch()
-    if(SoloParts.enabled(p))await SoloTransport.prepare(ctx)
   }catch(err){
     if(health===monitor)suspendStudio('Audio could not start.')
     throw err
@@ -15616,7 +15814,7 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
   const initial=()=>(take().patch||take().kit)[param()]
   const canvas=$('soloTrace')
   let point=0,drag,pending,importId=0
-  function plot(data=rows()){
+  function plot(data=rows(),preview=null){
     const id=param(),choices=menu(),limit=R.length(take())
     const norm=v=>choices?choices.indexOf(v)/(choices.length-1):v/100
     const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height
@@ -15641,7 +15839,7 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
     line(data,frozen?'#ffb680':'#78d6c2',[])
     data.forEach((row,i)=>{
       g.beginPath();g.arc(x(row.at),y(row.value),i===point?9:5,0,2*Math.PI)
-      g.fillStyle=i===point?'#fff':'#78d6c2';g.fill()
+      g.fillStyle=preview?.includes(row)?'#ffb680':i===point?'#fff':'#78d6c2';g.fill()
     })
     const info=data.length+(data.length===1?' change':' changes')+' · Start '+initial()+' · End '+(data.at(-1)?.value??initial())+
       (frozen?' · Frozen':edited?' · Edited, original dashed':' · Recorded')+' · Drag a point or use the fields.'
@@ -15659,6 +15857,24 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
       list.value=choices.indexOf(row?.value??initial())
     }else $('soloValue').value=row?.value??initial()
   }
+  function rangePreview(){
+    const data=rows(),button=$('rangeApply')
+    if(!$('soloBatch').open){plot(data);return}
+    try{
+      const action=R.range(take(),data,{from:$('rangeFrom').valueAsNumber-1,to:$('rangeTo').valueAsNumber-1,
+        beats:$('rangeShift').valueAsNumber,snap:+$('rangeSnap').value,copy:$('rangeCopy').checked})
+      const a=action.moved
+      $('rangeInfo').textContent='Preview · '+a.length+' points · '+a[0].at/1000+' to '+a.at(-1).at/1000+' ms. Apply to hear this change.'
+      button.disabled=false
+      plot(action.list,a);return action
+    }catch(e){button.disabled=true;$('rangeInfo').textContent=e.message;plot(data)}
+  }
+  for(const id of ['rangeFrom','rangeTo','rangeShift','rangeCopy','rangeSnap'])$(id).oninput=rangePreview
+  $('soloBatch').ontoggle=()=>{if(dialog.open&&take())rangePreview()}
+  $('rangeApply').onclick=()=>{
+    const action=rangePreview()
+    if(action){$('soloBatch').open=false;commit(action.list,action.moved[0])}
+  }
   function trace(){
     drag=null
     const data=rows(),list=$('soloPoint')
@@ -15667,7 +15883,9 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
     list.value=point
     list.disabled=$('soloUpdate').disabled=$('soloDelete').disabled=!data.length
     $('soloRestore').disabled=!p.soloCurves?.[selected]?.[param()]
-    fields(data[point]);plot(data)
+    fields(data[point])
+    for(const id of ['rangeFrom','rangeTo']){$(id).max=data.length;$(id).value=point+1}
+    rangePreview()
   }
   function automation(t,keep){
     const list=$('soloParameter'),before=keep?list.value:null
@@ -15702,7 +15920,7 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
     return {at,value}
   }
   $('soloParameter').onchange=()=>{point=0;trace()}
-  $('soloPoint').onchange=()=>{point=+$('soloPoint').value;fields(rows()[point]);plot()}
+  $('soloPoint').onchange=()=>{point=+$('soloPoint').value;trace()}
   $('soloUpdate').onclick=()=>{
     const data=rows().slice(),next=readPoint()
     if(next&&data[point]){data[point]=next;commit(data,next)}
@@ -15727,6 +15945,7 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
   }
   canvas.onpointerdown=e=>{
     if(e.button||drag)return
+    $('soloBatch').open=false
     const data=rows(),pos=cursor(e)
     if(!data.length){fields(pos);return}
     let nearest=0
@@ -15759,6 +15978,8 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
   function refresh(keep=false){
     if(!R.take(p,selected))selected=R.kind(p)
     if(!take()){dialog.close();return}
+    $('soloSelected').hidden=$('soloPlace').hidden=false
+    $('soloBatch').open=false
     const t=take(),bars=t.bars||1,keys=selected==='keys',song=R.select(p,selected)
     $('soloKeys').hidden=!p.keysTake;$('soloBeats').hidden=!p.beatsTake
     $('soloKeys').setAttribute('aria-pressed',keys);$('soloBeats').setAttribute('aria-pressed',!keys)
@@ -15766,12 +15987,13 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
     if(!keep)point=0
     route();automation(t,keep)
     $('soloHeading').textContent=(keys?'Keys':'BEATS')+' · '+bars+(bars===1?' bar':' bars')+' · '+t.bpm+' BPM'
-    $('soloSummary').textContent='Attacks per bar · Original above, grid below. Isolated preview at capture tempo.'
+    const mapping=R.mapping(p,selected)
+    $('soloSummary').textContent='Source bars · Original above, first grid copy below. Preview at capture tempo.'
     const counts=$('soloCounts'),plans=[false,true].map(grid=>SoloPlayback.plan(song,48000,grid))
     counts.replaceChildren()
     for(let bar=0;bar<bars;bar++){
       const item=add(counts,'div')
-      add(item,'b',null,S.letters[bar])
+      add(item,'b',null,(bar+1)+' · '+mapping.map((v,i)=>v===bar?S.letters[i]:'').join(''))
       for(const plan of plans){
         const n=plan.events.filter(e=>e.velocity&&Math.min(bars-1,Math.floor(e.frame*bars/plan.frames))===bar).length
         add(item,'span',null,n)
@@ -15791,39 +16013,90 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
   for(const k of R.kinds)$(k==='keys'?'soloKeys':'soloBeats').onclick=()=>{
     cancel();dismiss();selected=k;refresh();render()
   }
+  function options(id,n,value,label=i=>i+1){
+    const list=$(id)
+    list.replaceChildren(...Array.from({length:n},(_,i)=>new Option(label(i),i)))
+    list.value=Math.min(n-1,value)
+  }
+  function settings(){
+    return {at:+$('soloDest').value,first:+$('soloFirst').value,size:+$('soloSize').value+1,times:+$('soloTimes').value+1}
+  }
+  function previewPlacement(){
+    if(!pending)return
+    const {input,k,reuse}=pending,bars=input.bars||1,box=$('soloPlan')
+    const {at,first,size,times}=settings()
+    options('soloSize',Math.min(bars-first,8-at),size-1)
+    options('soloTimes',Math.floor((8-at)/settings().size),times-1)
+    const plan=R.placement(input,settings()),replaced=!reuse&&R.take(p,k)
+    const old=R.mapping(p,k)
+    box.replaceChildren()
+    for(let i=0;i<8;i++){
+      const target=plan.find(x=>x.scene===i)
+      const cell=add(box,'span',target?'target':'')
+      add(cell,'strong',null,S.letters[i])
+      cell.append(target?'Bar '+(target.bar+1):!replaced&&old[i]>=0?'Bar '+(old[i]+1):'–')
+    }
+    $('soloImportSummary').textContent='Replace '+(k==='keys'?'the Keys row':'all ten BEATS rows')+
+      ' in '+plan.map(x=>S.letters[x.scene]).join(', ')+', including grid edits and locks.'+
+      (replaced?' The previous take and its curve edits will be replaced. Its other rows will play from the grid.':
+       reuse?' All copies share this take and its curves. Other scenes keep their rows.':'')+
+      ' Tempo and mixer stay unchanged. Undo is available.'
+  }
+  for(const id of ['soloDest','soloFirst','soloSize','soloTimes'])$(id).onchange=previewPlacement
+  function review(input,reuse=false){
+    const {k,bars,replacing}=R.merge(p,input)
+    pending={input,owner:p,k,reuse}
+    const name=k==='keys'?'Keys':'BEATS'
+    $('soloSelected').hidden=!take()
+    $('soloPlace').hidden=!take()
+    $('soloKeys').hidden=!p.keysTake;$('soloBeats').hidden=!p.beatsTake
+    if(!take())$('soloHeading').textContent='Import into '+p.name
+    $('soloImport').hidden=false
+    $('soloImportName').textContent=(reuse?'Place ':replacing?'Replace ':'Add ')+name+' · '+bars+' bar(s) at '+input.bpm+' BPM'
+    options('soloDest',8,reuse?p.scene:0,i=>S.letters[i])
+    options('soloFirst',bars,0);options('soloSize',bars,bars-1);options('soloTimes',8,0)
+    $('soloBoth').checked=!replacing
+    $('soloBoth').parentElement.hidden=reuse
+    $('soloBoth').nextSibling.textContent=R.take(p,k==='keys'?'beats':'keys')?' Use Solo sound for both instruments':' Use Solo sound'
+    $('soloExtend').checked=!p.chaining||p.chain===S.letters.slice(0,p.chain.length)
+    $('soloCommit').textContent=(reuse?'Place ':replacing?'Replace ':'Add ')+name
+    previewPlacement()
+    if(!dialog.open)dialog.showModal()
+    dialog.scrollTop=0
+    status.textContent='Review the highlighted destinations before importing.'
+  }
+  $('soloPlace').onclick=()=>{cancel();dismiss();review(take(),true)}
+  $('placeSolo').onclick=()=>{
+    if(busy()){message('Stop playback and recording before importing.');return}
+    dismiss();$('soloFile').click()
+  }
   $('soloAdd').onclick=()=>{cancel();dismiss();$('soloFile').click()}
   $('soloFile').onchange=async e=>{
-    const file=e.target.files[0],owner=p,ticket=++importId
+    const file=e.target.files[0],owner=p,ticket=++importId,wasOpen=dialog.open
     e.target.value=''
     if(!file)return
     try{
       if(file.size>4194304)throw Error()
       const input=JSON.parse(await file.text())
-      if(ticket!==importId||p!==owner||!dialog.open||busy())return
-      const {k,count,bars,replacing}=R.merge(p,input)
-      pending={input,owner}
-      const name=k==='keys'?'Keys':'BEATS'
-      $('soloImport').hidden=false
-      $('soloImportName').textContent=(replacing?'Replace ':'Add ')+name+' · '+bars+' bar(s) at '+input.bpm+' BPM'
-      $('soloImportSummary').textContent='Replace '+(k==='keys'?'the Keys row':'the ten BEATS rows')+
-        ' in '+S.letters.slice(0,count).split('').join(', ')+', including grid edits and locks.'+
-        (replacing?' This replaces the previous '+name+' take and its curve edits.':'')+
-        ' Song tempo, mixer and other instruments stay unchanged. Undo is available.'
-      $('soloBoth').checked=!replacing
-      $('soloExtend').checked=!p.chaining||p.chain===S.letters.slice(0,p.chain.length)
-      $('soloCommit').textContent=(replacing?'Replace ':'Add ')+name
-      status.textContent='Review the changes before importing.'
-    }catch{if(ticket===importId)status.textContent='Choose a valid Keys or BEATS Solo take. Project unchanged.'}
+      if(ticket!==importId||p!==owner||wasOpen!==dialog.open||busy())return
+      review(input)
+    }catch{
+      if(ticket!==importId)return
+      const text='Choose a valid Keys or BEATS Solo take. Project unchanged.'
+      if(dialog.open)status.textContent=text
+      else message(text)
+    }
   }
-  $('soloCancel').onclick=()=>{dismiss();status.textContent='Import cancelled. Project unchanged.'}
+  $('soloCancel').onclick=()=>{dismiss();if(!take())dialog.close();status.textContent='Import cancelled. Project unchanged.'}
   $('soloCommit').onclick=()=>{
     if(!pending||busy()||pending.owner!==p){dismiss();return}
     try{
-      const {project:next,k}=R.merge(p,pending.input,{native:$('soloBoth').checked,extend:$('soloExtend').checked})
+      const {project:next,k}=R.merge(p,pending.input,{place:settings(),reuse:pending.reuse,
+        native:$('soloBoth').checked,extend:$('soloExtend').checked})
       cancel();dismiss();halt(true);globalThis.StudioRehearsal?.reset()
       selected=k;change(()=>{p=next})
       refresh()
-      status.textContent='Imported '+(k==='keys'?'Keys':'BEATS')+'. Arrangement '+(p.chaining?p.chain:S.letters[p.scene])+'. Undo to revert.'
+      status.textContent='Placed '+(k==='keys'?'Keys':'BEATS')+'. Arrangement '+(p.chaining?p.chain:S.letters[p.scene])+'. Undo to revert.'
     }catch{status.textContent='Cannot apply this arrangement. Check the song length and timing map.'}
   }
   for(const [id,src,dst] of [['soloUndo',undo,redo],['soloRedo',redo,undo]])$(id).onclick=()=>{
@@ -15844,6 +16117,245 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
   window.addEventListener('pagehide',cancel)
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)cancel()})
   document.addEventListener('freeze',cancel)
+})()
+</script>
+<script>
+// Original six-operator Studio programs. Only the numeric operator patch
+// crosses into a project. The local input is never forwarded to an output.
+'use strict'
+globalThis.FMSolo=(()=>{
+  const programs=[
+    ['Arc light','trios6',[1,87,2,620],[2,57,2,340],[3,31,1,125],[2.01,60,4,520],[5,42,1,265],[1,14,9,620]],
+    ['Felt piano','pairs6',[1,85,3,765],[1,40,1,310],[2,45,8,610],[2,35,3,216],[4.01,33,1,190],[6,22,2,144]],
+    ['Glass tide','fan6',[1,85,48,1300],[1.99,23,30,1250],[3.01,18,124,925],[2.5,14,28,645],[4,5,165,810],[1,25,40,620]],
+    ['Low current','cascade6',[1,92,3,460],[1,61,4,490],[.5,42,2,315],[2,26,1,230],[3,31,2,90],[1,19,1,154]]
+  ]
+  const names=programs.map(row=>row[0])
+  function preset(index){
+    const [,algorithm,...ops]=programs[index]
+    return {algorithm,operators:ops.map(([ratio,level,attack,decay])=>({ratio,level,attack,decay}))}
+  }
+  function read(file){
+    if(!file||file.format!=='studio-fm-solo/1'||Object.keys(file).length!==2||
+      !StudioSynth.validate('fm',file.patch)||file.patch.operators.length!==6)
+      throw Error('Open a six-operator Studio FM Solo patch.')
+    return structuredClone(file.patch)
+  }
+  return {preset,names,read}
+})()
+if(typeof module==='object')module.exports=globalThis.FMSolo
+if(typeof document!=='undefined')(()=>{
+  const dlg=$('fmPlayer'),piano=$('fmPiano'),keys='awsedftgyhujkolp;\''
+  const tones=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']
+  const name=n=>tones[n%12]+(Math.floor(n/12)-1)
+  const feedback=text=>$('fmFeedback').textContent=text
+  const choice=$('fmPreset'),octave=$('fmOctave'),port=$('fmPort'),channel=$('fmChannel')
+  const scope=$('fmScope'),g=scope.getContext('2d'),samples=new Float32Array(1024)
+  const down=new Map(),pedal=new Set(),buttons=[]
+  let patch=FMSolo.preset(0),input,access,connection=0,pending=false,owner,analyser,noise,raf,loadId=0
+  function waveform(){
+    g.clearRect(0,0,scope.width,scope.height);g.beginPath()
+    if(analyser)analyser.getFloatTimeDomainData(samples)
+    else samples.fill(0)
+    for(let i=0;i<scope.width;i++)g.lineTo(i,34-Math.min(31,Math.max(-31,samples[i]*170)))
+    g.strokeStyle='#ff975f';g.lineWidth=2;g.stroke()
+    if(analyser)raf=requestAnimationFrame(waveform)
+  }
+  function wake(){
+    if(!owner){
+      const c=owner=new AudioContext({latencyHint:'interactive'})
+      analyser=c.createAnalyser();analyser.fftSize=1024;analyser.connect(c.destination)
+      noise=c.createBuffer(1,1,c.sampleRate)
+      c.onstatechange=()=>{if(owner===c&&c.state!=='running'){panic();feedback('Audio paused. Play a key to resume.')}}
+      waveform()
+    }
+    if(owner.state!=='running')owner.resume().catch(()=>{panic();feedback('Cannot start audio. Check the selected output.')})
+  }
+  const base=()=>12*(+octave.value+1)
+  function paint(){
+    const held=Array.from(down.values(),x=>x.note)
+    $('fmNotes').textContent=held.map(name).join('  ')||'Ready'
+    buttons.forEach((b,i)=>pressed(b,held.includes(base()+i)))
+  }
+  function release(id){
+    const v=down.get(id)
+    if(!v)return
+    if(v.channel&&pedal.has(v.channel)){v.released=true;return}
+    drop(id);paint()
+  }
+  function drop(id){
+    down.get(id)?.voice.stop()
+    down.delete(id)
+  }
+  function panic(){
+    pedal.clear()
+    for(const id of down.keys())drop(id)
+    paint()
+  }
+  function hit(id,n,velocity=96,ch=0){
+    if(!dlg.open||n<0||n>127)return
+    try{
+      wake();drop(id)
+      if(down.size>=3)drop(down.keys().next().value)
+      const voice=new Voices(owner,null,noise)
+      const level=ch&&$('fmExpressive').checked?velocity:+$('fmStrike').value
+      voice.hit(analyser,owner.currentTime,180,n,level,'keys',{voice:'fm',patch,cutoff:106,decay:63,color:64})
+      down.set(id,{voice,note:n,channel:ch});paint()
+    }catch{panic();feedback('Unable to start the local FM voice. Check your audio device.')}
+  }
+  function keyboard(){
+    panic();buttons.length=0;piano.replaceChildren()
+    let white=0
+    for(let i=0;i<24;i++){
+      const n=base()+i,black=tones[n%12].length>1
+      const b=add(piano,'button',black?'accidental':'natural')
+      b.style.left=(white-(black ? .31 : 0))*100/14+'%'
+      if(!black)white++
+      b.setAttribute('aria-label',name(n));pressed(b,false)
+      add(b,'span',null,keys[i]?.toUpperCase()??'')
+      if(i%12===0)add(b,'small',null,name(n))
+      b.onpointerdown=e=>{
+        if(e.button)return
+        e.preventDefault();b.setPointerCapture(e.pointerId);hit('p'+e.pointerId,n)
+      }
+      b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>release('p'+e.pointerId)
+      b.onclick=e=>{if(!e.detail){const id='a'+i;hit(id,n);const v=down.get(id);setTimeout(()=>{if(down.get(id)===v)release(id)},350)}}
+      buttons.push(b)
+    }
+  }
+  function draw(){
+    $('fmAlgo').value=patch.algorithm
+    const routing=StudioSynth.graph(patch.algorithm),box=$('fmOperators')
+    box.replaceChildren()
+    patch.operators.forEach((op,i)=>{
+      const label=add(box,'label',routing[i]===-1?'out':'')
+      add(label,'strong',null,'OP '+(i+1))
+      add(label,'small',null,routing[i]===-1?'Output':'→ OP '+(routing[i]+1))
+      const display=add(label,'output',null,op.level)
+      const f=add(label,'input')
+      Object.assign(f,{type:'range',min:0,max:100,value:op.level})
+      f.setAttribute('aria-label','Operator '+(i+1)+' level')
+      f.oninput=()=>{display.textContent=op.level=+f.value;choice.value='';loadId++}
+    })
+  }
+  FMSolo.names.forEach((n,i)=>choice.add(new Option(n,i)))
+  choice.add(new Option('Custom',''));choice.lastElementChild.disabled=true
+  for(const [k,v] of Object.entries(StudioSynth.sixNames))$('fmAlgo').add(new Option(v,k))
+  for(let i=1;i<=6;i++)octave.add(new Option('C'+i,i));octave.value='3'
+  for(let i=0;i<=16;i++)channel.add(new Option(i||'All',i))
+  S.tracks.forEach((t,i)=>{if(S.voices(i).includes('fm'))$('fmTarget').add(new Option(nameOf(i),i))})
+  choice.onchange=()=>{loadId++;patch=FMSolo.preset(+choice.value);draw()}
+  $('fmAlgo').onchange=()=>{loadId++;patch.algorithm=$('fmAlgo').value;choice.value='';draw()}
+  octave.onchange=keyboard;channel.onchange=panic
+  $('fmStrike').oninput=()=>{$('fmLevel').textContent=$('fmStrike').value}
+  $('fmPanic').onclick=panic
+  $('fmSave').onclick=()=>download('FM-Solo.voice.json',{format:'studio-fm-solo/1',patch})
+  $('fmLoad').onclick=()=>$('fmPatchFile').click()
+  $('fmPatchFile').onchange=async e=>{
+    const f=e.target.files[0],ticket=++loadId
+    e.target.value=''
+    if(!f)return
+    try{
+      if(f.size>8192)throw Error()
+      const loaded=FMSolo.read(JSON.parse(await f.text()))
+      if(ticket!==loadId||!dlg.open)return
+      patch=loaded;choice.value='';draw();feedback('Patch loaded. Play a key to hear it.')
+    }catch{if(ticket===loadId)feedback('Invalid Studio FM Solo patch. Sound unchanged.')}
+  }
+  function midi(e){
+    if(!dlg.open||!input||e.currentTarget!==input||input.state!=='connected')return
+    const [status,n,value]=e.data,ch=(status&15)+1,op=status&240,id='m'+ch+'/'+n
+    if(+channel.value&&ch!==+channel.value)return
+    if(op===144&&value)hit(id,n,value,ch)
+    else if(op===128||op===144)release(id)
+    else if(op===176){
+      if(n===41){$('fmStrike').value=Math.max(1,value);$('fmStrike').oninput()}
+      if(n===64){
+        if(value>=64)pedal.add(ch)
+        else{pedal.delete(ch);for(const [k,v] of down)if(v.channel===ch&&v.released)release(k)}
+      }
+      if(n===120||n===123)panic()
+    }
+  }
+  function detach(){
+    const previous=input
+    input=null
+    previous?.removeEventListener('midimessage',midi)
+    previous?.close().catch(()=>{})
+    port.value='';panic()
+  }
+  function scan(){
+    if(!access)return
+    if(input&&(input.state!=='connected'||access.inputs.get(input.id)!==input)){
+      detach();feedback('Input changed. Choose the returning port again.')
+    }
+    port.replaceChildren(new Option('None',''))
+    for(const device of access.inputs.values())if(device.state==='connected')
+      port.add(new Option(device.name||'MIDI input',device.id))
+    port.value=input?.id||''
+  }
+  function disconnect(){
+    connection++;pending=false
+    detach();access?.removeEventListener('statechange',scan);access=null
+    port.replaceChildren(new Option('None',''));port.disabled=true;$('fmEnable').textContent='Enable MIDI'
+  }
+  port.onchange=()=>{
+    const selected=access?.inputs.get(port.value)
+    detach()
+    if(!selected||selected.state!=='connected')return
+    input=selected;port.value=selected.id;input.addEventListener('midimessage',midi)
+    feedback('MIDI input active · CC 41 velocity · CC 64 sustain · no output.')
+  }
+  $('fmEnable').onclick=async()=>{
+    if(access||pending){disconnect();feedback('MIDI off.');return}
+    if(ports.input||ports.output||ports.buses?.length){feedback('Disconnect Studio routes first to avoid doubled notes.');return}
+    const ticket=++connection
+    try{
+      pending=true;$('fmEnable').textContent='Cancel';wake()
+      const result=await navigator.requestMIDIAccess({sysex:false})
+      if(!dlg.open||ticket!==connection)return
+      access=result;pending=false
+      access.addEventListener('statechange',scan);scan();port.disabled=false
+      $('fmEnable').textContent='Disable MIDI';feedback('Select a MIDI input. New ports are never selected automatically.')
+    }catch{if(ticket===connection){disconnect();feedback('Web MIDI unavailable. Use the on-screen keys or desktop Chrome.')}}
+  }
+  $('fmRecall').onclick=()=>{
+    const track=p.mix[+$('fmTarget').value]
+    if(track.patch?.operators?.length!==6){feedback('Choose a track with a six-operator patch.');return}
+    loadId++;patch=S.clone(track.patch);choice.value='';draw();feedback('Loaded the track’s six operators.')
+  }
+  $('fmApply').onclick=()=>{
+    const i=+$('fmTarget').value
+    if(playing||recorder?.active||recordPending||ports.input||!S.voices(i).includes('fm')){feedback('Stop playback and disconnect Studio input before applying.');return}
+    if(i===3&&SoloTransport.owns(p,3)){feedback('Keys Solo owns this track. Choose a different track or switch Keys to Studio sound.');return}
+    if((p.mix[i].sample||p.mix[i].patch||p.mix[i].voice)&&!confirm('Replace the current sound on '+nameOf(i)+' in all scenes? Undo restores it.'))return
+    change(()=>{delete p.mix[i].sample;Object.assign(p.mix[i],{voice:'fm',patch:S.clone(patch)})})
+    feedback('Applied to '+nameOf(i)+'. Open its patch editor for ratios and envelopes.')
+  }
+  window.addEventListener('keydown',e=>{
+    if(!dlg.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,select,textarea'))return
+    const i=keys.indexOf(e.key.toLowerCase())
+    if(i>=0&&e.key.length===1){e.preventDefault();hit('k'+e.code,base()+i)}
+  })
+  window.addEventListener('keyup',e=>{if(dlg.open)release('k'+e.code)})
+  window.addEventListener('blur',panic)
+  function shutdown(){
+    disconnect();loadId++
+    cancelAnimationFrame(raf);analyser=noise=null
+    owner?.close().catch(()=>{});owner=null
+  }
+  dlg.addEventListener('close',shutdown)
+  window.addEventListener('pagehide',shutdown)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&dlg.open){shutdown();feedback('Paused. Play again or reselect a MIDI input.')}})
+  $('fmClose').onclick=()=>dlg.close()
+  $('playFM').onclick=()=>{
+    if(playing||recorder?.active||recordPending){message('Stop playback and recording before opening FM Solo.');return}
+    if(ports.input){message('Disconnect Studio input before playing FM Solo.');return}
+    $('fmTarget').value=S.voices(part).includes('fm')?part:1
+    draw();keyboard();waveform();dlg.showModal()
+  }
+  if(new URLSearchParams(location.search).has('fm-solo'))
+    window.addEventListener('DOMContentLoaded',()=>$('playFM').click(),{once:true})
 })()
 </script>
 <script>
@@ -21344,7 +21856,7 @@ if(typeof document!=='undefined'){
             menu.value=cycle[key];menu.onchange=()=>{cycle[key]=menu.value}
           }
           const passes=review.passes[id][+position.value],group=add(controls,'div','cyclePasses')
-          add(group,'p',null,'Optional cycle log · Use one recording and channel. Enter up to 16 non-overlapping cycles. Keep partial or unmonitored streams unknown.')
+          add(group,'p',null,'Optional cycle log · Use one recording and channel. Enter up to 16 non-overlapping cycles. Leave gaps unknown unless two adjacent cycles have recorded clock. Measure from the last tick before the boundary to the first at or after it.')
           const list=add(group,'div'),append=add(group,'button',null,'Add observed cycle')
           function paintPasses(){
             list.replaceChildren();append.disabled=passes.length>=16
@@ -21362,7 +21874,17 @@ if(typeof document!=='undefined'){
                 for(const value of ['unknown','quiet','active'])menu.add(new Option(value,value))
                 menu.value=pass[key];menu.onchange=()=>{pass[key]=menu.value}
               }
-              add(box,'button',null,'Remove pass').onclick=()=>{passes.splice(index,1);paintPasses()}
+              const boundary=add(add(box,'label',null,'At start '),'select','boundaryEvent')
+              for(const x of ['unknown','start','continue','stop','position'])boundary.add(new Option(x,x))
+              boundary.value=pass.event??'unknown'
+              boundary.onchange=()=>{pass.event=boundary.value}
+              if(index){
+                const interval=add(add(box,'label',null,'Clock interval (ms) '),'input','boundaryGap')
+                interval.type='number';interval.min=1;interval.max=86400000
+                interval.placeholder='Unknown';interval.value=pass.gapMs??''
+                interval.oninput=()=>{pass.gapMs=interval.value===''?null:interval.valueAsNumber}
+              }
+              add(box,'button',null,'Remove pass').onclick=()=>{passes.splice(index,1);if(passes[index])delete passes[index].gapMs;paintPasses()}
             })
           }
           append.onclick=()=>{
@@ -25468,7 +25990,8 @@ globalThis.PreservationDrill=(()=>{
   function validateReview(file){
     const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-    const multi=file?.format==='revival-review/6'
+    const boundary=file?.format==='revival-review/7'
+    const multi=boundary||file?.format==='revival-review/6'
     const cycles=multi||file?.format==='revival-review/5'
     const timed=cycles||file?.format==='revival-review/4'
     const extended=timed||file?.format==='revival-review/3'
@@ -25536,10 +26059,11 @@ globalThis.PreservationDrill=(()=>{
         for(let i=0;i<slots.length;i++){
           const list=slots[i],log=file.context[id][i],settings=file.cycles[id][i]
           if(!Array.isArray(list)||list.length>16)throw Error('Keep up to sixteen cycles per slot.')
-          let end=0
+          let end=0,prior=null
           for(const r of list){
             const states=['notes','pulse','transport']
-            if(!fields(r,['startMs','endMs',...states])||
+            const extra=boundary?['gapMs','event']:[]
+            if(!fields(r,['startMs','endMs',...states,...extra])||
                !Number.isSafeInteger(r.startMs)||!Number.isSafeInteger(r.endMs)||
                r.startMs<end||r.startMs>=r.endMs||r.endMs>86400000||
                states.some(k=>!['unknown','active','quiet'].includes(r[k])))
@@ -25549,6 +26073,16 @@ globalThis.PreservationDrill=(()=>{
               throw Error('Traffic requires coverage of the whole cycle.')
             if(log.input==='quiet'&&states.some(k=>r[k]==='active'))
               throw Error('Active events conflict with a quiet interval.')
+            if(boundary){
+              if(!['unknown','start','continue','stop','position'].includes(r.event)||
+                 r.event!=='unknown'&&r.transport!=='active')
+                throw Error('A boundary message requires active transport or position.')
+              if(r.gapMs!==null&&(!Number.isSafeInteger(r.gapMs)||r.gapMs<1||
+                  !prior||r.startMs!==prior.endMs||r.gapMs>r.endMs-prior.startMs||
+                  prior.pulse!=='active'||r.pulse!=='active'))
+                throw Error('Clock interval requires two adjacent passes with documented MIDI clock.')
+            }
+            prior=r
             end=r.endMs
           }
         }
@@ -25587,7 +26121,13 @@ globalThis.PreservationDrill=(()=>{
 
     if(measured)extra.cycles=structuredClone(cycles)
     if(multi)extra.passes=structuredClone(passes)
-    return validateReview({format:multi?'revival-review/6':measured?'revival-review/5':timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
+    const boundary=multi&&Object.values(extra.passes).some(slots=>slots.some(list=>
+      list.some(r=>r.gapMs!=null||r.event!=null&&r.event!=='unknown')))
+    if(multi)for(const slots of Object.values(extra.passes))for(const list of slots)for(const r of list){
+      if(boundary){r.event??='unknown';r.gapMs??=null}
+      else{delete r.event;delete r.gapMs}
+    }
+    return validateReview({format:boundary?'revival-review/7':multi?'revival-review/6':measured?'revival-review/5':timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
       units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
   }
   function compareDates(a,b){
@@ -25632,6 +26172,11 @@ globalThis.PreservationDrill=(()=>{
             const compare=k=>pair(before[n]?.[k]??'unknown',after[n]?.[k]??'unknown')
             panel.push('M'+(i+1)+' · Pass '+(n+1)+' · '+pair(bounds(before[n]),bounds(after[n]))+
               ' · Notes/CC '+compare('notes')+' · MIDI clock '+compare('pulse')+' · Transport/position '+compare('transport'))
+            if(before[n]?.event||after[n]?.event){
+              const interval=r=>r?.gapMs==null?'unknown':r.gapMs+' ms'
+              panel.push('M'+(i+1)+' · Pass '+(n+1)+' boundary · Event '+compare('event')+
+                ' · Clock interval '+pair(interval(before[n]),interval(after[n])))
+            }
           }
           if(!recorded(x)&&!recorded(y))continue
           const span=r=>r?.fromMs==null?'unknown':r.fromMs+'–'+r.toMs+' ms'

@@ -142,4 +142,5 @@ async function run(){
     console.log(JSON.stringify({format:'solo-duo/1',browser:ff?'firefox':edge?'edge':'chromium',...result}))
   }finally{await browser.close()}
 }
-run().catch(e=>{console.error(e);process.exitCode=1})
+module.exports={fixtures}
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1})

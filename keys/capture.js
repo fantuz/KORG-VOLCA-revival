@@ -162,9 +162,10 @@ globalThis.KeysCapture=(()=>{
   }
   function source(p,scene=0){
     const t=p.keysTake
-    if(!t||p.soloGrid||p.soloPair?.keys.grid||scene>=(t.bars||1))return null
+    const bar=p.soloPlacement?.keys?.[scene]??scene
+    if(!t||bar<0||p.soloGrid||p.soloPair?.keys.grid||bar>=(t.bars||1))return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
-    const {row,hits}=cache.get(t)[scene],part=p.scenes[scene][3]
+    const {row,hits}=cache.get(t)[bar],part=p.scenes[scene][3]
     return part.length===16&&row.steps.every((s,i)=>s.note===part.steps[i].note&&s.gate===part.steps[i].gate&&
       s.chord===part.steps[i].chord&&s.velocity===part.steps[i].velocity&&s.offset===part.steps[i].offset)?hits:null
   }

@@ -112,7 +112,17 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.46 checks](workstation/results-2.46.md)** · [Combined Solo playback and curve editing](workstation/guide-2.46.md), Keys wake observations, per-cycle review and Windows retry checks.
 
-### Proposed Studio 2.47 priorities
+**[Studio 2.47 checks](workstation/results-2.47.md)** · [FM Solo, placement and range editing](workstation/guide-2.47.md), Live scheduling, Windows readiness and cycle intervals.
+
+### Proposed Studio 2.48 priorities
+
+1. **FM Solo** · Capture a performance with velocity and sustain, preview the result and retain the patch when moving to Studio.
+2. **Arranging** · Preview multiple sources for the same instrument and make the difference between a shared curve and an independent copy explicit.
+3. **Rendering** · Offer a lead-in for closer matches when starting inside a filter sweep or a drum tail.
+4. **Timing** · Compare dense Live callback cost against remaining queue depth and separate cold audio readiness from first note delay in both Mac engines.
+5. **Recovery** · Observe return of a controlled reader during project recovery and identify clock intervals that lack monitor coverage. Keep physical recovery unverified until independent evidence exists.
+
+### Original Studio 2.47 priorities
 
 1. **Arrangement** · Place a take at a selected scene and preview a trim or repeat before overwriting rows. Preserve untouched playback outside that range.
 2. **Automation** · Select, copy and shift a group of points. Preview optional beat snapping without changing the recorded time base.
