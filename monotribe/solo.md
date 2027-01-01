@@ -1,10 +1,16 @@
 # MONOTRIBE Solo
 
-[Play Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Keyboard and MIDI guide](../workstation/guide-2.40.md) · [Sequence with MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Timing and tone tests](https://github.com/fantuz/KORG-VOLCA-revival/issues/310)
+[Play Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Keyboard and MIDI guide](../workstation/guide-2.41.md) · [Sequence with MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Timing and tone tests](https://github.com/fantuz/KORG-VOLCA-revival/issues/310)
 
 [![Amber bass playing A2, with the voice waveform at the right](../workstation/solo-2.40.png)](https://fantuz.github.io/KORG-VOLCA-revival/solo.html)
 
 Open the instrument on its own. Try **Amber bass** on the ribbon, then hold a note and turn **Cutoff** downward. Raise **Peak** slowly to hear which harmonics remain. **Glass pluck** uses a single burst of modulation at each attack. **Sample & hold** changes the tone while the note is held.
+
+## Warmth and two-unit comparisons
+
+Studio 2.41 adds a continuous **Warmth** control. Zero retains the 2.40 path. Higher settings mix in asymmetric saturation, up to 1.8 cents of slow pitch variation and additional damping at high filter levels. The output stage removes DC before the envelope. Older files load at zero and the six factory patches now have independent settings.
+
+Try the [private recording comparison](../workstation/guide-2.41.md#compare-two-recordings) to measure envelope rise, an octave slide or the strongest band of a noisy resonant signal. No audio is sent to the server. See [measure241.cjs](measure241.cjs) for the software reference. The earlier filter and expression tables below characterize the dry setting.
 
 ## Where the MS-20 connection matters
 
@@ -57,6 +63,7 @@ At 44.1 and 96 kHz, the same measurements were within 0.02 ms of those shown. Th
 From the checkout with Node.js and Playwright installed, run the filter and MIDI checks separately.
 
 ```sh
+node monotribe/measure241.cjs
 node monotribe/measure_voice240.cjs
 node monotribe/measure_expression240.cjs
 node monotribe/test_solo_ui.cjs docs/solo.html

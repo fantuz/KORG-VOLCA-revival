@@ -71,6 +71,22 @@ class RecoveryTest(unittest.TestCase):
         self.assertFalse((self.root / "result.partial/application").exists())
         self.assertEqual(recovery.restore(self.snapshot, self.digest, self.root / "separate"), self.before)
 
+    def test_reader_appears_while_the_executable_is_streaming(self):
+        if os.name == "nt":
+            receipt = recovery_fixture.during_copy(self.snapshot, self.digest, self.destination)
+            self.assertEqual(receipt["bytesAtOpen"], 2)
+        else:
+            stage = self.root / "result.partial/application"
+            def busy(path):
+                if path == self.snapshot / "application" and (stage / install_check.WIN_EXE).is_file():
+                    raise recovery.Busy("executable", 32)
+            with patch.object(recovery, "available", side_effect=busy), self.assertRaises(recovery.Busy):
+                self.restore()
+        self.assertFalse(self.destination.exists())
+        self.assertEqual(recovery.verify(self.root / "result.partial", self.digest), self.before)
+        self.assertEqual(recovery.restore(self.snapshot, self.digest, self.root / "separate"), self.before)
+        self.assertEqual(recovery.verify(self.root / "result.partial", self.digest), self.before)
+
     def test_check_all_bytes_and_digest_before_copying(self):
         for item in ("application/DevToolsActivePort", "profile/draft", "Performance.mid"):
             path = self.snapshot / item

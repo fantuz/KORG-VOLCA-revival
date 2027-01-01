@@ -78,6 +78,8 @@ async function trial(browser,follower,cancellable){
     await page.selectOption('#notesOutput','rehearsal-out')
     await page.waitForFunction(()=>document.getElementById('routeHistory').textContent.includes('Output selected manually'))
     assert.match(await page.textContent('#routeHistory'),/Lost output/)
+    assert.equal(await page.locator('#receiverWarning').getAttribute('hidden'),null)
+    assert.match(await page.textContent('#receiverWarning'),/survive the queue deadline/)
     assert.equal(await page.isChecked('#outClock'),false)
     assert.equal(await page.isChecked('#outCC'),false)
     assert.equal(await page.evaluate(()=>rows.length),before)

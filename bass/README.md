@@ -1,5 +1,10 @@
 # Volca Bass Revival · Groove 0.2 and Classic 0.1
 
+**[Play VOLCA Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html)** · [Playing and MIDI guide](../workstation/guide-2.41.md#volca-bass-solo)
+
+Try three independently tuned oscillators on one keyboard. The [software voice](voice.js) runs without the sequencer or an instrument connection. It saves its own patch files. The firmware preservation experiments below remain separate.
+
+
 **Offline firmware prototype. Do not install it.** The musical functions have run in CPU emulation. Physical key scanning, timing, analog output, MIDI OUT wiring and recovery are unverified. No instrument has been flashed.
 
 **[Pattern library · 0.5](../librarian/README.md)** keeps grouping, gates, Groove choices, VCO mutes and notes on inactive pads. Open *Night line* in the [studio](../librarian/studio.html). Its third oscillator has a stored note on pad 12 outside the active loop. The editing exercise brings that note back without re-entering it. Preserve incoming gate, slide and expression [separately](../recovery/recall.md).

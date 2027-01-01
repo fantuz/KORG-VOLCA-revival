@@ -80,7 +80,8 @@ async function run(){
       }
       return {rate:ctx.sampleRate,inputs,signals}
     })
-    console.log(JSON.stringify({engine,browser:browser.version(),...report}))
+    console.log(JSON.stringify({engine,instrument:arg.includes('bass.html')?'bass':'monotribe',browser:browser.version(),...report}))
+    assert.ok(report.inputs[0][0]>0,'MIDI was enabled before the first render block')
     assert.equal(report.signals.length,32)
     report.signals.forEach(([type,frame],i)=>{
       assert.equal(type,i%2?'off':'on')

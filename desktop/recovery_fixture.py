@@ -380,6 +380,39 @@ def before_copy(snapshot, digest, destination):
     return dict(code=32, verifiedMusic=True, applicationCopied=False, snapshotPreserved=True)
 
 
+def during_copy(snapshot, digest, destination):
+    """Keep a second reader open after one chunk of the disposable executable."""
+    source = snapshot / "application" / install_check.WIN_EXE
+    stage = destination.with_name(destination.name + ".partial")
+    report = recovery.verify(snapshot, digest)
+    original = recovery.shutil.copyfileobj
+    count = 0
+    with ExitStack() as handles:
+        def acquire(src, out, length):
+            nonlocal count
+            if Path(src.name) == source:
+                # The small inert unit-test executable needs a smaller chunk.
+                part = src.read(min(length, source.stat().st_size // 2))
+                if not part or src.tell() >= source.stat().st_size or count:
+                    raise ValueError("Missing large-file copy boundary")
+                out.write(part)
+                count = len(part)
+                handles.enter_context(source.open("rb"))
+            original(src, out, length)
+        with patch.object(recovery.shutil, "copyfileobj", acquire):
+            try:
+                recovery.restore(snapshot, digest, destination)
+            except recovery.Busy as exc:
+                if (exc.role, exc.code) != ("executable", 32):
+                    raise
+            else:
+                raise ValueError("New reader did not prevent promotion")
+    if (not count or destination.exists() or recovery.verify(snapshot, digest) != report
+            or recovery.verify(stage, digest) != report):
+        raise ValueError("Unexpected staged content during a copy refusal")
+    return dict(code=32, bytesAtOpen=count, snapshotPreserved=True, partialVerified=True, promoted=False)
+
+
 def trial(work, archive, app, edition, unavailable, backup_root):
     separate_volumes(backup_root, work)
     role = "editor" if edition == "portable" else "metadata"
@@ -404,6 +437,10 @@ def trial(work, archive, app, edition, unavailable, backup_root):
 
     refusal = before_copy(snapshot, digest, work / "new-reader")
     print(json.dumps(dict(fixture="before-copy", edition=edition, **refusal)), flush=True)
+    during = during_copy(snapshot, digest, work / "during-copy")
+    if during["bytesAtOpen"] != 1024 * 1024:
+        raise ValueError("Expected a full megabyte before the reader arrived")
+    print(json.dumps(dict(fixture="during-copy", edition=edition, **during)), flush=True)
     # Only these disposable copies are faulted. Never launch the mixed tree.
     broken = resources / ("studio.html" if role == "editor" else "package.json")
     broken.write_bytes(broken.read_bytes()[:32])

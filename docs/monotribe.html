@@ -384,6 +384,7 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
   <div class="brand"><svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL <span> / &nbsp; Firmware lab</span></div>
   <nav aria-label="Project">
     <a href="solo.html" target="_blank" rel="noopener">Play Solo ↗</a>
+    <a href="bass.html" target="_blank" rel="noopener">Bass Solo ↗</a>
     <input id="file" type="file" accept=".json" hidden>
     <button id="open">Open</button>
     <button id="save">Save project</button>
@@ -648,6 +649,7 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
       <button type="button" id="readClockHistory">Read timing</button>
       <output id="clockHistory" style="display:block;white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></output>
       <p>After a disconnect, select the returning output yourself and check the receiver for held notes. If a previous message is still queued, wait for its deadline before restarting. Panic requests All Notes Off on your routed channels.</p>
+      <p id="receiverWarning" hidden role="status">Previous receiver state unknown. A held note may survive the queue deadline. Check the disconnected instrument and clear held notes there before restarting.</p>
       <output id="routeHistory" style="display:block;white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></output>
     </details>
     <details id="calibration">
@@ -6226,7 +6228,11 @@ globalThis.TribePorts=(()=>{
           jitter?.select(false,[])
           const disconnected=lost&&type==='output'
           const risk=disconnected&&playback?.releaseCounts()
-          if(disconnected)safety.lost(port.id)
+          if(disconnected){
+            safety.lost(port.id)
+            const warning=$('receiverWarning')
+            if(warning)warning.hidden=false
+          }
           silence(disconnected,queue)
           calibration.select(null,lost)
           if(type==='input'){

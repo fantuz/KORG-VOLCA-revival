@@ -12,15 +12,33 @@ from .panel import example_project
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent / "docs" / "monotribe.html"
 SOLO = TARGET.with_name("solo.html")
+BASS = TARGET.with_name("bass.html")
 
 
-def instrument():
+def instrument(kind="monotribe"):
+    if kind not in ("monotribe", "bass"):
+        raise ValueError("Unknown instrument")
+    bass = kind == "bass"
+    root = HERE.parent / kind
     src = (HERE / "instrument.html").read_text(encoding="utf-8")
-    for name in ("instrument.css", "audio.js", "clock.js", "voice.js", "instrument.js"):
+    parts = dict(title="VOLCA Bass" if bass else "MONOTRIBE", kind=kind,
+                 name="volca bass" if bass else "monotribe",
+                 subtitle="Three oscillators &nbsp; / &nbsp; Bass synthesizer" if bass else "Monophonic synthesizer &nbsp; / &nbsp; Rhythm",
+                 skin=(root / "instrument.css").read_text(encoding="utf-8") if bass else "",
+                 drums="" if bass else "<script>" + (HERE / "audio.js").read_text(encoding="utf-8") + "</script>",
+                 other='<a href="solo.html" target="_blank" rel="noopener">MONOTRIBE Solo ↗</a>' if bass else
+                       '<a href="bass.html" target="_blank" rel="noopener">VOLCA Bass Solo ↗</a>')
+    parts["comparison"] = "" if bass else "<script>" + (HERE / "comparison.js").read_text(encoding="utf-8") + "</script>"
+    parts["comparePanel"] = "" if bass else (HERE / "compare.html").read_text(encoding="utf-8")
+    for name in ("instrument.css", "clock.js", "solo_keys.js", "instrument.js"):
+        parts[name] = (HERE / name).read_text(encoding="utf-8")
+    for name in ("voice.js", "rack.html", "playing.html", "pads.html"):
+        parts[name] = (root / name).read_text(encoding="utf-8")
+    for name, content in parts.items():
         token = "__" + name + "__"
         if src.count(token) != 1:
             raise ValueError("Missing or repeated instrument token " + token)
-        src = src.replace(token, (HERE / name).read_text(encoding="utf-8"))
+        src = src.replace(token, content)
     return src
 
 
@@ -54,3 +72,4 @@ def page():
 if __name__ == "__main__":
     TARGET.write_text(page(), encoding="utf-8", newline="\n")
     SOLO.write_text(instrument(), encoding="utf-8", newline="\n")
+    BASS.write_text(instrument("bass"), encoding="utf-8", newline="\n")

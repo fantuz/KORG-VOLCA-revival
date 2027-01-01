@@ -1,0 +1,13 @@
+<details id="compareUnits">
+<summary>Compare MONOTRIBE A and B · private WAV files</summary>
+<p>Choose two matched dry recordings, 1.4–6 seconds long. The first channel is measured locally at 48 kHz. Nothing is played, uploaded or saved. Solo uses a fixed reference independent of your patch.</p>
+<div class="routing">
+<label>Test <select id="compareMode"><option value="rise">Attack rise</option><option value="slide">Octave slide</option><option value="peak">Noise peak</option></select></label>
+<label>Unit A <input id="unitA" type="file" accept=".wav"></label>
+<label>Unit B <input id="unitB" type="file" accept=".wav"></label>
+<button id="compareTakes">Measure</button><button id="forgetTakes">Clear files</button>
+</div>
+<output id="compareResult" aria-live="polite"></output>
+<p>Attack measures the rise from 10% to 90% on a held 220 Hz triangle. Use a fully open filter and the Attack envelope. For slide, change from 220 to 440 Hz exactly 0.5 seconds into each file. The timer ends near 90% of the pitch change. The reference uses Glide 36.</p>
+<p>For noise, use a low 55 Hz triangle, high noise, Cutoff 51 and Peak 90 on the Solo scale. The strongest spectral band between 300 and 1,800 Hz is an estimate. Oscillator harmonics, gain and room sound can move the peak. Compare the same controls on both units.</p>
+</details>

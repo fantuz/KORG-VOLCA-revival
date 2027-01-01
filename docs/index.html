@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.40</title>
+<title>Volca Revival Studio 2.41</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1433,7 +1433,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.40</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.41</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1442,7 +1442,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
   <a id="followMe" target="_blank" rel="noopener noreferrer" aria-label="Follow me on GitHub">Follow me ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openSolo">MONOTRIBE Solo</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openBass">VOLCA Bass Solo</button><button hidden id="openSolo">MONOTRIBE Solo</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
 </main>
 <dialog id="preserve" aria-labelledby="preserveHeading">
  <div class="prLine"><h2 id="preserveHeading">Librarian &amp; Preservation</h2><button data-close id="prClose">Close</button></div>
@@ -12738,8 +12738,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.40'
-  document.title='Volca Revival Studio 2.40 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.41'
+  document.title='Volca Revival Studio 2.41 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -14658,6 +14658,8 @@ $('grant').onclick=async()=>{
 }
 $('off').onclick=portsOff
 if(['https:','http:','file:'].includes(location.protocol)){
+  $('openBass').hidden=false
+  $('openBass').onclick=()=>window.open('bass.html','_blank','noopener,noreferrer')
   $('openSolo').hidden=false
   $('openSolo').onclick=()=>window.open('solo.html','_blank','noopener,noreferrer')
   $('openLive').hidden=false
@@ -19304,7 +19306,7 @@ globalThis.StudioShow=(()=>{
           report.markers.push(entry)
           progress({state:'playing',...entry,total:report.expected})
         }
-        const start=performance.now()
+        const start=performance.now(),audioStart=ctx.currentTime
         lastMovement=start
         origin=ctx.currentTime+.18
         let interrupted=false
@@ -19364,6 +19366,7 @@ globalThis.StudioShow=(()=>{
         if(stopped)return null
         report.shiftMs=round(shift*1000)
         report.elapsedMs=round(performance.now()-start)
+        report.audioElapsedMs=round((ctx.currentTime-audioStart)*1000)
         Object.assign(report,countMarkers(report.expected,received))
         report.maxErrorFrames=report.markers.reduce((m,x)=>Math.max(m,Math.abs(x.errorFrames)),0)
         return report
@@ -19536,7 +19539,11 @@ if(typeof document!=='undefined'){
     '<p>Choose a saved set and the Librarian’s private records together. Add a startup checklist if available. This local review leaves your work unchanged.</p>',
     '<input hidden multiple id="inventoryFiles" type="file" accept=".json">',
     '<div class="setTools"><button id="inventoryOpen">Choose files…</button><button id="inventorySave" hidden>Save startup checklist</button></div>',
-    '<div id="inventoryNote" role="status"></div><div id="inventoryRows"></div></details>',
+    '<div id="inventoryNote" role="status"></div><div id="inventoryRows"></div>',
+    '<div id="inventoryDateTools" hidden><label>Observation date <input type="date" id="reviewDate"></label> <button id="saveReview">Save private review</button></div>',
+    '<p>Keep the same unit aliases. Compare two dated reviews locally. These show observation status only. An unknown entry leaves earlier evidence unresolved.</p>',
+    '<button id="openReviews">Compare two reviews…</button><input hidden multiple type="file" id="datedReviews" accept=".json">',
+    '<div id="dateNote" role="status"></div><div id="dateRows"></div></details>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
     '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets and CSV omit artist and notes.</p>'
   ].join('')
@@ -19597,11 +19604,43 @@ if(typeof document!=='undefined'){
         add(line,'span',null,'Working '+row.working+' · Saved '+row.saved+' · '+row.missing+' unknown · '+row.partial+' partial · '+row.conflicts+' conflicts')
       }
       $('inventorySave').hidden=false
+      $('reviewDate').value=''
+      $('inventoryDateTools').hidden=false
       note.textContent=review.songs+' songs opened with seven unit records. Startup refers to observed behavior. Physical restore unverified.'
     }catch{if(ticket===generation)note.textContent='Could not verify this selection. Choose a set, private records and optionally a matching startup checklist. Previous review unchanged.'}
     finally{busy=false}
   }
   $('inventorySave').onclick=()=>{if(inventory)download('startup.private.json',PreservationDrill.checklist(inventory))}
+  $('saveReview').onclick=()=>{
+    if(!inventory||busy)return
+    try{
+      const dated=PreservationDrill.dated(inventory,$('reviewDate').value)
+      download('review-'+dated.date+'.private.json',dated)
+    }catch{$('inventoryNote').textContent='Enter an observation date and use distinct unit aliases.'}
+  }
+  $('openReviews').onclick=()=>{if(!busy)$('datedReviews').click()}
+  $('datedReviews').onchange=async e=>{
+    const files=Array.from(e.target.files),ticket=generation
+    e.target.value=''
+    if(!files.length||busy)return
+    busy=true
+    const note=$('dateNote')
+    try{
+      if(files.length!==2||files.some(f=>f.size>32768))throw Error()
+      const pair=PreservationDrill.compareDates(...await Promise.all(files.map(async f=>JSON.parse(await f.text()))))
+      if(!dialog.open||generation!==ticket)return
+      const rows=$('dateRows')
+      rows.replaceChildren()
+      note.textContent=pair.from+' → '+pair.to+' · Seven matched units. No changes applied.'
+      for(const r of pair.rows){
+        const row=add(rows,'details')
+        const count=r.slots.filter(v=>v!=='recorded').length
+        add(row,'summary',null,r.name+' · Working '+r.working+' · Startup '+r.startup+' · '+count+' saved positions to review')
+        add(row,'p',null,r.slots.map((s,i)=>(i+1)+' '+s).join(' · '))
+      }
+    }catch{if(ticket===generation)note.textContent='Choose two valid private reviews from different dates with matching unit aliases. Previous comparison unchanged.'}
+    finally{busy=false}
+  }
   function resetShow(){
     queueView()
     receipt=null
@@ -23637,7 +23676,7 @@ globalThis.PreservationDrill=(()=>{
       }
       const slots=manual.slots.map((s,i)=>compare(s,other?.slots[i]))
       const n=state=>slots.filter(v=>v===state).length
-      return {id,name,alias:manual.alias,startup:entry?.state??'unknown',
+      return {id,name,alias:manual.alias,slots,startup:entry?.state??'unknown',
         working:compare(manual.working,other?.working),saved:n('recorded')+'/'+slots.length,
         missing:n('unknown'),partial:n('partial'),conflicts:n('conflict')}
     })
@@ -23646,7 +23685,45 @@ globalThis.PreservationDrill=(()=>{
   function checklist({units}){
     return {format:'revival-startup/1',units:Object.fromEntries(units.map(r=>[r.id,{alias:r.alias,state:r.startup}]))}
   }
-  return Object.freeze({run,example,fixture,evidence,review,checklist})
+  // Keep date, private aliases and status only. No audio, projects or notes.
+  function validateReview(file){
+    const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
+      Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
+    if(!fields(file,['format','date','units'])||file.format!=='revival-review/1'||
+       typeof file.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.date)||
+       !Number.isFinite(Date.parse(file.date))||new Date(file.date).toISOString().slice(0,10)!==file.date||
+       !fields(file.units,R.profiles.map(r=>r[0])))throw Error('Expected a dated seven-unit review.')
+    for(const [id,,size] of R.profiles){
+      const row=file.units[id]
+      if(!fields(row,['alias','working','startup','slots'])||!P.alias(row.alias)||
+          !Array.isArray(row.slots)||row.slots.length!==size||
+          ![row.working,row.startup,...row.slots].every(s=>P.states.includes(s)))
+        throw Error('Invalid observation or slot count.')
+    }
+    if(file.units['monotribe-a'].alias===file.units['monotribe-b'].alias)
+      throw Error('Use distinct MONOTRIBE aliases.')
+    return file
+  }
+  function dated({units},date){
+    return validateReview({format:'revival-review/1',date,units:Object.fromEntries(
+      units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
+  }
+  function compareDates(a,b){
+    validateReview(a);validateReview(b)
+    if(a.date===b.date)throw Error('Choose reviews with different dates.')
+    if(a.date>b.date)[a,b]=[b,a]
+    const rows=R.profiles.map(([id,name])=>{
+      const prev=a.units[id],next=b.units[id]
+      if(prev.alias!==next.alias)throw Error('The unit aliases do not match.')
+      // A later blank does not erase older evidence. A conflict remains visible
+      // even if a later review lists every slot as recorded.
+      const pair=(one,two)=>one===two?one:one+' → '+two
+      return {name,working:pair(prev.working,next.working),startup:pair(prev.startup,next.startup),
+        slots:prev.slots.map((v,i)=>pair(v,next.slots[i]))}
+    })
+    return {from:a.date,to:b.date,rows}
+  }
+  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates})
 })()
 </script>
 <script>

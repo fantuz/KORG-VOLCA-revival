@@ -220,7 +220,7 @@ globalThis.StudioShow=(()=>{
           report.markers.push(entry)
           progress({state:'playing',...entry,total:report.expected})
         }
-        const start=performance.now()
+        const start=performance.now(),audioStart=ctx.currentTime
         lastMovement=start
         origin=ctx.currentTime+.18
         let interrupted=false
@@ -280,6 +280,7 @@ globalThis.StudioShow=(()=>{
         if(stopped)return null
         report.shiftMs=round(shift*1000)
         report.elapsedMs=round(performance.now()-start)
+        report.audioElapsedMs=round((ctx.currentTime-audioStart)*1000)
         Object.assign(report,countMarkers(report.expected,received))
         report.maxErrorFrames=report.markers.reduce((m,x)=>Math.max(m,Math.abs(x.errorFrames)),0)
         return report

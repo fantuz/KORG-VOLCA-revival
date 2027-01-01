@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; worker-src data:; base-uri 'none'; form-action 'none'">
-<title>MONOTRIBE Solo · Volca Revival</title>
-<style>__instrument.css__</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; worker-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>__title__ Solo · Volca Revival</title>
+<style>__instrument.css__
+__skin__</style>
 </head>
-<body>
+<body class="__kind__">
 <main>
 <header>
   <div class="identity"><svg width="30" height="28" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL</div>
-  <nav><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
+  <nav>__other__<a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
 </header>
 <section class="shell" aria-label="Instrument">
   <div class="top">
-    <div><h1>monotribe <b>SOLO</b></h1><p>Monophonic synthesizer &nbsp; / &nbsp; Rhythm</p></div>
+    <div><h1>__name__ <b>SOLO</b></h1><p>__subtitle__</p></div>
     <div class="toolbar">
       <label class="patch">Patch <select id="preset" aria-label="Patch"></select></label>
       <button id="openPatch">Open</button><input hidden type="file" id="file" accept=".json">
@@ -25,33 +27,13 @@
     </div>
   </div>
   <div class="rack">
-    <section><h2>VCO <span>01</span></h2>
-      <label>Wave<select id="wave"></select></label><label>Octave<select id="octave"></select></label>
-      <div class="knobs" data-knobs="noise,glide"></div>
-    </section>
-    <section class="vcf"><h2>VCF <span>12 dB / oct</span></h2>
-      <div class="knobs" data-knobs="cutoff,peak"></div>
-      <label class="slider">Drive <input type="range" id="drive" min="0" max="100"><output for="drive"></output></label>
-    </section>
-    <section><h2>LFO <span>02</span></h2>
-      <label>Wave<select id="mod"></select></label><label>Mode<select id="mode"></select></label>
-      <label>Target<select id="target"></select></label>
-      <div class="knobs" data-knobs="rate,depth"></div>
-    </section>
-    <section><h2>VCA <span>Out</span></h2>
-      <div class="screen">
-        <canvas id="scope" width="460" height="108" aria-label="Live voice waveform"></canvas>
-        <div><span id="power">STANDBY</span><strong id="pitch">—</strong></div>
-      </div>
-      <label>Envelope<select id="env"></select></label>
-      <div class="knobs" data-knobs="level,drums"></div>
-    </section>
+__rack.html__
   </div>
   <div class="playing">
     <div class="strip">
       <label>Ribbon<select id="ribbon"></select></label>
       <span id="range"></span>
-      <div class="pads"><button id="kick">Kick <kbd>1</kbd></button><button id="snare">Snare <kbd>2</kbd></button><button id="hat">Hat <kbd>3</kbd></button></div>
+__pads.html__
     </div>
     <div id="keys" role="group" aria-label="Ribbon keyboard. Drag to slide."></div>
     <div class="tips"><span>Press a key or slide across the ribbon</span><span>Octave <kbd>Z</kbd> <kbd>X</kbd> &nbsp; · &nbsp; Panic <kbd>Esc</kbd></span></div>
@@ -64,15 +46,15 @@
   <span id="status" role="status">Play with the keyboard, mouse or touch. No MIDI input selected.</span>
 </div>
 <details><summary>Playing guide &amp; MIDI assignments</summary>
-<p>Start with low speaker volume. Play a single voice with last-note priority. Hold a key, press a second, then lift it to return to the first. Key snaps to semitones, Narrow glides over the printed range and Wide ignores octave. MIDI uses concert pitch. Computer keys follow the octave switch.</p>
-<p>Connect a keyboard with Enable MIDI, choose its input and set the synth channel. Channel 10 always plays kick (36), snare (38) and hat (42). Pitch bend spans two semitones either way. Use CC 64 for sustain, 1 for depth, 5 for glide, 7 for level, 71 for peak, 74 for cutoff and 76 for rate. These are Solo mappings. Nothing is sent back to a device.</p>
-<p>Slow modulation runs freely. Fast and 1-shot restart with every new note. Select 1-shot for a single half cycle. Save writes a local patch file, excluding device names and channel choice. Reopen it here. For sequencing and Flux recording use MONOTRIBE Live.</p>
-<p>This independent software model approximates the two-pole filter response. It contains no KORG firmware. Use Chrome or Edge over HTTPS for MIDI.</p>
+__playing.html__
 </details>
+__comparePanel__
 </main>
-<script>__audio.js__</script>
+__drums__
+<script>__solo_keys.js__</script>
 <script>__clock.js__</script>
 <script>__voice.js__</script>
 <script>__instrument.js__</script>
+__comparison__
 </body>
 </html>

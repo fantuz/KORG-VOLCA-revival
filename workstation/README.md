@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.40
+# Volca Revival Studio 2.41
+
+**[Play VOLCA Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html)** · Stack three oscillators or play [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) with adjustable Warmth. The [2.41 guide](guide-2.41.md) covers both instruments, MIDI and older patches.
 
 **[Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html)** · Try six patches, a ribbon and drums. The [2.40 guide](guide-2.40.md) covers keyboard and MIDI playing, multi-set rehearsals, safe reconnection and the private startup checklist.
 

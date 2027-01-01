@@ -12,13 +12,13 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.40.0"
+VERSION = "2.41.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
 SOURCE = f"https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v{VERSION}/"
 SITE = "https://fantuz.github.io/KORG-VOLCA-revival/"
-COMPANIONS = ("restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html", "solo.html")
+COMPANIONS = ("restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html", "solo.html", "bass.html")
 DOCS = {
     **{"docs/" + name: name for name in COMPANIONS},
     "workstation/native.md": "native.md",
@@ -28,6 +28,7 @@ DOCS = {
     "monotribe/scenes.md": "monotribe-scenes.md",
     "recovery/monotribe_original.md": "monotribe-original.md",
     "workstation/mac-timing-2.31.md": "mac-timing-2.31.md",
+    "workstation/guide-2.41.md": "guide-2.41.md",
     "workstation/guide-2.40.md": "guide-2.40.md",
     "workstation/guide-2.39.md": "guide-2.39.md",
     "workstation/guide-2.38.md": "guide-2.38.md",
@@ -269,7 +270,7 @@ See crash.md to keep two optional recovery points in this profile.
 See instrument_records.md for Kick, Beats and each Monotribe.
 Compare performance under sustained load with load.md.
 
-Open solo.html to play with a MIDI keyboard, ribbon or computer keys.
+Open bass.html or solo.html to play VOLCA Bass or MONOTRIBE with a MIDI keyboard, ribbon or computer keys. See guide-2.41.md for both instruments.
 Open monotribe.html for MONOTRIBE Live. In Studio choose Try Ribbon Relay,
 then Monotribes and Live original to audition the source or export its WAV.
 Open monotribe.html and choose Try scene take, then Replay take.

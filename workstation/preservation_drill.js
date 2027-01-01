@@ -111,7 +111,7 @@ globalThis.PreservationDrill=(()=>{
       }
       const slots=manual.slots.map((s,i)=>compare(s,other?.slots[i]))
       const n=state=>slots.filter(v=>v===state).length
-      return {id,name,alias:manual.alias,startup:entry?.state??'unknown',
+      return {id,name,alias:manual.alias,slots,startup:entry?.state??'unknown',
         working:compare(manual.working,other?.working),saved:n('recorded')+'/'+slots.length,
         missing:n('unknown'),partial:n('partial'),conflicts:n('conflict')}
     })
@@ -120,5 +120,43 @@ globalThis.PreservationDrill=(()=>{
   function checklist({units}){
     return {format:'revival-startup/1',units:Object.fromEntries(units.map(r=>[r.id,{alias:r.alias,state:r.startup}]))}
   }
-  return Object.freeze({run,example,fixture,evidence,review,checklist})
+  // Keep date, private aliases and status only. No audio, projects or notes.
+  function validateReview(file){
+    const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
+      Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
+    if(!fields(file,['format','date','units'])||file.format!=='revival-review/1'||
+       typeof file.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.date)||
+       !Number.isFinite(Date.parse(file.date))||new Date(file.date).toISOString().slice(0,10)!==file.date||
+       !fields(file.units,R.profiles.map(r=>r[0])))throw Error('Expected a dated seven-unit review.')
+    for(const [id,,size] of R.profiles){
+      const row=file.units[id]
+      if(!fields(row,['alias','working','startup','slots'])||!P.alias(row.alias)||
+          !Array.isArray(row.slots)||row.slots.length!==size||
+          ![row.working,row.startup,...row.slots].every(s=>P.states.includes(s)))
+        throw Error('Invalid observation or slot count.')
+    }
+    if(file.units['monotribe-a'].alias===file.units['monotribe-b'].alias)
+      throw Error('Use distinct MONOTRIBE aliases.')
+    return file
+  }
+  function dated({units},date){
+    return validateReview({format:'revival-review/1',date,units:Object.fromEntries(
+      units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
+  }
+  function compareDates(a,b){
+    validateReview(a);validateReview(b)
+    if(a.date===b.date)throw Error('Choose reviews with different dates.')
+    if(a.date>b.date)[a,b]=[b,a]
+    const rows=R.profiles.map(([id,name])=>{
+      const prev=a.units[id],next=b.units[id]
+      if(prev.alias!==next.alias)throw Error('The unit aliases do not match.')
+      // A later blank does not erase older evidence. A conflict remains visible
+      // even if a later review lists every slot as recorded.
+      const pair=(one,two)=>one===two?one:one+' → '+two
+      return {name,working:pair(prev.working,next.working),startup:pair(prev.startup,next.startup),
+        slots:prev.slots.map((v,i)=>pair(v,next.slots[i]))}
+    })
+    return {from:a.date,to:b.date,rows}
+  }
+  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates})
 })()

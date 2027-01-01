@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Studio</a> ·
+  <a href="https://fantuz.github.io/KORG-VOLCA-revival/bass.html">VOLCA Bass Solo</a> ·
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/solo.html">MONOTRIBE Solo</a> ·
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html">MONOTRIBE Live</a> ·
   <a href="#get-it">Downloads</a> ·
@@ -21,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio_2.40-2457C5?style=for-the-badge" alt="Play Studio 2.40 in your browser"></a>
+  <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio_2.41-2457C5?style=for-the-badge" alt="Play Studio 2.41 in your browser"></a>
   <a href="#get-it"><img src="https://img.shields.io/badge/Download-macOS_%C2%B7_Windows_%C2%B7_Linux-2e7d32?style=for-the-badge&amp;logo=github" alt="Download for macOS, Windows and Linux"></a>
   <a href="#documentation"><img src="https://img.shields.io/badge/Read-the_guides-3F4551?style=for-the-badge" alt="Read the guides"></a>
 </p>
@@ -49,6 +50,7 @@
 
 ## Highlights
 
+- **[Play VOLCA Bass Solo](https://fantuz.github.io/KORG-VOLCA-revival/bass.html).** Tune and mute three oscillators, switch between saw and square, and slide between held notes. [Keyboard and MIDI controls](workstation/guide-2.41.md).
 - **[Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html).** Open the instrument directly, select a patch and play with your MIDI controller, computer keys or the ribbon. Try the [Solo and multi-set guide](workstation/guide-2.40.md).
 
 - **Eight scenes, 23 parts and up to 256 bars.** Write a bass line, layer Keys chords and bring in Beats, Kick and two linked MONOTRIBEs. The sounds run locally without hardware.
@@ -59,7 +61,16 @@
 ## What you can do with it
 
 <details>
-<summary><b>Play one instrument</b> · MONOTRIBE Solo with MIDI input, three drum pads and six patches</summary>
+<summary><b>Play VOLCA Bass Solo</b> · Three oscillators, six patches and independent MIDI input</summary>
+
+[![VOLCA Bass Solo playing a stacked bass with the second oscillator seven cents sharp](workstation/bass-2.41.png)](https://fantuz.github.io/KORG-VOLCA-revival/bass.html)
+
+Hold A, mute VCO 3 and use the second pitch dial to hear beating. [More ways to play](workstation/guide-2.41.md#volca-bass-solo).
+
+</details>
+
+<details>
+<summary><b>Play MONOTRIBE Solo</b> · Warmth, ribbon, three drum pads and private comparisons</summary>
 
 [![Standalone MONOTRIBE Solo showing the resonant filter, ribbon and live waveform](workstation/solo-2.40.png)](https://fantuz.github.io/KORG-VOLCA-revival/solo.html)
 
@@ -103,7 +114,7 @@ Choose **Beats + Kick**. Tap a step to toggle it, or Shift-click to edit it. Try
 
 ## Get it
 
-**[Studio 2.40 on the web](https://fantuz.github.io/KORG-VOLCA-revival/)** includes multi-set rehearsals, a longer opening queue and MIDI reconnection across port ID changes. For Web MIDI, start with the latest desktop version of Chrome. On Edge, leave **Prepare opening** on for full shows. [See the startup comparison](workstation/results-2.40.md#edge-startup). Device access is off by default. [Check your routes](workstation/preflight.md) before connecting outputs.
+**[Studio 2.41 on the web](https://fantuz.github.io/KORG-VOLCA-revival/)** includes multi-set rehearsals, a longer opening queue and MIDI reconnection across port ID changes. For Web MIDI, start with the latest desktop version of Chrome. On Edge, leave **Prepare opening** on for full shows. [See the startup comparison](workstation/results-2.40.md#edge-startup). Device access is off by default. [Check your routes](workstation/preflight.md) before connecting outputs.
 
 **[Studio 2.36](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0)** is the latest complete download set. Both Mac builds are paused. The [2.40 validation builds](workstation/results-2.40.md#validation-downloads) are temporary and include an open [Windows upgrade issue](https://github.com/fantuz/KORG-VOLCA-revival/issues/171).
 
@@ -151,7 +162,7 @@ cd KORG-VOLCA-revival
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [Studio](http://127.0.0.1:8000/), [MONOTRIBE Solo](http://127.0.0.1:8000/solo.html) or [MONOTRIBE Live](http://127.0.0.1:8000/monotribe.html). Press Ctrl+C in the terminal to stop the server.
+Open [Studio](http://127.0.0.1:8000/), [VOLCA Bass Solo](http://127.0.0.1:8000/bass.html), [MONOTRIBE Solo](http://127.0.0.1:8000/solo.html) or [MONOTRIBE Live](http://127.0.0.1:8000/monotribe.html). Press Ctrl+C in the terminal to stop the server.
 
 <details>
 <summary><b>Run the offline checks</b> · Python 3.12 and Node.js 24</summary>
