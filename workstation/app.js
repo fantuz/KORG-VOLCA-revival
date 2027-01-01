@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.43'
-  document.title='Volca Revival Studio 2.43 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.44'
+  document.title='Volca Revival Studio 2.44 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -184,6 +184,7 @@ function project(next,warnings=[],checkLoaded){
   try{checkLoaded?.()}catch(error){p=prior;throw error}
   scene=p.scene;part=0;selected=0;octave=3;write=false
   if(p.keysTake){part=3;octave=4}
+  if(p.beatsTake){part=12;rack='drums'}
   if(p.monotribeFlux||p.monotribeDrums||p.monotribeMotion){
     rack='tribes';part=4;octave=6
     document.querySelector('[data-view="early"]').click()
@@ -216,9 +217,14 @@ $('file').onchange=async e=>{
         return
       }
       if(file.size>4194304)throw Error('Project or library exceeds 4 MiB.')
-      if(data?.format===KeysCapture.format){
+      if(data?.format===BeatsCapture.format){
+        const draft=BeatsCapture.project(data,S)
+        const warnings=['BEATS Solo · '+data.bars+' bar(s). Studio plays audible hits at 96 PPQ. Use Compare take to hear the original kit, stutter and mutes. Editing a row switches it to the simpler grid.']
+        if(data.expression||data.trimmed)warnings.push('Input was trimmed or kit settings changed. Only the opening kit is stored.')
+        project(draft,warnings)
+      }else if(KeysCapture.accepts(data)){
         const draft=KeysCapture.project(data,S)
-        const warnings=['Keys Solo · '+data.notes.length+' notes. Scene A uses the original timing at 96 PPQ and the Studio sound. Editing the notes switches to grid playback.']
+        const warnings=['Keys Solo · '+data.notes.length+' notes. Studio uses its own sound at 96 PPQ and rearticulates holds across scenes. Compare take plays the original patch. Editing notes switches that row to the grid.']
         if(data.expression||data.trimmed)warnings.push('Changes of tone or bend are not replayed. Held notes end at the recording boundary.')
         if(data.notes.some(n=>n.pitch%100||n.pitch>12700))warnings.push('Studio rounds pitches to MIDI notes. The take retains the original pitches.')
         project(draft,warnings)
@@ -614,11 +620,15 @@ function drawPhase(i){
   const pos=shown?localPos(i,shown.position):null,n=pos===null?-1:pos%l.length
   lines[i].summary.querySelectorAll('i').forEach((node,j)=>node.classList.toggle('now',j===n))
 }
-$('takeOriginal').onclick=()=>download('Keys-Solo.take.json',p.keysTake)
-$('takePatch').onclick=()=>download('Keys-Solo.voice.json',KeysVoice.patchFile(p.keysTake.patch))
 function render(){
-  $('takeOriginal').hidden=$('takePatch').hidden=!p.keysTake
-  if(p.keysTake)$('takeOriginal').textContent='Keys A · '+(KeysCapture.source(p)?'Take':'Grid')+' · original ↓'
+  const take=p.keysTake||p.beatsTake
+  $('takeOriginal').hidden=$('takePatch').hidden=$('compareTake').hidden=!take
+  if(take){
+    const keys=!!p.keysTake
+    $('takeOriginal').textContent=(keys?'Keys':'BEATS')+' take ↓'
+    $('takePatch').textContent=keys?'Keys patch ↓':'BEATS kit ↓'
+    $('compareTake').textContent='Compare take · '+SoloPlayback.mode(p)
+  }
   const clips=S.sampleCount(p)
   $('kitCount').hidden=!clips
   $('kitCount').textContent=String(clips)

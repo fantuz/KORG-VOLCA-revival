@@ -526,6 +526,25 @@ def trial(work, archive, app, edition, unavailable, backup_root):
         raise ValueError("Unexpected verification reader observations")
     print(json.dumps(dict(fixture="verification-return", edition=edition, initial=initial,
                           repeated=repeated, clear=clear)), flush=True)
+    # Allow the file to look clear at the first and last samples, with a
+    # controlled second reader at the middle sample. No scheduler races.
+    original_probe = guard.exclusive_error
+    probes = []
+
+    def returning_reader(path):
+        probes.append(path)
+        if len(probes) == 2:
+            with path.open("rb"):
+                return original_probe(path)
+        return original_probe(path)
+
+    with patch.object(guard, "exclusive_error", returning_reader):
+        recurrence = guard.quiet_samples(exe, "executable", start)
+    if (recurrence["codes"] != [0, 32, 0] or recurrence["result"] != "busy again"
+            or recovery.verify(snapshot, digest) != before):
+        raise ValueError("Intermittent reader was missed or snapshot changed")
+    print(json.dumps(dict(fixture="intermittent-reader", edition=edition,
+                          recurrence=recurrence, snapshotPreserved=True)), flush=True)
     changed = source_change(snapshot, digest, work / "changed-source")
     print(json.dumps(dict(fixture="source-change", edition=edition, **changed)), flush=True)
     # Only these disposable copies are faulted. Never launch the mixed tree.

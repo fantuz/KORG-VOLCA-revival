@@ -1,0 +1,15 @@
+.take-panel{display:flex;gap:7px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:11px 0 4px}
+.take-tools,.sound-pair{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font:12px var(--mono)}
+#pairInfo,#takeInfo{font:12px/1.35 var(--mono);color:#e6dfd3}
+#takeInfo{flex-basis:100%;text-align:right;color:var(--mint)}
+#takeBpm{background:#191c20;color:inherit;border:1px solid #68645f;border-radius:4px;padding:7px;width:62px;font:inherit}
+#recordTake{color:#ffa478}
+#recordTake[aria-pressed=true]{background:#ff9966;color:#201912}
+.take-panel button:disabled{opacity:.55}
+@media(max-width:700px){#takeInfo{text-align:left}.take-panel button{font-size:12px;padding:7px}.take-tools{gap:5px}}
+.take-tools select{font:inherit;min-width:0;width:86px}
+.take-tools label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.take-tools input[type=checkbox]{width:15px;height:15px;accent-color:var(--mint)}
+.beats .take-panel{border-top:1px solid #484b50;margin-top:15px}
+.beats #takeInfo{flex:1 1 216px}
+@media(max-width:700px){.take-tools{row-gap:8px}.take-panel{align-items:flex-start}.take-tools label{font-size:11px}}

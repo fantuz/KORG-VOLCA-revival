@@ -175,6 +175,18 @@ def release_samples(path, role, start):
     return row
 
 
+def quiet_samples(path, role, start):
+    """Report all three later observations even when a reader returns briefly."""
+    row = dict(fileRole=role, codes=[], samplesMs=[])
+    for delay in (.25, .5, 1):
+        time.sleep(delay)
+        _sample(path, row, start, ())
+    codes = row["codes"]
+    row["result"] = ("unknown" if any(c not in (0, 32, 33) for c in codes) else
+                     "busy again" if any(codes) else "clear at three later observations")
+    return row
+
+
 def follow_sharing(paths, gate, start, *, denied=None):
     """Observe only outstanding sharing violations. Never alter the gate traces."""
     rows = {r["fileRole"]: dict(fileRole=r["fileRole"], codes=[], samplesMs=[], result="still-busy")

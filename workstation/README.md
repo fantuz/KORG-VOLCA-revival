@@ -1,6 +1,6 @@
-# Volca Revival Studio 2.43
+# Volca Revival Studio 2.44
 
-**[Play VOLCA BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)** · Play ten drum parts, save a kit or use a MIDI controller. In [Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html), compare patches and capture a bar for Studio. See the [2.43 playing guide](guide-2.43.md).
+**[Play VOLCA BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)** · Play ten drum parts, save a kit or use a MIDI controller. In [Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html), capture up to eight bars with a count-in. Open either take in Studio and compare your edits with the original Solo sound. See the [2.44 playing guide](guide-2.44.md).
 
 **[Play VOLCA Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)** · Hold A, E and G to play three notes. Try the six oscillator modes, detune and delay. The [2.42 guide](guide-2.42.md) covers all three instruments, MIDI wake, matched Warmth comparison and per-bar clocks.
 

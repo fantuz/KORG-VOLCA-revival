@@ -1,5 +1,20 @@
 # Release notes
 
+## [Studio 2.44](workstation/guide-2.44.md) · BEATS capture and native Solo previews
+
+[Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Checks](workstation/results-2.44.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.44.0)
+
+| Change | Try it |
+| --- | --- |
+| [BEATS capture](workstation/guide-2.44.md#capture-a-take) | Record a fast double hit, mute a part and reopen the take in Studio with its original kit. |
+| [Keys playback](workstation/guide-2.44.md#compare-a-take) | Hold a chord across bars. Compare the stored patch with your grid edits and undo the playback switch. |
+| [Longer takes](workstation/guide-2.44.md#capture-a-take) | Choose up to eight bars and use the four-click count-in for a leading rest. |
+| [Timing and MIDI](workstation/guide-2.44.md#timing-and-recovery) | Compare the extra read on both Macs and follow a replacement MIDI input during simulated wake. |
+| [Preservation](recovery/research.md) | Distinguish unknown traffic from a monitored quiet interval and retain the observed firmware version. |
+| [Windows](desktop/install_check.md) | Recheck rollback evidence before retry and detect a brief returning reader. |
+
+Solo previews use the captured kit or patch. Normal transport and WAV rendering still use Studio voices. Save a separate copy before opening a new project. Earlier clients may reject new takes.
+
 ## [Studio 2.43](workstation/guide-2.43.md) · BEATS Solo and Keys capture
 
 [Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Checks](workstation/results-2.43.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.43.0)

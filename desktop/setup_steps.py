@@ -204,6 +204,9 @@ class ObservedUpgrade(upgrade.Upgrade):
                 recheck = guard.release_samples(self.app.probe_paths()[role], role, origin)
                 event("exit-resources-after", **timing, **sample, recheck=recheck,
                       controlComparison=file_users.control_comparison(idle, samples, sample))
+                if recheck["codes"] == [0, 0, 0]:
+                    trace = guard.quiet_samples(self.app.probe_paths()[role], role, origin)
+                    event("exit-recurrence", trace["result"], **timing, **trace)
             sample = process.result()
             if sample is not None:
                 state = "unknown" if sample["matchingProcesses"] is None else "observed"
@@ -324,6 +327,13 @@ def observe_transition(app, step, previous):
     event("setup-handoff", "observed", **app.transition)
 
 
+def verify_rollback(work, before):
+    """Check the actual rollback evidence again immediately before replacing it."""
+    result = json.loads((work / "rollback.json").read_bytes())
+    if result != {**before, "samples": 3} or pack.checksum(work / "Performance.mid") != before["project"]:
+        raise ValueError("Rollback or Project MIDI changed before retry")
+
+
 def visit(step, state, setup, old, work):
     """Resume the verified installation in place. Never recreate an interrupted visit."""
     app = checks.WindowsInstall()
@@ -362,6 +372,8 @@ def visit(step, state, setup, old, work):
     observe_transition(app, step, state.get("lastRead"))
     if step in ("seed", "rollback"):
         app.install(old, upgrade.PREVIOUS)
+    if step == "retry":
+        verify_rollback(work, trial.before)
     if step in ("update", "retry"):
         app.install(setup, pack.VERSION)
     if step == "rollback":

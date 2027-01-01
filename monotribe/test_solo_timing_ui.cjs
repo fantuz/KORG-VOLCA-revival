@@ -32,6 +32,10 @@ async function run(){
     const report=await page.evaluate(runWake,process.argv.includes('--wake'))
     console.log(JSON.stringify({engine,instrument:arg.includes('keys-solo.html')?'keys':arg.includes('bass.html')?'bass':'monotribe',browser:browser.version(),...(arg.includes('keys-solo.html')?{probe:'short dry gate'}:{}),...report}))
     assert.ok(report.inputs[0][0]>0,'MIDI was enabled before the first render block')
+    if(process.argv.includes('--wake')){
+      assert.equal(report.replacement.trial,9)
+      assert.ok(report.resumeMs.concat(report.movingMs).every(n=>Number.isFinite(n)&&n>=0))
+    }
     assert.equal(report.signals.length,32)
     report.signals.forEach(([type,frame],i)=>{
       assert.equal(type,i%2?'off':'on')

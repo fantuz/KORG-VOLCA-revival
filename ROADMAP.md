@@ -106,7 +106,17 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.43 checks](workstation/results-2.43.md)** · [BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html), [Keys capture and comparison](workstation/guide-2.43.md), dense local scheduling, MIDI wake, [BEATS evidence](recovery/research.md) and Windows source verification.
 
-### Proposed Studio 2.44 priorities
+**[Studio 2.44 checks](workstation/results-2.44.md)** · [BEATS capture and Keys previews](workstation/guide-2.44.md), paired Mac rehearsal, replacement MIDI ports, dated input evidence and Windows rollback checks.
+
+### Proposed Studio 2.45 priorities
+
+1. **Studio playback** · Offer the opening Solo engine as an optional sound during normal transport and offline rendering. Test seeks, loops, scene boundaries and export parity before changing any defaults.
+2. **Solo capture** · Retain timed kit and patch movements. Compare repeated notes, muted tails and sustained chords against the saved source before editing. Add a clear warning for simplified rows.
+3. **Timing** · Repeat paired runs in both orders on each Mac, recording worklet, wall and input timestamps through a late dense step. Retain missed and restarted attempts.
+4. **Preservation** · Match external clock division, monitored channel and actual cycle boundaries across two dated observations. Keep intervals outside the recording unresolved.
+5. **Windows** · Test a late reader between rollback verification and launch. Recheck the saved file after a failed retry and report the original refusal separately.
+
+### Original Studio 2.44 priorities
 
 1. **BEATS** · Capture pad velocities, flams and mutes into a Studio drum part. Retain the source kit and label approximations.
 2. **Keys** · Audition the stored Solo patch inside Studio. Preview grid changes before committing them and offer longer takes with a count-in.

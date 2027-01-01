@@ -40,8 +40,6 @@ def instrument(kind="monotribe"):
     if kind == "keys":
         src = src.replace('  <div class="playing">', (root / "capture.html").read_text(encoding="utf-8")
                           + '  <div class="playing">')
-        src = src.replace("__instrument.js__", (root / "capture.js").read_text(encoding="utf-8")
-                          + "\n;__instrument.js__")
     for name in ("instrument.css", "clock.js", "solo_keys.js", "instrument.js"):
         parts[name] = (HERE / name).read_text(encoding="utf-8")
     for name in ("voice.js", "rack.html", "playing.html", "pads.html"):
@@ -52,6 +50,13 @@ def instrument(kind="monotribe"):
         src = src.replace("Patch <select", "Kit <select").replace("Play with the keyboard, mouse or touch.", "Tap a pad or press A to ; for drums.")
         parts["instrument.js"] = (root / "player.js").read_text(encoding="utf-8")
         parts["solo_keys.js"] = ""
+        src = src.replace("__pads.html__", '__pads.html__<div class="take-panel">__take_controls__</div>')
+    if kind in ("keys", "beats"):
+        parts["skin"] += (HERE / "take_controls.css").read_text(encoding="utf-8")
+        src = src.replace("__take_controls__", (HERE / "take_controls.html").read_text(encoding="utf-8"))
+        parts["instrument.js"] = ((root / "capture.js").read_text(encoding="utf-8") + "\n;"
+                                  + (HERE / "take_controls.js").read_text(encoding="utf-8")
+                                  + "\n;" + parts["instrument.js"])
     for name, content in parts.items():
         token = "__" + name + "__"
         if src.count(token) != 1:
@@ -80,8 +85,8 @@ def page():
         content = (json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
                    if name == "demo" else (root / name).read_text(encoding="utf-8"))
         if name == "project.js":
-            content = "\n;".join((HERE.parent / "keys" / file).read_text(encoding="utf-8")
-                                    for file in ("voice.js", "capture.js")) + "\n;" + content
+            content = "\n;".join((HERE.parent / model / file).read_text(encoding="utf-8")
+                                    for model in ("keys", "beats") for file in ("voice.js", "capture.js")) + "\n;" + content
         if root.name == "workstation":
             # Use the same data validators as Studio in their DOM-free mode.
             # Its sample and patch editors belong only to the workstation.

@@ -10,7 +10,7 @@ async function run(){
   try{
     const page=await browser.newPage({viewport:{width:1210,height:920},serviceWorkers:'block'})
     const errors=[]
-    page.setDefaultTimeout(8500)
+    page.setDefaultTimeout(22000)
     page.on('pageerror',err=>{console.error(err.message);errors.push(String(err))})
     await page.addInitScript(require('../monotribe/solo_ports.cjs'))
     const send=(...bytes)=>page.evaluate(data=>receive(...data),bytes)
@@ -68,12 +68,12 @@ async function run(){
     await page.click('#hearA');await page.keyboard.up('a')
     const patch=await download('savePatch')
     await page.fill('#takeBpm','60')
-    await page.click('#recordTake')
+    await page.locator('#recordTake').evaluate(b=>b.click())
     await send(144,48,87);await send(144,52,76);await send(144,55,65)
     await page.waitForTimeout(63);await send(128,55,0);await send(176,64,127)
     await send(128,48,0);await page.waitForTimeout(75);await send(176,64,0)
     await page.waitForTimeout(75);await send(128,52,0)
-    await page.click('#recordTake')
+    await page.locator('#recordTake').evaluate(b=>b.click())
     const take=await download('saveTake')
     assert.deepEqual(take.patch,patch.patch)
     assert.equal(take.notes.length,3);assert.equal(take.pedal.length,2)

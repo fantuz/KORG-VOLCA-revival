@@ -115,6 +115,6 @@ globalThis.BeatsVoice=(()=>{
       }
       registerProcessor('beats-solo',Beats)`
   }
-  return {names,notes,levels,controls,defaults,kits,read,midi,Engine,worklet}
+  return {names,notes,levels,controls,defaults,kits,read,midi,Engine,samples,worklet}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsVoice

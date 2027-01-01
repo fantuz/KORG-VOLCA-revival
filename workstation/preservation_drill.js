@@ -128,9 +128,10 @@ globalThis.PreservationDrill=(()=>{
   function validateReview(file){
     const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-    const extended=file?.format==='revival-review/3'
+    const timed=file?.format==='revival-review/4'
+    const extended=timed||file?.format==='revival-review/3'
     const panel=extended||file?.format==='revival-review/2'
-    if(!fields(file,panel?['format','date','units','panel']:['format','date','units'])||
+    if(!fields(file,timed?['format','date','units','panel','context']:panel?['format','date','units','panel']:['format','date','units'])||
        (!panel&&file.format!=='revival-review/1')||
        typeof file.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.date)||
        !Number.isFinite(Date.parse(file.date))||new Date(file.date).toISOString().slice(0,10)!==file.date||
@@ -152,6 +153,22 @@ globalThis.PreservationDrill=(()=>{
           throw Error('Invalid panel observation.')
       }
     }
+    if(timed){
+      if(!fields(file.context,panels))throw Error('Missing observation context.')
+      for(const id of panels){
+        const rows=file.context[id]
+        if(!Array.isArray(rows)||rows.length!==file.units[id].slots.length)
+          throw Error('Invalid observation count.')
+        for(const r of rows){
+          if(!fields(r,['firmware','fromMs','toMs','input'])||typeof r.firmware!=='string'||
+              (r.firmware!==''&&!/^[0-9]{1,2}\.[0-9]{1,3}$/.test(r.firmware))||
+              !['unknown','quiet','active'].includes(r.input))throw Error('Invalid firmware or input state.')
+          if(r.fromMs===null&&r.toMs===null&&r.input==='unknown')continue
+          if(!Number.isSafeInteger(r.fromMs)||!Number.isSafeInteger(r.toMs)||r.fromMs<0||
+              r.toMs<=r.fromMs||r.toMs>86400000)throw Error('Enter the observed interval in milliseconds.')
+        }
+      }
+    }
     if(file.units['monotribe-a'].alias===file.units['monotribe-b'].alias)
       throw Error('Use distinct MONOTRIBE aliases.')
     return file
@@ -160,14 +177,20 @@ globalThis.PreservationDrill=(()=>{
     return Object.fromEntries(units.filter(r=>panels.includes(r.id)).map(r=>[r.id,
       r.slots.map(()=>Object.fromEntries(fieldsFor(r.id).map(k=>[k,'unknown'])))]))
   }
-  function dated({units,panel},date){
+  function observationSheet({units}){
+    return Object.fromEntries(units.filter(r=>panels.includes(r.id)).map(r=>[r.id,
+      r.slots.map(()=>({firmware:'',fromMs:null,toMs:null,input:'unknown'}))]))
+  }
+  function recorded(r){return r&&(r.firmware||r.input!=='unknown'||r.fromMs!==null||r.toMs!==null)}
+  function dated({units,panel,context},date){
+    const timed=context&&Object.values(context).some(rows=>rows.some(recorded))
     const detailed=panel&&Object.values(panel).some(positions=>positions.some(r=>Object.values(r).some(v=>v!=='unknown')))
     const extended=detailed&&Object.entries(panel).some(([id,rows])=>rows.some(row=>
       Object.entries(row).some(([key,v])=>v!=='unknown'&&(id==='beats'||!aspects.includes(key)))))
-    const extra=!detailed?{}:extended?{panel:structuredClone(panel)}:{panel:Object.fromEntries(['bass','keys'].map(id=>
+    const extra=timed?structuredClone({panel,context}):!detailed?{}:extended?{panel:structuredClone(panel)}:{panel:Object.fromEntries(['bass','keys'].map(id=>
       [id,panel[id].map(r=>Object.fromEntries(aspects.map(k=>[k,r[k]])))]))}
 
-    return validateReview({format:extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
+    return validateReview({format:timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
       units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
   }
   function compareDates(a,b){
@@ -186,6 +209,18 @@ globalThis.PreservationDrill=(()=>{
           const state=pair(a.panel?.[id]?.[i]?.[k]??'unknown',b.panel?.[id]?.[i]?.[k]??'unknown')
           if(state!=='unknown')panel.push((i+1)+' '+k+' '+state)
         }
+        for(let i=0;i<prev.slots.length;i++){
+          const x=a.context?.[id]?.[i],y=b.context?.[id]?.[i]
+          if(!recorded(x)&&!recorded(y))continue
+          const span=r=>r?.fromMs==null?'unknown':r.fromMs+'–'+r.toMs+' ms'
+          const input=r=>r?.input??'unknown'
+          panel.push('M'+(i+1)+' · Firmware '+pair(x?.firmware||'unknown',y?.firmware||'unknown')+
+            ' · Interval '+pair(span(x),span(y))+' · Input '+pair(input(x),input(y)))
+          if(input(x)==='unknown'||input(y)==='unknown')
+            panel.push('M'+(i+1)+' · Incoming traffic unresolved for at least one observation')
+          else if(input(x)!==input(y)||span(x)!==span(y))
+            panel.push('M'+(i+1)+' · Different input or coverage. Check both recordings.')
+        }
         for(const [i,slot] of (b.panel?.[id]??[]).entries()){
           if(slot.Recall==='recorded'||slot['Startup slot']==='recorded'){
             if(slot.Controllers!=='recorded')panel.push('M'+(i+1)+' · Incoming automation unresolved')
@@ -199,5 +234,5 @@ globalThis.PreservationDrill=(()=>{
     })
     return {from:a.date,to:b.date,rows}
   }
-  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,aspects,fieldsFor})
+  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,observationSheet,aspects,fieldsFor})
 })()

@@ -496,3 +496,13 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #originalVoices div+div b{color:#c3a3fa}
 #editSynth{font-size:13px;padding:6px 9px;height:33px}
 @media(max-width:600px){.voicePick{flex-wrap:wrap}.stageTools #kit{min-width:0}}
+
+#soloReview{width:530px;max-width:94vw}
+#soloHeading{flex:1;font-size:18px}
+#soloCounts{display:flex;gap:4px;margin:12px 0 18px}
+#soloCounts div{flex:1;display:grid;gap:3px;min-width:0;text-align:center;font:12px/1.6 monospace}
+#soloCounts span{color:#102635;background:#78d6c2;border-radius:3px}
+#soloCounts span:last-child{background:#ffb680}
+#soloStatus{color:#86e0d1}
+#soloLimits{font-size:13px}
+#soloReview button[aria-pressed=true]{outline:2px solid #83decf}
