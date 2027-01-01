@@ -296,6 +296,7 @@ $('connect').onclick=applyRouting
 deviceFields()
 inputFields()
 function suspendStudio(reason){
+  window.dispatchEvent(new Event('studio-suspend'))
   globalThis.StudioSetlist?.interrupt?.()
   endPlayWarm('Warm up again after restoring audio.')
   preparingTake?.abort()

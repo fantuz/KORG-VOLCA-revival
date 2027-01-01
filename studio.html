@@ -17122,7 +17122,7 @@ globalThis.MidiDesk=(()=>{
   function spec(model,V){
     const beats=model==='beats',fm=model==='fm'
     const mapping=fm?{41:'velocity'}:beats?Object.fromEntries(V.controls.map((id,i)=>[40+i,id])):V.mapping
-    const targets=fm?['velocity',...fmLevels]:Object.keys(V.defaults).filter(k=>k!=='ribbon')
+    const targets=fm?['velocity',...fmLevels]:Object.keys(V.defaults).filter(k=>k!=='ribbon'&&k!=='drums')
     const names={glide:'Portamento',rate:'LFO rate',depth:'LFO depth',filterLfo:'LFO cutoff',vcoEG:'VCO EG',
       amount:'VCF EG',pitch1:'Pitch 1',pitch2:'Pitch 2',pitch3:'Pitch 3',...V?.labels}
     if(beats){
@@ -17562,7 +17562,7 @@ if(typeof document!=='undefined')(()=>{
   for(let i=0;i<3;i++)fmPart.add(new Option(nameOf(i),i))
   for(let i=0;i<8;i++)fmScene.add(new Option(S.letters[i],i))
   $('fmArm').onclick=async()=>{
-    const request=prepId
+    let request=prepId
     if(preparing){stopBacking();$('fmCount').textContent='Cancelled';return}
     if(record.armed){record.stop();panic();return}
     if(dirty&&!confirm('Replace the unsaved recording on the first new note? Download it first to keep a copy.'))return
@@ -17571,10 +17571,10 @@ if(typeof document!=='undefined')(()=>{
       const bpm=+$('fmBpm').value
       if(!Number.isInteger(bpm)||bpm<40||bpm>240)throw Error()
       if(backing.value!==''){
-        const id=++prepId
+        request=++prepId
         preparing=true;lock(true);$('fmCount').textContent='Preparing backing…'
         const clip=await SceneCue.prepare(owner,p,+backing.value,bpm)
-        if(id!==prepId||!dlg.open)return
+        if(request!==prepId||!dlg.open)return
         backingClip=clip;preparing=false
       }
       record.arm(bpm,+$('fmBars').value,patch,$('fmExpressive').checked)
@@ -17584,7 +17584,7 @@ if(typeof document!=='undefined')(()=>{
         const r=record.poll()
         if(r)$('fmCount').textContent='Beat '+r.beat+' · '+r.count+' notes'
       },60)
-    }catch{if(prepId>request+1)return;stopBacking();feedback('Choose 40–240 BPM and an available audio device.')}
+    }catch{if(prepId!==request)return;stopBacking();feedback('Choose 40–240 BPM and an available audio device.')}
   }
   $('fmReview').onclick=()=>{
     stopPreview();bank.hidden=!bank.hidden
@@ -17784,12 +17784,12 @@ if(typeof document!=='undefined')(()=>{
       if(id==='velocity'){
         record.control(ch,41,raw);$('fmStrike').value=v;$('fmLevel').textContent=v
       }else{
-        if(record.armed)return false
+        if(record.armed||preparing)return false
         const f=$('fmOperators').querySelectorAll('input')[+id.slice(2)-1]
         f.value=v;f.oninput()
       }
     },
-    locked:()=>record.armed,change:ch=>{channel.value=ch;channel.dispatchEvent(new Event('change'))}})
+    locked:()=>record.armed||preparing,change:ch=>{channel.value=ch;channel.dispatchEvent(new Event('change'))}})
   channel.addEventListener('change',()=>{desk.reset();watch.reset()})
   function midi(e){
     if(!dlg.open||!input||e.currentTarget!==input||input.state!=='connected')return
@@ -17811,6 +17811,7 @@ if(typeof document!=='undefined')(()=>{
   }
   function detach(){
     desk.reset();watch.reset()
+    if(preparing)stopBacking()
     if(input)record.stop('input')
     const previous=input
     input=null
@@ -17880,7 +17881,9 @@ if(typeof document!=='undefined')(()=>{
     owner?.close().catch(()=>{});owner=null
   }
   dlg.addEventListener('close',shutdown)
-  window.addEventListener('pagehide',shutdown)
+  window.addEventListener('studio-suspend',()=>{
+    if(dlg.open){shutdown();feedback('Audio and MIDI paused. Reselect the input to continue.')}
+  })
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dlg.open){shutdown();feedback('Paused. Play again or reselect a MIDI input.')}})
   $('fmClose').onclick=()=>dlg.close()
   $('playFM').onclick=()=>{
@@ -18026,9 +18029,6 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KickVoice
     $('rackExpand').hidden=!solo;$('rackFiles').hidden=solo;$('rackRoutes').hidden=solo
     slot.paint()
   }
-  function choose(slot){
-    select(slot)
-  }
   function strip([model,label,V,processor,channel],index){
     const fm=model==='fm',beats=model==='beats',kick=model==='kick'
     const names=fm?V.names:Object.keys(V.patches||V.kits)
@@ -18137,13 +18137,12 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KickVoice
     const watch=field('rackWatch')
     s.monitor=MidiWatch(watch,{64:'sustain',120:'panic',121:'reset',123:'panic'},ch)
     s.desk=MidiDesk.mount(watch,{model,V,port,channel:ch,read,write,change:n=>{
+      if(!n)throw Error('Select a numbered FM channel before exporting a Rack profile.')
       if(conflict(s,s.input,n))throw Error('Channel already in use on this port.')
       ch.value=n;ch.onchange()
     }})
     const spec=s.desk.spec
-    if(model==='monotribe')s.desk.ui.querySelector('[data-target] option[value="drums"]')?.remove()
     for(const id of spec.targets){
-      if(model==='monotribe'&&id==='drums')continue
       const tag=document.createElement('label'),name=document.createElement('span')
       name.textContent=spec.name(id)
       const options=V.menus?.[id],ctrl=document.createElement(options?'select':'input'),num=document.createElement('span')
@@ -18205,7 +18204,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KickVoice
       if(on)s.panic()
     }
     mute.onclick=()=>s.mute(!s.muted)
-    tab.onclick=()=>choose(s)
+    tab.onclick=()=>select(s)
     port.onchange=()=>assign(s,access?.inputs.get(port.value))
     ch.onchange=()=>{
       s.panic();s.desk.reset();s.monitor.reset()
@@ -18393,7 +18392,9 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KickVoice
           r.velocity<1||r.velocity>127||typeof r.muted!=='boolean')throw Error()
         const patch=s.model==='fm'?s.V.read({format:'studio-fm-solo/1',patch:r.patch}):
           s.model==='beats'?s.V.read({format:'volca-beats-kit/1',kit:r.patch}):s.V.validate(r.patch)
-        return {...r,profile:s.desk.spec.validate(r.profile),patch}
+        const profile=s.desk.spec.validate(r.profile)
+        if(!profile.channel)throw Error()
+        return {...r,profile,patch}
       })
       if(id!==load||!dlg.open||solo)return
       for(const [i,r] of rows.entries()){
@@ -18428,7 +18429,9 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KickVoice
   }
   $('rackClose').onclick=()=>dlg.close()
   dlg.addEventListener('close',shutdown)
-  window.addEventListener('pagehide',shutdown)
+  window.addEventListener('studio-suspend',()=>{
+    if(dlg.open){disconnect();shutAudio();say('Audio and MIDI paused. Play a pad or enable MIDI again.')}
+  })
   window.addEventListener('blur',panic)
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden&&dlg.open){disconnect();shutAudio();say('Paused. Play a pad or enable MIDI again.')}
@@ -19490,6 +19493,7 @@ $('connect').onclick=applyRouting
 deviceFields()
 inputFields()
 function suspendStudio(reason){
+  window.dispatchEvent(new Event('studio-suspend'))
   globalThis.StudioSetlist?.interrupt?.()
   endPlayWarm('Warm up again after restoring audio.')
   preparingTake?.abort()

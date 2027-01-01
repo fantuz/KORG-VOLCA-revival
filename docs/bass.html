@@ -338,7 +338,7 @@ globalThis.MidiDesk=(()=>{
   function spec(model,V){
     const beats=model==='beats',fm=model==='fm'
     const mapping=fm?{41:'velocity'}:beats?Object.fromEntries(V.controls.map((id,i)=>[40+i,id])):V.mapping
-    const targets=fm?['velocity',...fmLevels]:Object.keys(V.defaults).filter(k=>k!=='ribbon')
+    const targets=fm?['velocity',...fmLevels]:Object.keys(V.defaults).filter(k=>k!=='ribbon'&&k!=='drums')
     const names={glide:'Portamento',rate:'LFO rate',depth:'LFO depth',filterLfo:'LFO cutoff',vcoEG:'VCO EG',
       amount:'VCF EG',pitch1:'Pitch 1',pitch2:'Pitch 2',pitch3:'Pitch 3',...V?.labels}
     if(beats){

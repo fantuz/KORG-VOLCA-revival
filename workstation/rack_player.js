@@ -51,9 +51,6 @@
     $('rackExpand').hidden=!solo;$('rackFiles').hidden=solo;$('rackRoutes').hidden=solo
     slot.paint()
   }
-  function choose(slot){
-    select(slot)
-  }
   function strip([model,label,V,processor,channel],index){
     const fm=model==='fm',beats=model==='beats',kick=model==='kick'
     const names=fm?V.names:Object.keys(V.patches||V.kits)
@@ -162,13 +159,12 @@
     const watch=field('rackWatch')
     s.monitor=MidiWatch(watch,{64:'sustain',120:'panic',121:'reset',123:'panic'},ch)
     s.desk=MidiDesk.mount(watch,{model,V,port,channel:ch,read,write,change:n=>{
+      if(!n)throw Error('Select a numbered FM channel before exporting a Rack profile.')
       if(conflict(s,s.input,n))throw Error('Channel already in use on this port.')
       ch.value=n;ch.onchange()
     }})
     const spec=s.desk.spec
-    if(model==='monotribe')s.desk.ui.querySelector('[data-target] option[value="drums"]')?.remove()
     for(const id of spec.targets){
-      if(model==='monotribe'&&id==='drums')continue
       const tag=document.createElement('label'),name=document.createElement('span')
       name.textContent=spec.name(id)
       const options=V.menus?.[id],ctrl=document.createElement(options?'select':'input'),num=document.createElement('span')
@@ -230,7 +226,7 @@
       if(on)s.panic()
     }
     mute.onclick=()=>s.mute(!s.muted)
-    tab.onclick=()=>choose(s)
+    tab.onclick=()=>select(s)
     port.onchange=()=>assign(s,access?.inputs.get(port.value))
     ch.onchange=()=>{
       s.panic();s.desk.reset();s.monitor.reset()
@@ -418,7 +414,9 @@
           r.velocity<1||r.velocity>127||typeof r.muted!=='boolean')throw Error()
         const patch=s.model==='fm'?s.V.read({format:'studio-fm-solo/1',patch:r.patch}):
           s.model==='beats'?s.V.read({format:'volca-beats-kit/1',kit:r.patch}):s.V.validate(r.patch)
-        return {...r,profile:s.desk.spec.validate(r.profile),patch}
+        const profile=s.desk.spec.validate(r.profile)
+        if(!profile.channel)throw Error()
+        return {...r,profile,patch}
       })
       if(id!==load||!dlg.open||solo)return
       for(const [i,r] of rows.entries()){
@@ -453,7 +451,9 @@
   }
   $('rackClose').onclick=()=>dlg.close()
   dlg.addEventListener('close',shutdown)
-  window.addEventListener('pagehide',shutdown)
+  window.addEventListener('studio-suspend',()=>{
+    if(dlg.open){disconnect();shutAudio();say('Audio and MIDI paused. Play a pad or enable MIDI again.')}
+  })
   window.addEventListener('blur',panic)
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden&&dlg.open){disconnect();shutAudio();say('Paused. Play a pad or enable MIDI again.')}

@@ -54,10 +54,17 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(archive.read(package.NAME + "/studio.html"), bundle.render().encode())
         self.assertIn(b"MIT License", payload["LICENSE.txt"])
         self.assertIn(b"](monotribe.html#scenes)", payload["guide-2.28.md"])
+        modes = {"midi-rack", "kick-solo", "fm-solo"}
+        for mode in modes:
+            self.assertIn(f"](studio.html?{mode})".encode(), payload["guide-2.49.md"])
         for name in (entry for entry in payload if entry.endswith(".md")):
             for url in re.findall(r"\]\(([^)]+)\)", payload[name].decode()):
                 if not url.startswith(("https://", "#")):
-                    self.assertIn(url.partition("#")[0], payload)
+                    path, query, mode = url.partition("#")[0].partition("?")
+                    if query:
+                        self.assertEqual(path, "studio.html")
+                        self.assertIn(mode, modes)
+                    self.assertIn(path, payload.keys(), msg=f"{name} links to missing {path}")
 
     def test_companion_navigation_works_after_extraction(self):
         payload = package.payload()
