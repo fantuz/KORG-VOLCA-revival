@@ -38,7 +38,8 @@ globalThis.SoloTransport=(()=>{
     constructor(rate){this.rate=rate;this.next=0;this.pending=[]}
     step(p,{scene,position},when,elapsed,chase=false){
       const keys=!!p.keysTake,t=p.keysTake||p.beatsTake,patch=t.patch||t.kit
-      const pos=scene*16+position%16,source=index(p)[pos]
+      const bar=SoloParts.bar(p,keys?'keys':'beats',scene)
+      const pos=(bar<0?scene+8:bar)*16+position%16,source=index(p)[pos]
       const detail=keys?!!KeysCapture.source(p,scene):false
       const lanes=keys?[]:B.notes.map((_,i)=>!!BeatsCapture.source(p,scene,12+i))
       const start=Math.round(when*this.rate),end=Math.round((when+elapsed(24))*this.rate)

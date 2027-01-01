@@ -11,6 +11,8 @@ on:
       - 'workstation/sound.js'
       - 'workstation/stems.js'
       - 'workstation/mix.js'
+      - 'workstation/solo_parts.js'
+      - 'workstation/synth.js'
 permissions:
   contents: read
 jobs:

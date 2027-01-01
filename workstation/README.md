@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.46
+# Volca Revival Studio 2.47
+
+**[Play FM Solo](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo)** · [Place takes and edit ranges](guide-2.47.md). Select source bars, repeat them across scenes and apply a six-operator sound to another track.
 
 **[Play Keys and BEATS together](guide-2.46.md)** · Open a take and choose **Compare take → Add take…**. Review the scenes, edit each instrument’s curves and loop the original, edited or frozen performance. Save Project MIDI to keep both sources and your edits.
 

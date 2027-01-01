@@ -2796,7 +2796,13 @@ if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()
 // Software sound patches. No device discovery, MIDI messages or vendor programs.
 'use strict'
 globalThis.StudioSynth=(()=>{
+  const six=Object.freeze({
+    cascade6:Object.freeze([-1,0,1,2,3,4]),trios6:Object.freeze([-1,0,1,-1,3,4]),
+    pairs6:Object.freeze([-1,0,-1,2,-1,4]),fan6:Object.freeze([-1,0,0,0,0,0])
+  })
+  const sixNames=Object.freeze({cascade6:'Cascade',trios6:'Two stacks',pairs6:'Three pairs',fan6:'Fan'})
   const algorithms=Object.freeze({
+    ...six,
     chain:Object.freeze([-1,0,1,2]), pairs:Object.freeze([-1,0,-1,2]),
     fan:Object.freeze([-1,0,0,0]), parallel:Object.freeze([-1,-1,-1,-1])
   })
@@ -2844,7 +2850,7 @@ globalThis.StudioSynth=(()=>{
   function validate(voice,patch){
     if(family(voice)==='fm')return shape(patch,['algorithm','operators'])&&
       typeof patch.algorithm==='string'&&Object.hasOwn(algorithms,patch.algorithm)&&
-      array(patch.operators,4,op=>shape(op,['ratio','level','attack','decay'])&&
+      array(patch.operators,algorithms[patch.algorithm].length,op=>shape(op,['ratio','level','attack','decay'])&&
         ratio(op.ratio)&&integer(op.level,0,100)&&integer(op.attack,1,250)&&integer(op.decay,20,2000))
     return voice==='modular'&&shape(patch,['wave','ratio','fold','rate','contour','routes'])&&
       waves.includes(patch.wave)&&ratio(patch.ratio)&&integer(patch.fold,0,100)&&
@@ -2889,7 +2895,7 @@ globalThis.StudioSynth=(()=>{
     storage.setItem(key,JSON.stringify([...presets].map(([name,patch])=>({name,patch}))))
     return true
   }
-  const api=Object.freeze({validate,make,presets,graph:routing,foldCurve,storageKey,library,save})
+  const api=Object.freeze({sixNames,validate,make,presets,graph:routing,foldCurve,storageKey,library,save})
   if(typeof document!=='undefined'){
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true})
     else setup()
@@ -3074,10 +3080,10 @@ globalThis.StudioSynth=(()=>{
         const roles=[]
         const redraw=()=>{
           const feeds=routing(draft.algorithm)
-          diagram.textContent={chain:'4 → 3 → 2 → 1 → Out',pairs:'2 → 1 + 4 → 3',fan:'2 + 3 + 4 → 1 → Out',parallel:'1 + 2 + 3 + 4 → Out'}[draft.algorithm]
+          diagram.textContent=sixNames[draft.algorithm]||({chain:'4 → 3 → 2 → 1 → Out',pairs:'2 → 1 + 4 → 3',fan:'2 + 3 + 4 → 1 → Out',parallel:'1 + 2 + 3 + 4 → Out'}[draft.algorithm])
           roles.forEach((el,i)=>{el.textContent=feeds[i]<0?'Output':'→ Op '+(feeds[i]+1)})
         }
-        choose(top,'synthAlgorithm','Algorithm',draft,'algorithm',{chain:'Chain',pairs:'Two pairs',fan:'Three into one',parallel:'Parallel'},redraw)
+        choose(top,'synthAlgorithm','Algorithm',draft,'algorithm',draft.operators.length===6?sixNames:{chain:'Chain',pairs:'Two pairs',fan:'Three into one',parallel:'Parallel'},redraw)
         draft.operators.forEach((op,i)=>{
           const row=add(panel,'div','synthRow synthOp')
           const heading=add(row,'strong',null,'Op '+(i+1))
@@ -3512,9 +3518,10 @@ globalThis.KeysCapture=(()=>{
   }
   function source(p,scene=0){
     const t=p.keysTake
-    if(!t||p.soloGrid||p.soloPair?.keys.grid||scene>=(t.bars||1))return null
+    const bar=p.soloPlacement?.keys?.[scene]??scene
+    if(!t||bar<0||p.soloGrid||p.soloPair?.keys.grid||bar>=(t.bars||1))return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
-    const {row,hits}=cache.get(t)[scene],part=p.scenes[scene][3]
+    const {row,hits}=cache.get(t)[bar],part=p.scenes[scene][3]
     return part.length===16&&row.steps.every((s,i)=>s.note===part.steps[i].note&&s.gate===part.steps[i].gate&&
       s.chord===part.steps[i].chord&&s.velocity===part.steps[i].velocity&&s.offset===part.steps[i].offset)?hits:null
   }
@@ -3769,9 +3776,10 @@ globalThis.BeatsCapture=(()=>{
   }
   function source(p,scene,i){
     const t=p.beatsTake
-    if(!t||p.soloGrid||p.soloPair?.beats.grid||scene>=t.bars||i<12||i>21)return null
+    const bar=p.soloPlacement?.beats?.[scene]??scene
+    if(!t||bar<0||p.soloGrid||p.soloPair?.beats.grid||bar>=t.bars||i<12||i>21)return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
-    const {row,hits}=cache.get(t)[scene][i-12],part=p.scenes[scene][i]
+    const {row,hits}=cache.get(t)[bar][i-12],part=p.scenes[scene][i]
     return part.length===16&&row.steps.every((s,n)=>['velocity','condition','depth','stutter'].every(
       k=>s[k]===part.steps[n][k]))?hits:null
   }
@@ -4040,6 +4048,7 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const placement=!legacy&&p&&Object.hasOwn(p,'soloPlacement')
     const curves=!legacy&&p&&Object.hasOwn(p,'soloCurves')
     const beatsTake=!legacy && p && Object.hasOwn(p,'beatsTake')
     const soloNative=!legacy && p && Object.hasOwn(p,'soloNative')
@@ -4049,7 +4058,7 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
-      ...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
+      ...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
       ...(keysTake?{keysTake:null}:{}),...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
@@ -4063,7 +4072,7 @@ globalThis.Score = (() => {
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
-    if(pair||curves)SoloParts.validate(p,check)
+    if(pair||curves||placement)SoloParts.validate(p,check)
     if(original){
       try{globalThis.TribePerformance.validate(p.monotribeOriginal)}
       catch{check(false)}

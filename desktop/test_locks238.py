@@ -7,6 +7,18 @@ from . import guard
 
 
 class LateLock(unittest.TestCase):
+    def test_retry_reports_ui_project_and_optional_audio_in_order(self):
+        from .setup_steps import retry_readiness
+        from struct import pack
+        frame = pack("<4sIII", b"VR47", 301, 529, 547)
+        self.assertEqual(retry_readiness(frame),
+                         dict(signalToUiMs=301, signalToProjectMs=529, signalToAudioMs=547))
+        muted = retry_readiness(pack("<4sIII", b"VR47", 301, 529, 0xffffffff))
+        self.assertIsNone(muted["signalToAudioMs"])
+        for bad in [frame[:11], b"VR31" + frame[4:], pack("<4sIII", b"VR47", 22, 21, 40),
+                    pack("<4sIII", b"VR47", 21, 22, 19)]:
+            self.assertIsNone(retry_readiness(bad))
+
     def test_reader_arrives_after_clear_read_and_stops_before_process_start(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory

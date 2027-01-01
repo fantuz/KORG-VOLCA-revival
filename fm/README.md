@@ -1,5 +1,7 @@
 # Volca FM and FM2 listening reference
 
+[Play VOLCA FM Solo](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo) · [Keyboard, controller and patch guide](../workstation/guide-2.47.md#play-fm-solo). The Studio keyboard plays three voices with six operators and four original routing choices. Use a JSON patch for software playback. Keep hardware programs, firmware and [version-specific transport observations](../recovery/research.md#original-fm-follow-up) separate.
+
 [Compare original FM programs and sequences](../recovery/fm_slots.md) or try an [exchange of two voices](https://fantuz.github.io/KORG-VOLCA-revival/restore.html). The checker preserves the recorded program number separately from each sequence fingerprint. See [the recovery evidence](../recovery/restore_evidence.md) for the difference between a saved reference and an observed Program Change.
 
 For preservation, use the [original FM 1.07 pair checker](https://fantuz.github.io/KORG-VOLCA-revival/fm.html) and [FM service evidence](../recovery/fm_evidence.md). Keep updater files separate from musical examples. Never listen to updater audio.

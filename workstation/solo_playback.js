@@ -18,8 +18,11 @@ globalThis.SoloPlayback=(()=>{
     }
     const frame=us=>Math.round(us*rate/1e6)
     if(grid){
-      for(let s=0;s<bars;s++)for(let i=keys?3:12;i<=(keys?3:21);i++){
-        for(let n=0;n<16;n++)for(const e of S.events(p.scenes[s][i],i,n,16)){
+      // Grid audition compares the first instance of each source bar.
+      const map=SoloParts.mapping(p,keys?'keys':'beats')
+      const projection=Array.from({length:bars},(_,i)=>map.indexOf(i))
+      for(let s=0;s<bars;s++)if(projection[s]>=0)for(let i=keys?3:12;i<=(keys?3:21);i++){
+        for(let n=0;n<16;n++)for(const e of S.events(p.scenes[projection[s]][i],i,n,16)){
           const tick=s*384+n*24+e.offset,at=Math.round(tick*bar/384)
           if(keys)note(at,Math.round((tick+e.gate)*bar/384),e.note,e.velocity)
           else events.push({frame:at,pad:i-12,velocity:e.velocity})

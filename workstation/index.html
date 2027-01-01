@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.46</title>
+<title>Volca Revival Studio 2.47</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -82,6 +82,8 @@
   <button data-rack="tribes">Monotribes</button>
   <button data-rack="all">All 23</button>
   <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
+  <button id="placeSolo" title="Import a Keys or BEATS take into the current song">Add Solo…</button>
+  <button id="playFM">FM Solo</button>
   <button hidden class="light" id="compareTake">Compare take</button>
   <button hidden id="takeOriginal" title="Download the original Solo take"></button>
   <button hidden id="takePatch" title="Download the original Solo patch or kit">Keys patch ↓</button>
@@ -171,7 +173,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.46</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.47</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -487,6 +489,32 @@
  </form>
 </dialog>
 <dialog id="kitDialog" class="stageDialog"></dialog>
+<dialog id="fmPlayer" aria-labelledby="fmTitle">
+  <div class="actions"><h2 id="fmTitle">VOLCA FM <span>SOLO</span></h2><button id="fmPanic">All notes off</button><button id="fmClose">Close</button></div>
+  <div id="fmReadout"><div><strong id="fmNotes">Ready</strong><small>3 voices · 6 operators · Studio model</small></div><canvas width="370" height="68" id="fmScope" aria-label="FM audio signal"></canvas></div>
+  <div class="actions fmChoice">
+    <label>Sound <select id="fmPreset"></select></label><label>Algorithm <select id="fmAlgo"></select></label>
+    <button id="fmSave">Patch ↓</button><button id="fmLoad">Open patch…</button><input type="file" id="fmPatchFile" hidden accept=".json">
+  </div>
+  <div id="fmOperators"></div>
+  <div class="actions fmChoice">
+    <label>Octave <select id="fmOctave"></select></label>
+    <label>Velocity <input type="range" min="1" max="127" value="96" id="fmStrike"><output id="fmLevel">96</output></label>
+    <label><input type="checkbox" id="fmExpressive"> Follow MIDI velocity</label>
+  </div>
+  <div id="fmPiano" role="group" aria-label="Play two octaves"></div>
+  <div class="actions fmChoice">
+    <button id="fmEnable">Enable MIDI</button>
+    <label>Input <select id="fmPort" disabled><option value="">None</option></select></label>
+    <label>Channel <select id="fmChannel"></select></label>
+  </div>
+  <p id="fmFeedback" role="status">Play A W S E D F T G Y H U J or touch the keys. Changes apply on the next note.</p>
+  <div id="fmAssign" class="actions">
+    <label>Track <select id="fmTarget"></select></label><button id="fmRecall">Read track</button>
+    <button id="fmApply" class="light">Use sound in Studio</button>
+  </div>
+  <small>Applies the six operators to this track across all scenes. Notes and MIDI routes stay unchanged. Undo is available.</small>
+</dialog>
 <dialog id="synthDialog" class="stageDialog"></dialog>
 <dialog id="shareAudio" aria-labelledby="audioHeading">
  <h2 id="audioHeading">Include sample audio?</h2>
@@ -868,17 +896,26 @@
     <div id="soloInstruments" role="group" aria-label="Select the take to edit">
       <button id="soloKeys">Keys</button><button id="soloBeats">BEATS</button>
     </div>
+    <button id="soloPlace">Place bars…</button>
     <button id="soloAdd">Add take…</button>
     <input type="file" hidden id="soloFile" accept=".json,application/json">
     <button id="soloUndo">Undo</button><button id="soloRedo">Redo</button>
   </div>
   <div id="soloImport" hidden>
     <strong id="soloImportName"></strong>
+    <div class="actions soloRange">
+      <label>Start scene <select id="soloDest"></select></label>
+      <label>From bar <select id="soloFirst"></select></label>
+      <label>Bars <select id="soloSize"></select></label>
+      <label>Passes <select id="soloTimes"></select></label>
+    </div>
+    <div id="soloPlan" aria-live="polite"></div>
     <p id="soloImportSummary"></p>
     <label><input type="checkbox" id="soloBoth" checked> Use Solo sound for both instruments</label>
     <label><input type="checkbox" id="soloExtend"> Append missing scenes to the arrangement</label>
     <div class="actions"><button id="soloCommit" class="light">Add take</button><button id="soloCancel">Cancel</button></div>
   </div>
+  <div id="soloSelected">
   <div class="soloRoute">
     <label>Sequencer &amp; export
       <select id="soloSound"><option value="studio">Studio sound</option><option value="native">Solo sound</option></select>
@@ -902,6 +939,17 @@
       <button id="soloRestore">Reset curve</button>
     </div>
     <small id="soloTraceInfo"></small>
+    <details id="soloBatch">
+      <summary>Edit a range</summary>
+      <div class="actions soloRange">
+        <label>First <input id="rangeFrom" type="number" min="1" step="1"></label>
+        <label>Last <input id="rangeTo" type="number" min="1" step="1"></label>
+        <label>Shift (beats) <input id="rangeShift" type="number" min="-32" max="32" step="0.25" value="1"></label>
+        <label>Snap <select id="rangeSnap"><option value="0">Off</option><option value="1">1/4</option><option value="2">1/8</option><option value="4">1/16</option><option value="8">1/32</option></select></label>
+      </div>
+      <div class="actions"><label><input type="checkbox" id="rangeCopy"> Keep original points</label><button id="rangeApply">Apply range</button></div>
+      <small id="rangeInfo" role="status"></small>
+    </details>
   </section>
   <p id="soloSummary"></p>
   <div id="soloCounts" aria-label="Source and grid attacks per bar"></div>
@@ -916,6 +964,7 @@
   <p id="soloStatus" role="status"></p>
   <p id="soloLimits"></p>
   <div class="actions"><button id="soloApply">Use grid in Studio</button></div>
+  </div>
 </dialog>
 <script src="samples.js"></script>
 <script src="synth.js"></script>
@@ -953,6 +1002,7 @@
 <script src="solo_transport.js"></script>
 <script src="app.js"></script>
 <script src="solo_panel.js"></script>
+<script src="fm_solo.js"></script>
 <script src="panel.js"></script>
 <script src="tribe_motion.js"></script>
 <script src="tribe_original.js"></script>

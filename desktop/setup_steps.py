@@ -89,6 +89,17 @@ def final_launch_read(executable):
     return start
 
 
+def retry_readiness(frame):
+    """Durations from the retry driver clock. No device or process identifiers."""
+    if len(frame) != 16 or frame[:4] != b"VR47":
+        return None
+    ui, project, audio = (int.from_bytes(frame[n:n + 4], "little") for n in (4, 8, 12))
+    if not 0 <= ui <= project <= 150000 or (audio != 0xffffffff and not project <= audio <= 150000):
+        return None
+    return dict(signalToUiMs=ui, signalToProjectMs=project,
+                signalToAudioMs=None if audio == 0xffffffff else audio)
+
+
 class ObservedUpgrade(upgrade.Upgrade):
     """Observe the installed files as soon as Node sees the Electron child exit."""
 
@@ -109,6 +120,8 @@ class ObservedUpgrade(upgrade.Upgrade):
                 known = file_users.test_processes(os.getpid(), driver.pid, electron)
                 if driver.poll() is None:
                     self.known = known
+        if getattr(self, "launch_start", None) is not None and self.first_signal is not None:
+            self.readiness = retry_readiness(driver.stdout.read(16))
         # Discard any unrelated output. The driver's diagnostics use stderr.
         while driver.stdout.read(8192):
             pass
@@ -116,7 +129,7 @@ class ObservedUpgrade(upgrade.Upgrade):
     def run_driver(self, phase, version):
         args = ["node", upgrade.DRIVER, self.executable, self.work, version, phase]
         env = dict(os.environ, STUDIO_SETUP_OBSERVER="pipe")
-        self.first_signal = None
+        self.first_signal = self.readiness = None
         self.launch_start = final_launch_read(self.executable) if phase == "retry" else None
         with subprocess.Popen(args, env=env, stdout=subprocess.PIPE) as driver:
             with ThreadPoolExecutor(max_workers=1) as pool:
@@ -131,6 +144,10 @@ class ObservedUpgrade(upgrade.Upgrade):
                 elapsed = None if self.first_signal is None else round(1000 * (self.first_signal - self.launch_start))
                 event("retry-heartbeat", "observed" if elapsed is not None else "unknown",
                       launchToSignalMs=elapsed)
+                event("retry-readiness", "observed" if self.readiness else "unknown",
+                      **(self.readiness or {}))
+                if not status and not self.readiness:
+                    raise ValueError("Missing retry UI and project readiness evidence")
             if status:
                 raise subprocess.CalledProcessError(status, args)
 

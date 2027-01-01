@@ -1,5 +1,7 @@
 # Volca Keys · Chord variations
 
+[Arrange a Solo take](../workstation/guide-2.47.md#place-bars) · Place selected source bars in scenes A–H, repeat them and [move or copy automation points](../workstation/guide-2.47.md#edit-a-range). Keep the original take in Project MIDI.
+
 **[Play VOLCA Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)** · [Playing guide and controllers](../workstation/guide-2.42.md) · [Sound checks](../workstation/results-2.42.md)
 
 [![Three notes held in Poly mode on VOLCA Keys Solo](../workstation/keys-2.43.png)](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)

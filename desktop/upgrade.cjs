@@ -41,7 +41,7 @@ async function closeAndWait(app,timeout=20000,onExit=null){
   }
 }
 
-async function exercise(page,work,phase,version){
+async function exercise(page,work,phase,version,uiReady=()=>{}){
   page.setDefaultTimeout(20000)
   const file=path.join(work,'Performance.mid')
   const state=path.join(work,'earlier.json')
@@ -53,6 +53,7 @@ async function exercise(page,work,phase,version){
     // Only replace test music or allow one local checkpoint on this temporary profile.
     window.confirm=text=>/^Replace the current draft\?|^Store the full song, samples/.test(text)
   })
+  uiReady()
   const inspect=async()=>page.evaluate(async()=>{
     const points=(await StudioCheckpoints.inspect()).points
     if(points.length!==1||points[0].invalid||ports.access||draftPaused||playing||unsavedProject)
@@ -163,7 +164,7 @@ async function main(){
   progress('launch')
   const app=await electron.launch({executablePath,chromiumSandbox:true,timeout:60000,
     args:['--mute-audio','--user-data-dir='+profile]})
-  let result
+  let result,started,uiMs
   try{
     // Only the Setup observer connects this private pipe. Never write
     // identities to the journal, installation receipt or diagnostic logs.
@@ -171,6 +172,7 @@ async function main(){
       const frame=Buffer.alloc(8)
       frame.write('VR31')
       frame.writeUInt32LE(app.process().pid,4)
+      if(phase==='retry')started=performance.now()
       process.stdout.write(frame)
     }
     const page=await app.firstWindow({timeout:30000})
@@ -185,7 +187,31 @@ async function main(){
     await page.waitForURL('**/studio.html?desktop')
     assert.equal(fs.realpathSync(fileURLToPath(page.url())),fs.realpathSync(path.join(actual.dir,'studio.html')))
     progress('exercise')
-    result=await exercise(page,work,phase,version)
+    result=await exercise(page,work,phase,version,()=>{uiMs=Math.round(performance.now()-started)})
+    if(started!==undefined){
+      // Report only elapsed time on the private observer pipe. This check
+      // runs after MIDI, autosave, sample and checkpoint hashes match.
+      const projectMs=Math.round(performance.now()-started)
+      const active=await page.evaluate(async()=>{
+        try{
+          return await Promise.race([new Promise(resolve=>setTimeout(()=>resolve(false),3000)),
+            (async()=>{
+              await audio()
+              const context=ctx,origin=context.currentTime
+              for(let n=0;n<150;n++){
+                if(context.state==='running'&&context.currentTime>origin)return true
+                await new Promise(resolve=>setTimeout(resolve,10))
+              }
+              return false
+            })()])
+        }catch{return false}
+      })
+      const ready=Buffer.alloc(16)
+      ready.write('VR47')
+      ready.writeUInt32LE(uiMs,4);ready.writeUInt32LE(projectMs,8)
+      ready.writeUInt32LE(active?Math.round(performance.now()-started):0xffffffff,12)
+      process.stdout.write(ready)
+    }
   }finally{
     progress('closing')
     const closedAt=await closeAndWait(app,20000,setup?at=>{

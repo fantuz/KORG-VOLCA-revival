@@ -32,12 +32,15 @@
     $('power').textContent='STANDBY'
     $('resumeAudio').hidden=true
   }
-  let clockSerial=0,resuming=null
+  // Prepare the source without opening audio, a port or a permission prompt.
+  let clockSerial=0,resuming=null,source
+  const workletUrl=()=>source??='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
+  if(poly&&window.requestIdleCallback)window.requestIdleCallback(workletUrl)
   async function movingClock(context,ticket,confirmRender=false){
     // An installed worklet and a resolved resume() can still precede the
     // first render quantum. A complete MIDI gesture can otherwise land at 0.
     const first=context.currentTime,deadline=performance.now()+4000
-    while(context.currentTime<=first){
+    while((!poly||!confirmRender)&&context.currentTime<=first){
       if(ticket!==epoch)return
       if(performance.now()>=deadline)throw Error('Audio clock did not start. Select an active audio output and retry.')
       await new Promise(resolve=>setTimeout(resolve,5))
@@ -66,7 +69,7 @@
     pending=(async()=>{
       const context=ctx=new AudioContext({latencyHint:'interactive'})
       if(!context.audioWorklet)throw Error('Use HTTPS or open the offline file in Chrome or Edge.')
-      const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
+      const url=workletUrl()
       await Promise.all([context.resume(),context.audioWorklet.addModule(url)])
       if(epoch!==ticket)return
       node=new AudioWorkletNode(context,poly?'keys-voice':bass?'bass-voice':'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
@@ -87,7 +90,7 @@
       }
       node.onprocessorerror=()=>{panic();releaseAudio();status('Audio stopped. Press a key to restart.')}
       $('power').textContent='STARTING'
-      await movingClock(context,ticket)
+      await movingClock(context,ticket,poly)
       if(ticket!==epoch)return
       $('power').textContent='AUDIO ON'
       draw()

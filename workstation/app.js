@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.46'
-  document.title='Volca Revival Studio 2.46 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.47'
+  document.title='Volca Revival Studio 2.47 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -160,7 +160,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
-  if(globalThis.StudioAutomation?.armed||playing&&(p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
+  if(globalThis.StudioAutomation?.armed||playing&&(p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -622,6 +622,7 @@ function drawPhase(i){
 }
 function render(){
   const take=p.keysTake||p.beatsTake
+  $('placeSolo').hidden=!!take
   $('takeOriginal').hidden=$('takePatch').hidden=$('compareTake').hidden=!take
   if(take){
     const keys=p.soloPair?globalThis.StudioSolo?.selected!=='beats':!!p.keysTake
@@ -953,10 +954,11 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
   }
   const monitor=health
   try{
-    if(ctx.state!=='running')await monitor.wait(ctx.resume())
+    const resumed=ctx.state==='running'?null:monitor.wait(ctx.resume())
+    if(SoloParts.enabled(p))await Promise.all([resumed,SoloTransport.prepare(ctx)])
+    else if(resumed)await resumed
     if(monitor!==health)throw Error('Audio was interrupted.')
     monitor.watch()
-    if(SoloParts.enabled(p))await SoloTransport.prepare(ctx)
   }catch(err){
     if(health===monitor)suspendStudio('Audio could not start.')
     throw err

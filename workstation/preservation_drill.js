@@ -128,7 +128,8 @@ globalThis.PreservationDrill=(()=>{
   function validateReview(file){
     const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-    const multi=file?.format==='revival-review/6'
+    const boundary=file?.format==='revival-review/7'
+    const multi=boundary||file?.format==='revival-review/6'
     const cycles=multi||file?.format==='revival-review/5'
     const timed=cycles||file?.format==='revival-review/4'
     const extended=timed||file?.format==='revival-review/3'
@@ -196,10 +197,11 @@ globalThis.PreservationDrill=(()=>{
         for(let i=0;i<slots.length;i++){
           const list=slots[i],log=file.context[id][i],settings=file.cycles[id][i]
           if(!Array.isArray(list)||list.length>16)throw Error('Keep up to sixteen cycles per slot.')
-          let end=0
+          let end=0,prior=null
           for(const r of list){
             const states=['notes','pulse','transport']
-            if(!fields(r,['startMs','endMs',...states])||
+            const extra=boundary?['gapMs','event']:[]
+            if(!fields(r,['startMs','endMs',...states,...extra])||
                !Number.isSafeInteger(r.startMs)||!Number.isSafeInteger(r.endMs)||
                r.startMs<end||r.startMs>=r.endMs||r.endMs>86400000||
                states.some(k=>!['unknown','active','quiet'].includes(r[k])))
@@ -209,6 +211,16 @@ globalThis.PreservationDrill=(()=>{
               throw Error('Traffic requires coverage of the whole cycle.')
             if(log.input==='quiet'&&states.some(k=>r[k]==='active'))
               throw Error('Active events conflict with a quiet interval.')
+            if(boundary){
+              if(!['unknown','start','continue','stop','position'].includes(r.event)||
+                 r.event!=='unknown'&&r.transport!=='active')
+                throw Error('A boundary message requires active transport or position.')
+              if(r.gapMs!==null&&(!Number.isSafeInteger(r.gapMs)||r.gapMs<1||
+                  !prior||r.startMs!==prior.endMs||r.gapMs>r.endMs-prior.startMs||
+                  prior.pulse!=='active'||r.pulse!=='active'))
+                throw Error('Clock interval requires two adjacent passes with documented MIDI clock.')
+            }
+            prior=r
             end=r.endMs
           }
         }
@@ -247,7 +259,13 @@ globalThis.PreservationDrill=(()=>{
 
     if(measured)extra.cycles=structuredClone(cycles)
     if(multi)extra.passes=structuredClone(passes)
-    return validateReview({format:multi?'revival-review/6':measured?'revival-review/5':timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
+    const boundary=multi&&Object.values(extra.passes).some(slots=>slots.some(list=>
+      list.some(r=>r.gapMs!=null||r.event!=null&&r.event!=='unknown')))
+    if(multi)for(const slots of Object.values(extra.passes))for(const list of slots)for(const r of list){
+      if(boundary){r.event??='unknown';r.gapMs??=null}
+      else{delete r.event;delete r.gapMs}
+    }
+    return validateReview({format:boundary?'revival-review/7':multi?'revival-review/6':measured?'revival-review/5':timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
       units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
   }
   function compareDates(a,b){
@@ -292,6 +310,11 @@ globalThis.PreservationDrill=(()=>{
             const compare=k=>pair(before[n]?.[k]??'unknown',after[n]?.[k]??'unknown')
             panel.push('M'+(i+1)+' · Pass '+(n+1)+' · '+pair(bounds(before[n]),bounds(after[n]))+
               ' · Notes/CC '+compare('notes')+' · MIDI clock '+compare('pulse')+' · Transport/position '+compare('transport'))
+            if(before[n]?.event||after[n]?.event){
+              const interval=r=>r?.gapMs==null?'unknown':r.gapMs+' ms'
+              panel.push('M'+(i+1)+' · Pass '+(n+1)+' boundary · Event '+compare('event')+
+                ' · Clock interval '+pair(interval(before[n]),interval(after[n])))
+            }
           }
           if(!recorded(x)&&!recorded(y))continue
           const span=r=>r?.fromMs==null?'unknown':r.fromMs+'–'+r.toMs+' ms'

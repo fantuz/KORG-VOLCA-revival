@@ -20,6 +20,7 @@ async function launch(platform='darwin',mode='normal',files={}){
       calls.push(expression)
       if(expression.startsWith('StudioBenchmark.matchedPlan('))
         return StudioBenchmark.matchedPlan(platform,'arm64')
+      if(expression==='StudioBenchmark.liveWindow'){history.push(['trace',held.size]);return []}
       if(expression.startsWith('StudioBenchmark.'))history.push(['probe',held.size])
       const buffer=expression.match(/^StudioOutput\.apply\("(interactive|playback)"\); StudioBenchmark\.rehearse\(/)
       if(buffer)history.push(['probe',held.size,buffer[1]])
@@ -144,6 +145,7 @@ test('Mac packaging checks hold during muted measurements and skip installation-
   assert.equal(history.at(-1),'stop')
   assert.equal(held.size,0)
   assert.equal(history.filter(x=>x[0]==='probe'&&x[1]===1).length,10)
+  assert.deepEqual(history.filter(x=>x[0]==='trace'),[['trace',1]])
   assert.deepEqual((await launch('darwin','install')).history,[])
   for(const order of ['before','after']){
     const paired=await launch('darwin',order)
