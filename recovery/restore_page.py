@@ -15,13 +15,21 @@ def reference_script():
 def page():
     scripts = [(ROOT.parent / "monotribe" / (name + ".js")).read_text(encoding="utf8")
                for name in ("panel", "performance")]
-    for name in ("samples", "synth", "../keys/voice", "../keys/capture", "../beats/voice", "../beats/capture", "project"):
+    for name in ("samples", "synth", "../monotribe/controllers", "../monotribe/solo_keys",
+                 "../monotribe/voice", "../bass/voice", "../keys/voice", "../keys/capture",
+                 "../beats/voice", "../beats/capture", "../kick/voice", "../nubass/voice",
+                 "../drum/voice", "solo_parts", "fm_capture", "fm_solo", "rack_tape",
+                 "rack_clips", "kick_capture", "project"):
         code = (ROOT.parent / "workstation" / (name + ".js")).read_text(encoding="utf8")
         # Reuse the validators without Studio editor initializers.
         if name == "samples":
             code, marker, _ = code.partition("// Wire the editor after")
             if not marker:
                 raise ValueError("Review Studio sample editor boundary")
+        if name == "../monotribe/controllers":
+            code, marker, _ = code.partition("if(typeof document!=='undefined')")
+            if not marker or "globalThis.MidiDesk=" not in code:
+                raise ValueError("Review Rack controller boundary")
         if name == "synth":
             code, marker, _ = code.partition("if(typeof document!=='undefined')")
             if not marker or "const api=Object.freeze(" not in code:

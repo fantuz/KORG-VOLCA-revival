@@ -44,7 +44,7 @@ def instrument(kind="monotribe"):
                  drums="" if volca else "<script>" + (HERE / "audio.js").read_text(encoding="utf-8") + "</script>",
                  other="".join(f'<a href="{url}" target="_blank" rel="noopener">{label} Solo ↗</a>'
                                for k, (label, url, _) in instruments.items() if k != kind))
-    for label, url in (("Kick", "kick-solo.html"), ("NuBass", "nubass.html"), ("Drum", "drum.html")):
+    for label, url in (("FM", "fm-solo.html"), ("Kick", "kick-solo.html"), ("NuBass", "nubass.html"), ("Drum", "drum.html")):
         parts["other"] += f'<a href="{url}" target="_blank" rel="noopener">{label} Solo ↗</a>'
     parts["comparison"] = "" if volca else "<script>" + (HERE / "comparison.js").read_text(encoding="utf-8") + "</script>"
     parts["comparePanel"] = "" if volca else (HERE / "compare.html").read_text(encoding="utf-8")

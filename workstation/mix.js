@@ -178,7 +178,7 @@ globalThis.StudioMix = class StudioMix {
 
   // Render the attacks in just one block. Effects, compressor and master are
   // deliberately absent, so stereo tails from different blocks can be added.
-  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal,secondsAt,solo=null){
+  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal,secondsAt,solo=null,rack=null,bar=1){
     const pending=[]
     // Align the offline render quantum to the full song. A fresh context
     // otherwise samples filter automation at a different phase after a cut.
@@ -208,6 +208,8 @@ globalThis.StudioMix = class StudioMix {
         }
       }
     }
+    const layers=rack&&tracks.filter(i=>rack.buses.has(i)&&Score.audible(p,i)&&p.mix[i].level)
+    if(layers?.length)length=Math.max(length,frame(end)-origin)
     if(solo)length=Math.max(length,frame(end)-origin+(end===steps.length?rate:0))
     if(!length)return null
     if(typeof OfflineAudioContext==='undefined')throw Error('Stem export needs offline Web Audio support.')
@@ -244,6 +246,14 @@ globalThis.StudioMix = class StudioMix {
         solo.offline(ctx,p,steps[j],base-origin/rate,t=>secondsAt(j*24+t)-base,i=>inputs.get(i),j===steps.length-1)
       }
     }
+    if(layers?.length){
+      for(const i of layers)if(!inputs.has(i)){
+        const input=ctx.createGain(),pan=ctx.createStereoPanner()
+        input.gain.value=p.mix[i].level/100;pan.pan.value=p.mix[i].pan/100
+        input.connect(pan).connect(ctx.destination);inputs.set(i,input)
+      }
+      rack.range(ctx,i=>inputs.get(i),bar,frame(begin)/rate,(frame(end)-frame(begin))/rate,pad/rate)
+    }
     const audio=await ctx.startRendering()
     return {getChannelData:ch=>audio.getChannelData(ch).subarray(pad)}
   }
@@ -271,6 +281,10 @@ globalThis.StudioMix = class StudioMix {
     graph.output.connect(ctx.destination)
     for(const e of events)if(e.us)
       graph.delay.delayTime.setValueAtTime(e.us*3/4000000,lead/rate+secondsAt(e.tick))
+    if(p.rackClips){
+      const rack=await RackClips.prepare(ctx,p,{group})
+      rack.range(ctx,i=>graph.parts[i].input,start,0,duration,lead/rate)
+    }
     let barScene,attacks=0
     for(const [j,c] of steps.entries()){
         const base=secondsAt(j*24),when=lead/rate+base

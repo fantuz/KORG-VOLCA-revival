@@ -21,13 +21,22 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
           <select id="kickTarget" aria-label="Kick control"></select>
           <label>ms <input id="kickTime" type="number" min="0" step="0.001" value="0"></label>
           <label>Value <input id="kickAmount" type="number" min="0" max="100" value="50"></label>
-          <button id="kickApply">Add</button><button id="kickDelete">Delete</button><button id="kickUndo">Undo edit</button></div>
+          <button id="kickApply">Add</button><button id="kickRamp">Ramp to next</button><button id="kickDelete">Delete</button><button id="kickUndo">Undo edit</button></div>
         <div class="rackTools"><button id="kickReference">Compare dry hit</button><input id="kickAudio" hidden type="file" accept="audio/wav,.wav">
           <small id="kickSweep">Choose one dry WAV strike · first Kick hit, no playback</small></div>
         <div class="rackTools" id="kickPlace"><select id="kickDestination" aria-label="Kick destination"></select>
           <button id="kickWrite">Replace Kick row</button>
           <small>First bar only · stores entire take · Undo in Studio</small></div>
       </div>
+    </div>
+    <div id="rackArrange">
+      <div class="rackTools"><strong>Song layers</strong>
+        <select id="rackBar" aria-label="Start placement at bar"></select>
+        <button id="rackPlace">Place selected parts</button>
+        <small id="rackLength"></small></div>
+      <div id="rackLanes"></div>
+      <small>Layers play with the grid. Each uses the mixer strip shown. Extend Chain to hear past the last bar.</small>
+      <div id="rackPlaced"></div>
     </div>
     <button id="kickDetach">Return Kick to grid sound</button>
     <p id="tapeNote" role="status"></p>`
@@ -53,9 +62,10 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   function stop(reason){stopPreview();rec.stop(reason)}
   function locks(){
     const on=rec.armed
-    for(const el of dlg.querySelectorAll('.rackPreset,.kickLoad,.rackChannel,#rackMatch,#rackLoad,#rackExpand,#tapeArms input,#tapeBacking,#tapeBpm,#tapeOpen'))el.disabled=on
+    for(const el of dlg.querySelectorAll('.rackPreset,.kickLoad,#splitDrum,.fmEditor input,.fmRouting,.rackChannel,#rackMatch,#rackLoad,#rackExpand,#tapeArms input,#tapeBacking,#tapeBpm,#tapeOpen'))el.disabled=on
     for(const s of active())s.port.disabled=on||$('rackMidi').textContent!=='Disable MIDI'
     $('tapeResult').hidden=on||!take
+    $('rackArrange').hidden=page||on||!take&&!p.rackClips
     $('tapeRecall').hidden=page||on||!p.rackRecording
     $('kickDetach').hidden=page||on||!p.kickSolo
     $('rackRecord').textContent=on?'■ Stop':'● Record'
@@ -68,11 +78,67 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     $('kickTarget').value=e?.id??'pitch'
     $('kickApply').textContent=e?'Update':'Add'
     $('kickDelete').disabled=!e
+    $('kickRamp').disabled=!e||!kick().events.some((b,j)=>j>i&&b.id===e.id)
   }
   $('kickPoint').onchange=point
+  function arrangement(){
+    if(page)return
+    const count=p.chaining?p.chain.length:1,dest=$('rackBar'),old=+dest.value
+    dest.replaceChildren(...Array.from({length:count},(_,i)=>new Option('Bar '+(i+1)+' · '+(p.chaining?p.chain[i]:Score.letters[p.scene]),i+1)))
+    dest.value=old<=count&&old?old:1
+    const selected=new Set(Array.from($('rackLanes').querySelectorAll(':checked'),e=>+e.value))
+    $('rackLanes').replaceChildren()
+    for(const row of take?.tracks||[]){
+      const label=document.createElement('label'),box=document.createElement('input')
+      box.type='checkbox';box.value=row.slot;box.checked=!selected.size||selected.has(row.slot)
+      label.append(box,T.names[row.slot]+' → '+RackClips.busNames[row.slot])
+      $('rackLanes').append(label)
+    }
+    $('rackPlaced').replaceChildren()
+    ;(p.rackClips||[]).forEach((clip,i)=>{
+      const row=document.createElement('div')
+      row.className='rackTools'
+      const tracks=clip.take.tracks.map(r=>T.names[r.slot])
+      const button=(label,fn)=>{
+        const b=document.createElement('button')
+        b.textContent=label;b.onclick=fn
+        b.setAttribute('aria-label',label+' clip '+(i+1));return b
+      }
+      row.append('Clip '+(i+1)+' · Bar '+clip.bar+' · '+tracks.join(' + ')+(clip.bar>count?' · outside chain':''),
+        button('Recall',()=>replace(clip.take)),button('Move here',()=>{
+          stopPreview()
+          change(()=>{p.rackClips[i].bar=+dest.value});arrangement()
+          note('Moved clip '+(i+1)+' to bar '+dest.value+'. Musical offsets kept.')
+        }),button('Remove',()=>{
+          stopPreview()
+          change(()=>RackClips.remove(p,i));arrangement()
+          note('Layer removed. Undo in Studio restores it.')
+        }))
+      $('rackPlaced').append(row)
+    })
+    $('rackPlace').disabled=!take
+    dest.onchange()
+  }
+  $('rackBar').onchange=()=>{
+    const map=Score.timeline(p,+$('rackBar').value)
+    $('rackLength').textContent=map.bars[0].meter+' · '+map.seconds.toFixed(3)+' s left'+
+      (take&&take.duration>map.seconds*1e6?' · ends at song boundary':'')
+  }
+  $('rackPlace').onclick=()=>{
+    try{
+      const slots=Array.from($('rackLanes').querySelectorAll(':checked'),e=>+e.value)
+      const q=Score.snapshot(p),bar=+$('rackBar').value
+      const truncated=RackClips.place(q,take,slots,bar)
+      Score.validate(q)
+      stopPreview();change(()=>{p=q});arrangement();locks()
+      note('Placed '+slots.length+' parts at bar '+bar+'. Full take saved in project.'+(truncated?' Playback stops at the song boundary.':''))
+    }catch(e){note(e.message)}
+  }
   function refresh(keep=false){
     locks()
     $('tapeSummary').textContent=take?take.tracks.length+' tracks · '+pretty(take.duration)+' · '+take.bpm+' BPM':'• up to 2 minutes'
+    if(!keep)$('rackLanes').replaceChildren()
+    arrangement()
     if(!take)return
     const value=lane()
     $('tapeTrack').replaceChildren(new Option('Full mix',-1),...take.tracks.map(r=>new Option(T.names[r.slot]+' · Ch '+r.channel,r.slot)))
@@ -227,6 +293,13 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   }
   $('kickApply').onclick=()=>edit(false)
   $('kickDelete').onclick=()=>edit(true)
+  $('kickRamp').onclick=()=>{
+    try{
+      const next=T.ramp(take,+$('kickPoint').value)
+      stopPreview();previous=take;take=next;refresh(true)
+      note('Linear ramp added. Existing song layers are unchanged.')
+    }catch(e){note(e.message)}
+  }
   $('kickUndo').onclick=()=>{stopPreview();take=previous;previous=null;refresh(true);note('Edit undone.')}
   $('tapeRecall').onclick=()=>replace(p.rackRecording)
   function commit(mode){
@@ -262,7 +335,9 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       const synth=new KickVoice.Engine(44100,patch)
       synth.command(first);synth.render(local)
       const hz=a=>T.sweep(a,44100).map(n=>n??'–').join(' / ')
-      result.textContent='Approx. Hz · 12–68 / 68–155 / 155–300 ms · Solo '+hz(local)+' · WAV left '+hz(buffer.getChannelData(0))
+      const base=T.sweep(local,44100),measured=T.sweep(buffer.getChannelData(0),buffer.sampleRate)
+      const delta=base.map((v,i)=>v&&measured[i]?Math.round(1200*Math.log2(measured[i]/v)):'–')
+      result.textContent='Approx. Hz · 12–68 / 68–155 / 155–300 ms · Solo '+hz(local)+' · WAV left '+measured.map(n=>n??'–').join(' / ')+' · Δ cents '+delta.join(' / ')
     }catch{result.textContent='Choose one clean, dry WAV attack ≤ 4 MiB, ≤ 10 s and a take with a Kick hit.'}
   }
   function event(slot,e){

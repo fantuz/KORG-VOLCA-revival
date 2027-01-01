@@ -1,5 +1,16 @@
 # Independent firmware research
 
+## Studio 2.51 · Verify the stop item and the sound linked to a phrase
+
+The [original FM manual, page 3](https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf#page=3) lists current and saved program and sequence transfers, including 32 saved sounds and 16 sequences. CLOnE covers those musical categories. The manual gives no basis for treating this as a flash, calibration or boot image, or for assuming an atomic write order. [A community discussion](https://www.reddit.com/r/volcas/comments/1efydyl/) describes audio capture as an idea for preservation. It supplies no verified destination inventory or recovery after a failed updater. Keep physical restoration open.
+
+| Disposable rehearsal | Evidence checked |
+| --- | --- |
+| Original FM | Hide each of 48 saved records in turn. Missing program 32 makes the sound of sequence 16 unknown, even with the sequence unchanged. Missing program 31 breaks inventory completeness even though the example has no sequence using it. Restore each synthetic record and recheck all links. No claim about write order. |
+| Drum community format | For all 69 explicit stops in the [documented item order](https://github.com/hj-oja/vdcf/blob/3a302eca6543febaa8db9bce133413cfcf6d006c/README.md#L225-L269), vary the stopped item between unchanged, partial and replaced. Reconcile the changed prefix and that item against a disposable prior copy. Reject unknown damage elsewhere, missing or interchanged prior records. Repeat verification with zero further changes. |
+
+Run `python -m recovery.partial_rehearsal` and `python -m unittest recovery.test_partial_rehearsal`. The [fixture](partial_rehearsal.py) creates only invented records in a temporary directory. Its 207 Drum and 48 FM cases operate on records with known identities. They simulate no electrical interface, firmware or real transfer. A missing completion report cannot safely identify an item boundary. An FM Solo patch, a Drum MIDI profile and a capture of an original device each describe different evidence.
+
 ## Studio 2.50 · What a Drum transfer can cover
 
 The [community firmware’s transfer notes](https://github.com/hj-oja/vdcf/blob/3a302eca6543febaa8db9bce133413cfcf6d006c/README.md#L225-L269) describe item-by-item verification. A later error can leave the earlier items replaced. This is specific to that documented custom build. Keep the exact firmware artifact, build identifier, transfer type, unit label and original before-state evidence separate. A release label alone can be ambiguous. See [community provenance](community.md).

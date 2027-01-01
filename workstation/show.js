@@ -167,6 +167,7 @@ globalThis.StudioShow=(()=>{
         report.edits++
       }
       automation.step(p,ports,tick,at*1000,elapsed,map.ticks,c)
+      current.rack?.step(graph,tick,at,elapsed(24))
       if(SoloParts.enabled(p))SoloTransport.step(graph,p,c,at,elapsed,!step)
       if(expectedEdit)throw Error('Missing controller edit at transition.')
       for(let i=0;i<p.mix.length;i++){
@@ -207,6 +208,13 @@ globalThis.StudioShow=(()=>{
         if(scores.some(p=>SoloParts.enabled(p)))await Promise.race([SoloTransport.prepare(ctx),cancelled,timeout])
         clearTimeout(startDeadline)
         if(stopped)return null
+        if(scores.some(p=>p.rackClips)){
+          const ready=new Map(),budget={left:1120}
+          for(const item of show.order)if(item.score.rackClips){
+            if(!ready.has(item.score))ready.set(item.score,await RackClips.prepare(ctx,item.score,{budget,cancel:()=>stopped}))
+            item.rack=ready.get(item.score)
+          }
+        }
         meter=new AudioWorkletNode(ctx,'studio-show-meter',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[1]})
         mix.connect(meter,0,1)
         meter.connect(ctx.destination)

@@ -1,5 +1,24 @@
 # Reproducing this checkpoint
 
+## Studio 2.51
+
+```sh
+python -m workstation.bundle
+python -m monotribe.page
+python -m recovery.restore_page
+python -m unittest workstation.test_package workstation.test_release recovery.test_partial_rehearsal recovery.test_rehearsal
+node recovery/test_restore_ui.cjs
+node --test workstation/test_rack251.cjs desktop/test_power.cjs
+node workstation/test_rack251_ui.cjs docs/
+node workstation/test_rack251_ui.cjs docs/ --firefox
+node workstation/test_rack251_ui.cjs docs/ --edge
+node monotribe/test_panel_ui.cjs
+node workstation/test_long_ui.cjs studio.html --mode=balanced --observe --short-pair --playback-buffer
+node workstation/test_long_ui.cjs studio.html --mode=balanced --observe --short-pair
+```
+
+Use installed Playwright browsers. For the [arrangement test](workstation/test_rack251_ui.cjs) supply the extracted portable directory with a trailing slash and `--offline` or the published base URL. All inputs are simulated. [Measurements](workstation/results-2.51.md) cover the portable editor and synthetic checks.
+
 ## Studio 2.50
 
 ```sh

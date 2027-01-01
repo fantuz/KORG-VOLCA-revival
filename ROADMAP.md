@@ -120,7 +120,21 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.50 checks](workstation/results-2.50.md)** · [Rack takes, Kick motion, hardware report comparisons, tempo-aware rehearsal and new instruments](workstation/guide-2.50.md)
 
-### Proposed Studio 2.51 priorities
+### Proposed Studio 2.52 priorities
+
+1. **Arrangement** · Trim and loop a Rack clip by beats, add independent gain and mute, and export isolated Rack stems without duplicating the grid.
+2. **Players** · Add an independent Volca Modular player and a compact FM algorithm view with an editable performance velocity curve. Keep patch interchange explicit.
+3. **Timing** · Compare first and second Intel desktop runs, retain the first divergent Apple silicon clock block, and pair prepared layers with otherwise identical grid passages.
+4. **MIDI** · Preserve split Drum channels in optional hardware-oriented MIDI files, test overlapping note releases, and compare matched Roland input reports.
+5. **Recovery** · Reconcile mixed missing and changed records without assuming transfer order. Retain Windows refusal evidence during 2.51 upgrades.
+
+### Delivered in Studio 2.51
+
+[Guide](workstation/guide-2.51.md) · [Rehearsals](workstation/results-2.51.md) · [Physical observations still needed](https://github.com/fantuz/KORG-VOLCA-revival/issues/334)
+
+Rack layers can start on repeated scene occurrences. DAW files follow the arrangement. FM has an independent player. The pitch comparison accepts the user's own dry reference. No physical Roland, analog pitch or recovery measurements were available.
+
+### Original Studio 2.51 priorities
 
 1. **Performance** · Place more than one Rack track in the arrangement. Keep the raw take available and preserve tempo and meter in DAW exports.
 2. **Kick and Drum** · Add multiple Kick placements, curve interpolation, a measured pitch reference and explicit split-channel Drum input profiles.

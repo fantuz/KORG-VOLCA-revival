@@ -132,7 +132,71 @@ globalThis.MidiFile = (() => {
       meta(out,88,[beats,Math.log2(denominator),24,8],delta)
     }
   }
-  function track(p,map,scale,parts,conductor,lanes,start) {
+  // Preserve independent Rack channels and sub-step offsets. Carry held
+  // notes and controller state across an excerpt's left edge.
+  function rackLines(p,from,length,scale){
+    if(!p.rackClips)return []
+    const full=S.timeline(p),start=full.bars[from-1].tick,stop=start+length
+    const lines=[]
+    for(const {row,id,bus,begin,end} of RackClips.lanes(p,full)){
+      if(!S.audible(p,bus)||end<=start||begin>=stop)continue
+      const items=[],state=new Map(),held=[],sustained=[]
+      const channel=row.channel-1
+      let chased=false
+      const push=(tick,op,k,v)=>items.push({tick,raw:[op|channel,k,v]})
+      function chase(){
+        if(chased)return
+        chased=true
+        for(const args of state.values())push(0,...args)
+        // The key came up before the selection but the pedal still owns
+        // the sound. Replay a key press and release under the chased CC64.
+        for(const [n,v] of sustained){push(0,144,n,v);push(0,128,n,0)}
+        for(const [n,v] of held)push(0,144,n,v)
+      }
+      RackTape.messages(row,end,(at,op,k,v)=>{
+        const release=op===128
+        if(at<start){
+          if(op===144)held.push([k,v])
+          else if(release){
+            const i=held.findIndex(([n])=>n===k)
+            if(i>=0){
+              const [note]=held.splice(i,1)
+              if(state.get(64)?.[2]>=64)sustained.push(note)
+            }
+          }else{
+            if(op===176&&(k===121||k===64&&v<64))sustained.length=0
+            if(op===176&&k===121)state.clear()
+            state.set(op===224?'bend':k,[op,k,v])
+          }
+          return
+        }
+        chase()
+        if(at>stop||at===stop&&!release)return
+        const tick=Math.min(length*scale-(at>=stop?0:1),Math.round((at-start)*scale))
+        push(tick,op,k,v)
+      })
+      const playing=[]
+      for(const {raw:[op,k]} of items){
+        if((op>>4)===9)playing.push(k)
+        if((op>>4)===8&&playing.includes(k))playing.splice(playing.indexOf(k),1)
+      }
+      for(const k of playing)push(length*scale,128,k,0)
+      if(items.length){
+        if(end>=stop)push(length*scale,176,64,0)
+        lines.push({name:'Rack '+(id+1)+' '+RackTape.names[row.slot],items})
+      }
+    }
+    return lines
+  }
+  function rackTrack(line,length){
+    const data=[]
+    meta(data,3,utf.encode(line.name))
+    let prior=0
+    for(const {tick,raw} of line.items){data.push(...vlq(tick-prior),...raw);prior=tick}
+    meta(data,47,[],length-prior)
+    return chunk(data)
+  }
+  function track(p,map,scale,parts,conductor,lanes,start,extra=[]) {
     const data=conductor??[]
     if (!conductor) {
       const i=parts[0], t=S.tracks[i]
@@ -143,7 +207,7 @@ globalThis.MidiFile = (() => {
     for (const i of parts) channelEvents(p,i,map.steps,buckets,lanes)
     // Keep sub-tick timing up to the selected export PPQ. Write shared Beats
     // CCs just once and chase the last earlier value into an excerpt.
-    const changes=[]
+    const changes=extra.flatMap(line=>line.items)
     for (const {channel,cc,points} of lanes) {
       if(!parts.includes(channels.indexOf(channel-1)))continue
       let prior
@@ -166,8 +230,8 @@ globalThis.MidiFile = (() => {
     }
     function writeCC(end){
       while(point<changes.length&&changes[point].tick<=end){
-        const {tick,channel,cc,value}=changes[point++]
-        data.push(...vlq(tick-previous),0xb0|(channel-1),cc,value)
+        const {tick,channel,cc,value,raw}=changes[point++]
+        data.push(...vlq(tick-previous),...(raw||[0xb0|(channel-1),cc,value]))
         previous=tick
       }
     }
@@ -226,8 +290,10 @@ globalThis.MidiFile = (() => {
     let start=0
     if(p.automation?.length)for(let i=0;i<from-1;i++)start+=S.barSteps(p,i)*STEP*1000
     const lanes=audibleLanes(p,start/1000+map.ticks)
-    const tracks=[track(p,map,scale,format ? [] : ids,conductor,lanes,start)]
+    const rack=rackLines(p,from,map.ticks,scale)
+    const tracks=[track(p,map,scale,format ? [] : ids,conductor,lanes,start,format?[]:rack)]
     if (format) for (const i of ids) tracks.push(track(p,map,scale,[i],null,lanes,start))
+    if(format)for(const line of rack)tracks.push(rackTrack(line,map.ticks*scale))
     const bytes = new Uint8Array(14+tracks.reduce((sum,t) => sum+t.length,0))
     bytes.set([77,84,104,100,0,0,0,6,0,format,0,tracks.length,ppq>>>8,ppq&255])
     let at=14

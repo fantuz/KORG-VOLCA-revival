@@ -1,5 +1,13 @@
 # Release notes
 
+## Studio 2.51 · Rack placements and independent FM
+
+- [Play independent FM Solo](https://fantuz.github.io/KORG-VOLCA-revival/fm-solo.html), edit six operator envelopes and use full screen on the Rack players. The original sequencer editor remains available.
+- [Place multiple Rack parts](workstation/guide-2.51.md#place-parts) by bar. Recall, move, layer and remove takes. The song’s MIDI export includes meter and tempo changes.
+- Add Kick ramps, compare a supplied dry strike, choose [split Drum input](workstation/guide-2.51.md#use-split-drum-input) and save the routing mode.
+- Choose a short or long [clock rehearsal](workstation/guide-2.51.md#check-mac-timing). Repeat the Intel dense minute, reverse the Apple silicon buffer order and check [255 synthetic recovery cases](recovery/research.md).
+- Use copies when upgrading. Earlier readers can reject new song layers and split-channel setups. Keep original takes. [Tests and boundaries](workstation/results-2.51.md).
+
 ## Studio 2.50 · Multitrack recording and playable instruments
 
 - [Record the Rack](workstation/guide-2.50.md#record-the-rack) on one shared clock. Keep independent JSON, MIDI and audio exports. Save or recall the whole take from a song.

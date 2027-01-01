@@ -44,6 +44,16 @@ async function test(){
     await layout()
     if(process.env.RIG_SCREENSHOT)await page.screenshot({path:'build/restore18.png',fullPage:true})
     const song=Score.prism()
+    const tracks=[3,4].map(slot=>({slot,channel:slot+1,velocity:87,
+      patch:slot===4?FMSolo.preset(0):KickVoice.defaults,events:[
+        {type:'on',key:1,note:50+slot,velocity:100,midi:true,at:0},
+        {type:'off',key:1,at:210000}]}))
+    RackClips.place(song,{format:'studio-rack-take/1',tracks,bpm:120,duration:420000,reason:'stop'},[3,4],1)
+    const invalid=structuredClone(song)
+    invalid.rackClips[0].take.tracks[1].patch.operators[0].level=101
+    await upload('#project',Buffer.from(JSON.stringify(invalid)))
+    await page.waitForSelector('#error:not(:empty)')
+    assert.match(await text('#studioName'),/Night Transit/)
     song.meta.artist='Clé 雨'
     song.meta.notes='escaped " } { : and /'
     const raw=Buffer.from('\ufeff'+JSON.stringify(song,null,1)+'\r\n')

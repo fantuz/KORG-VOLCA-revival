@@ -69,11 +69,16 @@ async function main(){
     assert.match(await page.textContent('#tcLongStatus'),/cancelled/)
     assert.ok(await page.isEnabled('#runTiming'))
     assert.ok(await page.isHidden('#tcLongDetail'))
-    // CI smoke explicitly shortens the score. A full run uses the unmodified UI.
-    if(cycles===1)await page.evaluate(()=>{
-      const original=StudioBenchmark
-      window.StudioBenchmark={...original,rehearse:args=>original.rehearse({...args,cycles:1})}
-    })
+    // Use the public setting for 2.51+, retaining older comparisons.
+    if(cycles===1){
+      if(await page.locator('#tcLongCycles').count()){
+        await page.selectOption('#tcLongCycles','1')
+        assert.equal(await page.textContent('#tcLongRun'),'Run 7.5 s')
+      }else await page.evaluate(()=>{
+        const original=StudioBenchmark
+        window.StudioBenchmark={...original,rehearse:args=>original.rehearse({...args,cycles:1})}
+      })
+    }
     await page.click('#tcLongRun')
     const started=Date.now()
     const trace=setInterval(async()=>{

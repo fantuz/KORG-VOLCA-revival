@@ -239,9 +239,9 @@ if(typeof document!=='undefined'){
       stop();core.reset();render();ticket++
       hint('Choose a target and turn one knob after pressing Learn CC.')
     }
-    function process(data,ready=true){
+    function process(data,ready=true,wire=data){
       if(active){
-        observation.add(data)
+        observation.add(wire)
         if(!frame)frame=requestAnimationFrame(report)
       }
       const before=core.armed,result=core.process(data,+channel.value,ready)

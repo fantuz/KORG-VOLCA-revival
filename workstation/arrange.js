@@ -81,6 +81,27 @@
       add(item,'small','',seconds(map.secondsAt(b.tick)))
     }
     strip.scrollLeft=scroll
+    const layers=$('songLayers')
+    layers.replaceChildren()
+    layers.hidden=!map||!p.rackClips
+    if(!layers.hidden){
+      add(layers,'small','','RACK LAYERS · Select a start bar. Move or remove clips in MIDI Rack.')
+      const lanes=RackClips.lanes(p,map)
+      for(const [i,clip] of p.rackClips.entries()){
+        const lane=lanes.find(l=>l.id===i)
+        const parts=clip.take.tracks.map(r=>RackTape.names[r.slot]).join(' + ')
+        const title='Bar '+clip.bar+' · '+parts
+        const item=button(layers,'layerRow','',title,()=>select(clip.bar))
+        add(item,'span','',title)
+        item.disabled=!lane
+        const line=add(item,'span','layerLine',lane?'':'Outside current range')
+        if(lane){
+          const marker=add(line,'span','','')
+          marker.style.marginLeft=(lane.begin/map.ticks*100)+'%'
+          marker.style.width=((lane.end-lane.begin)/map.ticks*100)+'%'
+        }
+      }
+    }
     points.replaceChildren()
     for(const r of rows){
       const label=['Bar '+r.bar+(r.tick?' +'+r.tick:''),r.us?rate(r.us)+' BPM':'',r.meter,
@@ -118,7 +139,7 @@
     if(recorder?.active||recordPending||playing&&play)return info('Stop the transport before applying changes.')
     if(play&&(!map.bars[+bar.value-1]||ports.mode!=='internal'))return info('Select a bar with internal clock enabled.')
     const newMap=JSON.stringify(p.timing??[])!==JSON.stringify(rows)
-    if(clock&&(play||newMap))halt(true)
+    if(clock&&(play||newMap||p.rackClips))halt(true)
     change(()=>{
       p.chain=chain();p.chaining=true
       if(newMap){

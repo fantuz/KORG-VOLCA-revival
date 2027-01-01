@@ -211,7 +211,7 @@ body[data-tribe-finish=yellow]{--yellow-panel:repeating-linear-gradient(0deg,#ff
 <main>
 <header>
   <div class="identity"><svg width="30" height="28" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL</div>
-  <nav><a href="bass.html" target="_blank" rel="noopener">VOLCA Bass Solo ↗</a><a href="beats.html" target="_blank" rel="noopener">VOLCA Beats Solo ↗</a><a href="keys-solo.html" target="_blank" rel="noopener">VOLCA Keys Solo ↗</a><a href="kick-solo.html" target="_blank" rel="noopener">Kick Solo ↗</a><a href="nubass.html" target="_blank" rel="noopener">NuBass Solo ↗</a><a href="drum.html" target="_blank" rel="noopener">Drum Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
+  <nav><a href="bass.html" target="_blank" rel="noopener">VOLCA Bass Solo ↗</a><a href="beats.html" target="_blank" rel="noopener">VOLCA Beats Solo ↗</a><a href="keys-solo.html" target="_blank" rel="noopener">VOLCA Keys Solo ↗</a><a href="fm-solo.html" target="_blank" rel="noopener">FM Solo ↗</a><a href="kick-solo.html" target="_blank" rel="noopener">Kick Solo ↗</a><a href="nubass.html" target="_blank" rel="noopener">NuBass Solo ↗</a><a href="drum.html" target="_blank" rel="noopener">Drum Solo ↗</a><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
 </header>
 <section class="shell" aria-label="Instrument">
   <div class="top">
@@ -1342,9 +1342,9 @@ if(typeof document!=='undefined'){
       stop();core.reset();render();ticket++
       hint('Choose a target and turn one knob after pressing Learn CC.')
     }
-    function process(data,ready=true){
+    function process(data,ready=true,wire=data){
       if(active){
-        observation.add(data)
+        observation.add(wire)
         if(!frame)frame=requestAnimationFrame(report)
       }
       const before=core.armed,result=core.process(data,+channel.value,ready)

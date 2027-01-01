@@ -15,6 +15,12 @@ body[data-player] #rackPlayer{position:relative;inset:auto;margin:auto;max-heigh
 #rackPlayer #rackRecord{color:#ff9888;border-color:#c56450}
 #rackPlayer #rackRecord[aria-pressed=true]{background:#e6443e;color:white}
 #kickDetach{margin-top:8px}
+#rackArrange{border-top:1px solid #3e4751;margin-top:10px;padding:0 0 8px}
+#rackLanes{display:flex;flex-wrap:wrap;gap:5px 8px;margin:8px 0}
+#rackLanes label,#rackPlaced .rackTools{border:1px solid #4c555c;padding:5px 8px;border-radius:4px}
+#rackLanes label:has(:checked){color:var(--aqua);border-color:var(--aqua)}
+#rackPlaced .rackTools button:first-of-type{margin-left:auto}
+#rackPlace{color:var(--aqua)}
 #tapeNote{font-size:13px;margin:7px 0;color:#afe1d7}
 #rackPlayer [hidden]{display:none!important}
 .partTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:6px 0 13px}
@@ -64,3 +70,66 @@ body[data-player] #rackPlayer{position:relative;inset:auto;margin:auto;max-heigh
  #rackPlayer.single .rackScreen output{font-size:14px}
  #rackPlayer .rackPanel{min-width:0}
 }
+
+/* Stage view keeps every control in the tab order, even without the Fullscreen API. */
+#rackPlayer.stageView,body[data-player] #rackPlayer.stageView{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;z-index:50;border:0;border-radius:0;padding:clamp(10px,2vw,32px)}
+#rackPlayer.stageView .rackPads button{min-height:clamp(68px,15vh,180px)}
+#rackPlayer.stageView .rackHead{position:sticky;top:0;z-index:8;background:#1d2028;padding:10px;border-radius:6px}
+#rackPlayer .rackPanel{min-width:0}
+#rackPlayer :is(button,select,input,summary):focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+#rackPlayer[data-face=keys]{--accent:#ffdb8e;--aqua:#f7e3bb;--rim:#ae8748}
+#rackPlayer[data-face=bass]{--accent:#ff9473;--aqua:#c4e8ff;--rim:#a6b2bd}
+#rackPlayer[data-face=beats]{--accent:#ff896a;--aqua:#fff2de;--rim:#c04739}
+#rackPlayer[data-face=monotribe]{--rim:#c06933}
+#rackPlayer .rackPanel:is([data-model=keys],[data-model=bass]) .rackDials label{background:linear-gradient(160deg,#dce0df,#959da6);color:#14161c;--accent:#8e230a}
+#rackPlayer .rackPanel[data-model=keys] .rackDials label{background:linear-gradient(140deg,#ffe2a1,#bc9056)}
+#rackPlayer .rackPanel[data-model=bass] label[data-parameter^=pitch] i{background:radial-gradient(at 32% 22%,#ee7460,#991d0f)}
+#rackPlayer .rackPanel[data-model=beats] .rackPads button:not(.lit){background:#282628;color:#fff3dc;border-radius:3px;border-top:3px solid #fe5933}
+#rackPlayer .rackPanel[data-model=monotribe] .rackDials label:is([data-parameter=cutoff],[data-parameter=peak]){background:#dad4c3;color:#19191b;--accent:#aa2c06}
+#rackPlayer[data-face=fm]{--accent:#ff815c;--aqua:#8fddfa;--rim:#ba4d3d}
+#rackPlayer[data-face=fm] .rackPanel{background:repeating-linear-gradient(#ffffff04 0 1px,transparent 1px 3px),linear-gradient(135deg,#33383f,#191c21 58%,#24262b);border:1px solid #56585d;border-radius:6px;padding:clamp(9px,1.3vw,18px);box-shadow:inset 0 -5px 0 #0a0c0f}
+.fmPlate{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;border-block:1px solid #b0523b;margin-top:10px;padding:9px 0;font:600 12px var(--mono)}
+.fmPlate strong{font:italic 900 28px/1 system-ui,sans-serif;letter-spacing:-.08em;color:#fff5df}
+.fmPlate em{color:var(--accent)}
+.fmPlate>span:first-of-type{color:var(--aqua);letter-spacing:.06em;text-transform:uppercase}
+.fmDiagram{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:1 0 auto;max-width:100%}
+.fmDiagram span{border-radius:3px;background:#161a20;padding:4px 7px;color:var(--accent)}
+#rackPlayer[data-face=fm] .rackScreen{background-color:#180f11;border:1px solid #c8553d;background-image:radial-gradient(#ff6a4544 1px,transparent 1px);background-size:6px 6px}
+#rackPlayer[data-face=fm] .rackDials{grid-template-columns:repeat(7,minmax(0,1fr))}
+#rackPlayer[data-face=fm] .rackDials label{border-top:3px solid #e55536;border-bottom:1px solid #68696c;--accent:#ff805a}
+#rackPlayer[data-face=fm] .rackDials label[data-role="OUT"]{border-top-color:#83d6ed;--accent:#83d6ed}
+#rackPlayer[data-face=fm] .rackDials label:after{content:attr(data-role);height:14px;text-align:center;grid-column:1/-1;color:var(--accent);font:600 11px var(--mono)}
+#rackPlayer[data-face=fm] .rackDials label:first-child:after{content:'VELOCITY'}
+#rackPlayer[data-face=fm] .rackDials label:first-child>span:first-child{font-size:0}
+#rackPlayer[data-face=fm] .rackDials label:first-child>span:first-child:before{font-size:12px;content:'VEL'}
+#rackPlayer[data-face=fm] .rackDials i{height:42px;width:42px;margin:11px 0}
+#rackPlayer[data-face=fm] .rackDials label:first-child i{background:radial-gradient(at 30% 20%,#ff8d6b,#bd3718 70%)}
+#rackPlayer[data-face=fm] .rackDials label:first-child i:before{background:#241822}
+.fmEditor{margin:10px 0 4px;font:13px var(--mono)}
+.fmEditor summary{cursor:pointer;color:var(--aqua)}
+.fmEditor>div{display:grid;margin:7px 0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+.fmEditor fieldset{margin:0;min-width:0;border:1px solid #60636d;border-radius:4px}
+.fmEditor legend{color:var(--accent)}
+.fmEditor input{width:100%;min-width:0;margin:4px 0}
+#rackPlayer[data-face=fm] .rackPads{padding:6px;gap:2px;border:1px solid #53565a;border-radius:4px;background:#121519}
+#rackPlayer[data-face=fm] .rackPads button{border-radius:1px;border-top:3px solid #de5939;min-height:86px}
+#rackPlayer[data-face=fm] .rackPads button.lit{box-shadow:inset 0 5px 20px #ffce7d}
+@media(max-width:920px){
+ #rackPlayer[data-face=fm] .rackDials{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:550px){
+ #rackPlayer[data-face=fm] .rackDials{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #rackPlayer[data-face=fm] .rackDials label:first-child{grid-column:1/-1;grid-template-columns:42px 36px 1fr}
+ #rackPlayer[data-face=fm] .rackDials label:first-child input{grid-column:3}
+ #rackPlayer[data-face=fm] .rackDials label:first-child :is(i),#rackPlayer[data-face=fm] .rackDials label:first-child:after{display:none}
+ #rackPlayer[data-face=fm] .rackDials i{height:34px;width:34px}
+ #rackPlayer[data-face=fm] .rackPads button{min-height:58px}
+ #rackPlayer[data-face=fm] .rackDials label{padding:5px;grid-template-columns:minmax(0,1fr) auto}
+ #rackPlayer .rackDials label>span{overflow-wrap:anywhere}
+ .fmDiagram{flex-basis:100%}
+}
+
+#songLayers{margin:10px 0;color:#acbbca;max-height:210px;overflow:auto}
+#songLayers .layerRow{display:grid;grid-template-columns:minmax(112px,35%) 1fr;gap:10px;text-align:left;width:100%;align-items:center;background:#14191f;margin:5px 0;border:1px solid #414752;padding:7px 10px;color:#eff4ee;font:12px/1.4 var(--mono)}
+.layerLine{background:#282f39;border-radius:2px;overflow:hidden}
+.layerLine span{display:block;min-width:2px;height:16px;background:repeating-linear-gradient(90deg,#69cfb8 0 6px,#8ae5d4 6px 7px);border-radius:2px}

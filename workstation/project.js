@@ -5,6 +5,7 @@ if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='
   require('./solo_parts.js')
   require('./fm_capture.js')
   require('./rack_tape.js')
+  require('./rack_clips.js')
   require('./kick_capture.js')
   require('../keys/capture.js')
   require('../beats/capture.js')
@@ -255,6 +256,7 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const clips=!legacy&&p&&Object.hasOwn(p,'rackClips')
     const tape=!legacy&&p&&Object.hasOwn(p,'rackRecording')
     const kick=!legacy&&p&&Object.hasOwn(p,'kickSolo')
     const fm=!legacy&&p&&Object.hasOwn(p,'fmTakes')
@@ -269,7 +271,7 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
-      ...(tape?{rackRecording:null}:{}),...(kick?{kickSolo:null}:{}),
+      ...(clips?{rackClips:null}:{}),...(tape?{rackRecording:null}:{}),...(kick?{kickSolo:null}:{}),
       ...(fm?{fmTakes:null}:{}),...(bank?{soloBank:null}:{}),...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
@@ -285,6 +287,7 @@ globalThis.Score = (() => {
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
     try{
+      if(clips)RackClips.validate(p.rackClips)
       if(tape)RackTape.validate(p.rackRecording)
       if(kick)KickCapture.validate(p.kickSolo)
     }catch{check(false)}
