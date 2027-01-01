@@ -36,6 +36,7 @@ async function run(){
       assert.equal(report.replacement.trial,9)
       assert.ok(report.resumeMs.concat(report.movingMs).every(n=>Number.isFinite(n)&&n>=0))
     }
+    if(process.argv.includes('--observe'))return
     assert.equal(report.signals.length,32)
     report.signals.forEach(([type,frame],i)=>{
       assert.equal(type,i%2?'off':'on')

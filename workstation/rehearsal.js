@@ -68,9 +68,9 @@ globalThis.StudioRehearsal=(()=>{
       const when=lead/rate+s.at
       if(j&&plan.steps[j-1].scene!==s.scene)mix.voices.stop(when)
       const elapsed=t=>plan.time(j*24+t)-s.at
-      if(song.soloNative)SoloTransport.step(mix,song,s,when,elapsed,!j)
+      if(SoloParts.enabled(song))SoloTransport.step(mix,song,s,when,elapsed,!j)
       for(const [i,row] of song.scenes[s.scene].entries()){
-        if(song.soloNative&&SoloTransport.owns(song,i))continue
+        if(SoloParts.enabled(song)&&SoloTransport.owns(song,i))continue
         if(!Score.audible(song,i)||!song.mix[i].level)continue
         const n=Score.timeAt(song,i,s.position)
         if(n===null)continue

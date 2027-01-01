@@ -71,7 +71,7 @@ globalThis.StudioMix = class StudioMix {
   }
   editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false,onRead,onFirst}={}){
     const lane=p.scenes[scene][i]
-    if(p.soloNative&&SoloTransport.owns(p,i))return 'unchanged'
+    if(SoloParts.enabled(p)&&SoloTransport.owns(p,i))return 'unchanged'
     if(n>=lane.length)return 'outside'
     if(replace&&(origin==null||!add||i!==3&&i<12))blocked=true
     // A tie or slide depends on an adjacent voice whose envelope may have
@@ -266,12 +266,12 @@ globalThis.StudioMix = class StudioMix {
         const elapsed=t=>secondsAt(j*24+t)-base
         if(barScene!==undefined && barScene!==c.scene)graph.voices.stop(when)
         barScene=c.scene
-        if(p.soloNative){
+        if(SoloParts.enabled(p)){
           SoloTransport.step(graph,p,c,when,elapsed,j===0,group,j===steps.length-1)
           if(j%8===7)await (globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0)))
         }
         for(const [i,l] of p.scenes[c.scene].entries()){
-          if(p.soloNative&&SoloTransport.owns(p,i))continue
+          if(SoloParts.enabled(p)&&SoloTransport.owns(p,i))continue
           if((group!==-1&&Score.tracks[i].group!==group)||!Score.audible(p,i))continue
           const pos=Score.timeAt(p,i,c.position)
           if(pos===null)continue

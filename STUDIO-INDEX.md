@@ -8,12 +8,14 @@ This index preserves walkthroughs and measurements from earlier milestones. Vers
 
 | Topic | Start here |
 | --- | --- |
-| Performance | [Solo sound and movement](workstation/guide-2.45.md) · [Solo take comparison](workstation/guide-2.44.md) · [BEATS Solo](workstation/guide-2.43.md#play-a-kit) · [Keys capture](workstation/guide-2.43.md#capture-a-bar) · [VOLCA Keys Solo](workstation/guide-2.42.md) · [VOLCA Bass Solo](workstation/guide-2.41.md#volca-bass-solo) · [MONOTRIBE Solo](monotribe/solo.md) · [Whole shows](workstation/guide-2.40.md) · [A/B loops](workstation/rehearsal.md) · [MIDI](workstation/live.md) |
+| Performance | [Keys and BEATS together](workstation/guide-2.46.md) · [Solo sound and movement](workstation/guide-2.45.md) · [Solo take comparison](workstation/guide-2.44.md) · [BEATS Solo](workstation/guide-2.43.md#play-a-kit) · [Keys capture](workstation/guide-2.43.md#capture-a-bar) · [VOLCA Keys Solo](workstation/guide-2.42.md) · [VOLCA Bass Solo](workstation/guide-2.41.md#volca-bass-solo) · [MONOTRIBE Solo](monotribe/solo.md) · [Whole shows](workstation/guide-2.40.md) · [A/B loops](workstation/rehearsal.md) · [MIDI](workstation/live.md) |
 | Recording | [Audio recovery](workstation/audio-recovery.md) · [Rendering](workstation/rendering.md) · [MONOTRIBE](monotribe/live.md) |
 | Preservation | [Restore rehearsal](workstation/guide-2.38.md) · [Instrument evidence](INSTRUMENTS.md) |
-| Releases | [2.45 checks](workstation/results-2.45.md) · [2.44 checks](workstation/results-2.44.md) · [2.43 checks](workstation/results-2.43.md) · [2.42 checks](workstation/results-2.42.md) · [2.41 validation](workstation/results-2.41.md) · [2.40 validation](workstation/results-2.40.md) · [2.39](workstation/results-2.39.md) · [2.38](#studio-238) · [2.36](#try-studio-236) · [1.7](#try-studio-17) |
+| Releases | [2.46 checks](workstation/results-2.46.md) · [2.45 checks](workstation/results-2.45.md) · [2.44 checks](workstation/results-2.44.md) · [2.43 checks](workstation/results-2.43.md) · [2.42 checks](workstation/results-2.42.md) · [2.41 validation](workstation/results-2.41.md) · [2.40 validation](workstation/results-2.40.md) · [2.39](workstation/results-2.39.md) · [2.38](#studio-238) · [2.36](#try-studio-236) · [1.7](#try-studio-17) |
 
 ## Highlights by version
+
+**[Studio 2.46](workstation/guide-2.46.md)** · Combine two takes, edit a copy of each parameter curve and export both instruments together. [Measurements](workstation/results-2.46.md)
 
 **[Studio 2.45](workstation/guide-2.45.md)** · Choose Keys or BEATS Solo sound in the sequencer, inspect parameter movements and render a mix or separate stems.
 

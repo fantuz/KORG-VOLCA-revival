@@ -7,9 +7,10 @@ globalThis.SoloPlayback=(()=>{
   function controls(t){
     return t.controls||t.events?.filter(e=>e.id!==undefined)||[]
   }
-  function plan(p,rate,grid=false,freeze=false){
+  function plan(p,rate,grid=false,freeze=false,edited=false){
     const S=globalThis.Score,t=p.keysTake||p.beatsTake,keys=!!p.keysTake
     if(!t)throw Error('Open a Solo take first.')
+    const movement=edited?SoloParts.events(p,keys?'keys':'beats'):t.events||t.controls||[]
     const bars=t.bars||1,events=[],bar=rate*240/t.bpm,frames=Math.round(bars*bar)
     let id=0
     function note(at,end,pitch,velocity){
@@ -26,7 +27,7 @@ globalThis.SoloPlayback=(()=>{
       }
     }else if(keys){
       for(const e of t.notes)note(frame(e.at),frame(e.end),e.pitch/100,e.velocity)
-    }else for(const e of t.events){
+    }else for(const e of movement){
       if(e.id!==undefined){
         if(!freeze)events.push({frame:frame(e.at),control:e.id,value:e.value})
         continue
@@ -35,7 +36,7 @@ globalThis.SoloPlayback=(()=>{
         {muted:B.notes.map((_,i)=>!!(e.mask&(1<<i)))}
       events.push({frame:frame(e.at),...hit})
     }
-    if(!freeze&&(keys||grid))for(const e of controls(t))
+    if(!freeze&&(keys||grid))for(const e of movement)if(e.id!==undefined)
       events.push({frame:frame(e.at),control:e.id,value:e.value})
     events.sort((a,b)=>a.frame-b.frame)
     return {keys,bars,events,frames,rate,patch:keys?t.patch:t.kit}
@@ -83,12 +84,25 @@ globalThis.SoloPlayback=(()=>{
         constructor(options){
           super()
           const plan=options.processorOptions
-          this.player=new Player(plan,plan.keys?Keys:Beats)
+          this.loop=plan.loop
+          this.start=()=>new Player(plan,plan.keys?Keys:Beats)
+          this.player=this.start()
           this.port.onmessage=()=>{this.player=null}
         }
         process(_,outputs){
           if(!this.player)return false
-          if(this.player.render(outputs[0][0]))return true
+          const out=outputs[0][0]
+          if(this.loop){
+            let i=0
+            while(i<out.length){
+              const n=Math.min(out.length-i,this.player.plan.frames-this.player.frame)
+              this.player.render(out.subarray(i,i+n))
+              i+=n
+              if(this.player.frame>=this.player.plan.frames)this.player=this.start()
+            }
+            return true
+          }
+          if(this.player.render(out))return true
           this.port.postMessage('done')
           this.player=null
           return false

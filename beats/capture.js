@@ -99,7 +99,7 @@ globalThis.BeatsCapture=(()=>{
   }
   function source(p,scene,i){
     const t=p.beatsTake
-    if(!t||p.soloGrid||scene>=t.bars||i<12||i>21)return null
+    if(!t||p.soloGrid||p.soloPair?.beats.grid||scene>=t.bars||i<12||i>21)return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
     const {row,hits}=cache.get(t)[scene][i-12],part=p.scenes[scene][i]
     return part.length===16&&row.steps.every((s,n)=>['velocity','condition','depth','stutter'].every(

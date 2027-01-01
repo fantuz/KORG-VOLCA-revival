@@ -2,9 +2,13 @@
 ;(()=>{
   const dialog=$('soloReview'),status=$('soloStatus'),stop=$('soloStop')
   let node,bus,watched,epoch=0,registered=new WeakMap()
-  const take=()=>p.keysTake||p.beatsTake
-  $('takeOriginal').onclick=()=>download((p.keysTake?'Keys':'Beats')+'-Solo.take.json',take())
-  $('takePatch').onclick=()=>p.keysTake?download('Keys-Solo.voice.json',KeysVoice.patchFile(p.keysTake.patch)):
+  const R=SoloParts
+  let selected=R.kind(p)
+  const current=()=>p.soloPair?selected:R.kind(p)
+  globalThis.StudioSolo={get selected(){return current()}}
+  const take=()=>R.take(p,current())
+  $('takeOriginal').onclick=()=>download((current()==='keys'?'Keys':'Beats')+'-Solo.take.json',take())
+  $('takePatch').onclick=()=>current()==='keys'?download('Keys-Solo.voice.json',KeysVoice.patchFile(p.keysTake.patch)):
     download('Volca-Beats.kit.json',{format:'volca-beats-kit/1',kit:p.beatsTake.kit})
   function interrupted(){if(watched&&watched.state!=='running')cancel()}
   function cancel(){
@@ -12,11 +16,12 @@
     watched?.removeEventListener('statechange',interrupted);watched=null
     if(node){node.port.postMessage('stop');node.port.close();node.disconnect();node=null}
     bus?.disconnect();bus=null;stop.disabled=true
-    for(const id of ['soloSource','soloGrid'])$(id).setAttribute('aria-pressed','false')
+    for(const id of ['soloSource','soloGrid','soloEdited','soloFrozen'])$(id).setAttribute('aria-pressed','false')
     status.textContent='Stopped. No MIDI sent.'
   }
   const busy=()=>playing||recorder?.active||recordPending
-  async function audition(grid){
+  async function audition(id){
+    const grid=id==='soloGrid',key=selected,source=R.select(p,key)
     cancel()
     if(busy()){status.textContent='Stop playback and recording first.';return}
     const ticket=epoch,project=p
@@ -36,75 +41,187 @@
       if(epoch!==ticket)return
       if(!dialog.open||project!==p||ctx!==owner||owner.state!=='running'||busy())return cancel()
       watched=owner;watched.addEventListener('statechange',interrupted)
-      const plan=SoloPlayback.plan(p,owner.sampleRate,grid,grid&&p.soloStatic)
+      const plan=SoloPlayback.plan(source,owner.sampleRate,grid,id==='soloFrozen'||grid&&source.soloStatic,id==='soloEdited'||grid)
+      plan.loop=$('soloLoop').checked
       node=new AudioWorkletNode(owner,'solo-audition',{numberOfInputs:0,numberOfOutputs:1,
         outputChannelCount:[1],processorOptions:plan})
       node.port.onmessage=()=>{if(epoch===ticket){cancel();status.textContent='Finished. No MIDI sent.'}}
       node.onprocessorerror=()=>{if(epoch===ticket){cancel();status.textContent='Playback interrupted.'}}
       bus=owner.createGain();bus.gain.value=p.master/100
       node.connect(bus).connect(monitorBus)
-      $(grid?'soloGrid':'soloSource').setAttribute('aria-pressed','true')
-      status.textContent=(grid?'Grid':'Original')+' · Playing the Solo '+(p.keysTake?'patch':'kit')+' locally.'
+      $(id).setAttribute('aria-pressed','true')
+      status.textContent=$(id).textContent.slice(2)+' · Playing the Solo '+(key==='keys'?'patch':'kit')+' locally.'
     }catch(e){if(epoch===ticket){cancel();status.textContent=e.message}}
   }
   function route(){
-    $('soloSound').value=p.soloNative?'native':'studio'
-    $('soloMotion').checked=!p.soloStatic
-    $('soloRouteNote').textContent=p.soloNative?
+    const r=R.route(p,selected)
+    $('soloSound').value=r.native?'native':'studio'
+    $('soloMotion').checked=!r.frozen
+    $('soloRouteNote').textContent=r.native?
       'Solo engine active in Play, WAV and stems. Mixer levels, pan and sends still apply.':
-      'Studio voices active. Select Solo sound to play the saved patch or kit in the song.'
+      'Studio voices active. Choose Solo sound to hear the patch, kit and automation in the song.'
+    $('soloUndo').disabled=!undo.length
+    $('soloRedo').disabled=!redo.length
+    $('soloApply').textContent=r.grid?'Restore detailed playback':'Use grid in Studio'
   }
-  function trace(){
-    const t=take(),id=$('soloParameter').value
-    const rows=SoloPlayback.controls(t).filter(e=>e.id===id)
-    const initial=(t.patch||t.kit)[id],choices=p.keysTake&&KeysVoice.menus[id]
+  const param=()=>$('soloParameter').value
+  const rows=()=>R.lane(p,selected,param())
+  const menu=()=>selected==='keys'&&KeysVoice.menus[param()]
+  const initial=()=>(take().patch||take().kit)[param()]
+  const canvas=$('soloTrace')
+  let point=0,drag,pending,importId=0
+  function plot(data=rows()){
+    const id=param(),choices=menu(),limit=R.length(take())
     const norm=v=>choices?choices.indexOf(v)/(choices.length-1):v/100
-    const canvas=$('soloTrace'),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height
-    const limit=Math.round((t.bars||1)*240000000/t.bpm)
+    const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+    const x=at=>10+at*(w-20)/limit,y=v=>h-12-(h-24)*norm(v)
     g.clearRect(0,0,w,h)
-    g.fillStyle='#394351'
-    for(let i=1;i<t.bars;i++)g.fillRect(i*w/t.bars,0,2,h)
-    const y=v=>h-10-(h-20)*norm(v)
-    let value=initial
-    g.beginPath();g.moveTo(0,y(value))
-    for(const row of rows){
-      const x=row.at*w/limit
-      g.lineTo(x,y(value));value=row.value;g.lineTo(x,y(value))
+    g.fillStyle='#35404c'
+    for(let i=1;i<(take().bars||1)*4;i++){
+      g.fillStyle=i%4?'#1d2933':'#435361'
+      g.fillRect(x(i*limit/((take().bars||1)*4)),0,2,h)
     }
-    g.lineTo(w,y(value));g.lineWidth=4;g.strokeStyle=p.soloStatic?'#ffb680':'#78d6c2';g.stroke()
-    const info=rows.length+(rows.length===1?' change':' changes')+' · Start '+initial+' · End '+value+
-      (p.soloStatic?' · Frozen at opening value':' · Recorded movement')
+    for(let i=1;i<=3;i++)g.fillRect(0,12+(h-24)*i/4,w,1)
+    const edited=p.soloCurves?.[selected]?.[id],frozen=R.route(p,selected).frozen
+    function line(list,color,dash){
+      let value=initial()
+      g.beginPath();g.moveTo(0,y(value));g.setLineDash(dash)
+      for(const row of list){
+        g.lineTo(x(row.at),y(value));value=row.value;g.lineTo(x(row.at),y(value))
+      }
+      g.lineTo(w,y(value));g.lineWidth=3;g.strokeStyle=color;g.stroke()
+    }
+    if(edited)line(R.points(take()).filter(e=>e.id===id),'#b4baca',[7,6])
+    line(data,frozen?'#ffb680':'#78d6c2',[])
+    data.forEach((row,i)=>{
+      g.beginPath();g.arc(x(row.at),y(row.value),i===point?9:5,0,2*Math.PI)
+      g.fillStyle=i===point?'#fff':'#78d6c2';g.fill()
+    })
+    const info=data.length+(data.length===1?' change':' changes')+' · Start '+initial()+' · End '+(data.at(-1)?.value??initial())+
+      (frozen?' · Frozen':edited?' · Edited, original dashed':' · Recorded')+' · Drag a point or use the fields.'
     canvas.setAttribute('aria-label',id+' · '+info)
     $('soloTraceInfo').textContent=info
   }
-  function automation(t){
-    const rows=SoloPlayback.controls(t),list=$('soloParameter')
-    $('soloAutomation').hidden=!rows.length
+  function fields(row){
+    const choices=menu()
+    $('soloAt').max=(R.length(take())-1)/1000
+    $('soloAt').value=(row?.at??0)/1000
+    $('soloChoice').hidden=!choices;$('soloValue').hidden=!!choices
+    if(choices){
+      const list=$('soloChoice')
+      list.replaceChildren(...choices.map((value,i)=>new Option(String(value),i)))
+      list.value=choices.indexOf(row?.value??initial())
+    }else $('soloValue').value=row?.value??initial()
+  }
+  function trace(){
+    drag=null
+    const data=rows(),list=$('soloPoint')
+    point=Math.max(0,Math.min(point,data.length-1))
+    list.replaceChildren(...data.map((_,i)=>new Option(i+1,i)))
+    list.value=point
+    list.disabled=$('soloUpdate').disabled=$('soloDelete').disabled=!data.length
+    $('soloRestore').disabled=!p.soloCurves?.[selected]?.[param()]
+    fields(data[point]);plot(data)
+  }
+  function automation(t,keep){
+    const list=$('soloParameter'),before=keep?list.value:null
+    const ids=new Set([...R.points(t).map(e=>e.id),...Object.keys(p.soloCurves?.[selected]??{}),
+      ...Object.keys(t.patch||t.kit).filter(id=>!['octave','ribbon'].includes(id))])
     list.replaceChildren()
-    if(!rows.length)return
-    for(const id of new Set(rows.map(e=>e.id))){
-      const label=p.keysTake?KeysVoice.labels[id]:id.startsWith('level')?BeatsVoice.names[+id.slice(5)]+' level':null
+    for(const id of ids){
+      const label=selected==='keys'?KeysVoice.labels[id]:id.startsWith('level')?BeatsVoice.names[+id.slice(5)]+' level':null
       list.add(new Option(label||id[0].toUpperCase()+id.slice(1),id))
     }
+    if(before&&ids.has(before))list.value=before
+    $('soloAutomation').hidden=false
     trace()
   }
-  $('soloParameter').onchange=trace
+  function commit(data,active=null){
+    cancel();dismiss()
+    if(busy())return
+    const next=S.snapshot(p)
+    R.setLane(next,selected,param(),data)
+    try{S.validate(next)}catch{status.textContent='Invalid point or more than 2,048 control changes. Original kept.';trace();return}
+    if(active)point=[...data].sort((a,b)=>a.at-b.at).indexOf(active)
+    change(()=>{if(next.soloCurves)p.soloCurves=next.soloCurves;else delete p.soloCurves})
+    trace();route()
+    status.textContent=data?'Edited the project copy. Original take retained.':'Original curve restored.'
+  }
+  function readPoint(){
+    const at=Math.round($('soloAt').valueAsNumber*1000),choices=menu()
+    const value=choices?choices[+$('soloChoice').value]:$('soloValue').valueAsNumber
+    if(!Number.isSafeInteger(at)||at<0||at>=R.length(take())||(!choices&&(!Number.isInteger(value)||value<0||value>100))){
+      status.textContent='Enter a time inside the take and a valid value from 0 to 100.';return
+    }
+    return {at,value}
+  }
+  $('soloParameter').onchange=()=>{point=0;trace()}
+  $('soloPoint').onchange=()=>{point=+$('soloPoint').value;fields(rows()[point]);plot()}
+  $('soloUpdate').onclick=()=>{
+    const data=rows().slice(),next=readPoint()
+    if(next&&data[point]){data[point]=next;commit(data,next)}
+  }
+  $('soloInsert').onclick=()=>{
+    const data=rows().slice(),next=readPoint()
+    if(!next)return
+    if(data.some(e=>e.at===next.at)){
+      const later=data.find(e=>e.at>next.at)?.at??R.length(take())
+      if(later-next.at<=1){status.textContent='Choose another time for the new point.';return}
+      next.at=Math.floor((next.at+later)/2)
+    }
+    data.push(next);commit(data,next)
+  }
+  $('soloDelete').onclick=()=>{const list=rows().slice();list.splice(point,1);commit(list)}
+  $('soloRestore').onclick=()=>commit(null)
+  function cursor(e){
+    const r=canvas.getBoundingClientRect(),limit=R.length(take()),choices=menu()
+    const at=Math.round(((e.clientX-r.left)/r.width*1100-10)*limit/1080)
+    const ratio=Math.min(1,Math.max(0,(178-(e.clientY-r.top)/r.height*190)/166))
+    return {at:Math.max(0,Math.min(limit-1,at)),value:choices?choices[Math.round(ratio*(choices.length-1))]:Math.round(ratio*100)}
+  }
+  canvas.onpointerdown=e=>{
+    if(e.button||drag)return
+    const data=rows(),pos=cursor(e)
+    if(!data.length){fields(pos);return}
+    let nearest=0
+    for(let i=1;i<data.length;i++)if(Math.abs(data[i].at-pos.at)<Math.abs(data[nearest].at-pos.at))nearest=i
+    point=nearest;trace()
+    canvas.setPointerCapture(e.pointerId)
+    drag={id:e.pointerId,data:data.slice(),x:e.clientX,y:e.clientY}
+  }
+  canvas.onpointermove=e=>{
+    if(drag?.id!==e.pointerId||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<2)return
+    const pos=cursor(e)
+    pos.at=Math.max(drag.data[point-1]?.at??0,Math.min(pos.at,drag.data[point+1]?.at??Infinity))
+    drag.data[point]=pos;drag.moved=true
+    fields(pos);plot(drag.data)
+  }
+  canvas.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return
+    const old=drag;drag=null
+    if(old.moved)commit(old.data,old.data[point])
+  }
+  canvas.onlostpointercapture=()=>{if(drag)trace()}
   function setting(key,enabled){
-    cancel()
-    if(!busy())change(()=>{if(enabled)p[key]=true;else delete p[key]})
-    route()
-    if(!$('soloAutomation').hidden)trace()
+    cancel();dismiss()
+    if(!busy())change(()=>R.setting(p,selected,key,enabled))
+    route();plot()
     status.textContent='Saved in the project. Undo restores the previous setting.'
   }
-  $('soloSound').onchange=()=>setting('soloNative',$('soloSound').value==='native')
-  $('soloMotion').onchange=()=>setting('soloStatic',!$('soloMotion').checked)
-  $('compareTake').onclick=()=>{
-    if(busy()){message('Stop playback and recording before comparing.');return}
-    const t=take(),bars=t.bars||1,keys=!!p.keysTake
-    route();automation(t)
+  $('soloSound').onchange=()=>setting('native',$('soloSound').value==='native')
+  $('soloMotion').onchange=()=>setting('frozen',!$('soloMotion').checked)
+  function refresh(keep=false){
+    if(!R.take(p,selected))selected=R.kind(p)
+    if(!take()){dialog.close();return}
+    const t=take(),bars=t.bars||1,keys=selected==='keys',song=R.select(p,selected)
+    $('soloKeys').hidden=!p.keysTake;$('soloBeats').hidden=!p.beatsTake
+    $('soloKeys').setAttribute('aria-pressed',keys);$('soloBeats').setAttribute('aria-pressed',!keys)
+    $('soloAdd').textContent=p.soloPair?'Replace take…':'Add take…'
+    if(!keep)point=0
+    route();automation(t,keep)
     $('soloHeading').textContent=(keys?'Keys':'BEATS')+' · '+bars+(bars===1?' bar':' bars')+' · '+t.bpm+' BPM'
-    $('soloSummary').textContent='Attacks per bar · Original above, editable grid below. Preview at capture tempo without mixer effects.'
-    const counts=$('soloCounts'),plans=[false,true].map(grid=>SoloPlayback.plan(p,48000,grid))
+    $('soloSummary').textContent='Attacks per bar · Original above, grid below. Isolated preview at capture tempo.'
+    const counts=$('soloCounts'),plans=[false,true].map(grid=>SoloPlayback.plan(song,48000,grid))
     counts.replaceChildren()
     for(let bar=0;bar<bars;bar++){
       const item=add(counts,'div')
@@ -114,25 +231,70 @@
         add(item,'span',null,n)
       }
     }
-    $('soloLimits').textContent=(keys?'Grid can shorten chords, merge repeats and restart sustained notes. Solo sound keeps unedited holds across consecutive captured scenes.':
-      'Grid keeps the first audible strike per cell and drops mute cuts. Original counts muted strikes and keeps the full kit performance.')+
-      ' Edits switch that row to grid timing. Original always includes recorded movements. Continuous pitch gestures are omitted.'
-    $('soloApply').textContent=p.soloGrid?'Restore detailed playback':'Use grid in Studio'
-    status.textContent='Studio timing · '+SoloPlayback.mode(p)+'. Previewing leaves your project unchanged.'
-    dialog.showModal()
+    $('soloLimits').textContent=(keys?'Grid can shorten chords, merge repeats and restart held notes.':'Grid can merge flams and omit mute cuts.')+
+      ' Edited rows use grid timing. Original and Edited use the captured notes. Frozen holds the opening settings.'
+    status.textContent='Studio timing · '+SoloPlayback.mode(song)+'. Previewing leaves your project unchanged.'
   }
-  $('soloSource').onclick=()=>audition(false)
-  $('soloGrid').onclick=()=>audition(true)
-  $('soloApply').onclick=()=>{
-    cancel()
+  function dismiss(){
+    pending=null;importId++;$('soloImport').hidden=true
+  }
+  $('compareTake').onclick=()=>{
+    if(busy()){message('Stop playback and recording before comparing.');return}
+    dismiss();refresh();dialog.showModal()
+  }
+  for(const k of R.kinds)$(k==='keys'?'soloKeys':'soloBeats').onclick=()=>{
+    cancel();dismiss();selected=k;refresh();render()
+  }
+  $('soloAdd').onclick=()=>{cancel();dismiss();$('soloFile').click()}
+  $('soloFile').onchange=async e=>{
+    const file=e.target.files[0],owner=p,ticket=++importId
+    e.target.value=''
+    if(!file)return
+    try{
+      if(file.size>4194304)throw Error()
+      const input=JSON.parse(await file.text())
+      if(ticket!==importId||p!==owner||!dialog.open||busy())return
+      const {k,count,bars,replacing}=R.merge(p,input)
+      pending={input,owner}
+      const name=k==='keys'?'Keys':'BEATS'
+      $('soloImport').hidden=false
+      $('soloImportName').textContent=(replacing?'Replace ':'Add ')+name+' · '+bars+' bar(s) at '+input.bpm+' BPM'
+      $('soloImportSummary').textContent='Replace '+(k==='keys'?'the Keys row':'the ten BEATS rows')+
+        ' in '+S.letters.slice(0,count).split('').join(', ')+', including grid edits and locks.'+
+        (replacing?' This replaces the previous '+name+' take and its curve edits.':'')+
+        ' Song tempo, mixer and other instruments stay unchanged. Undo is available.'
+      $('soloBoth').checked=!replacing
+      $('soloExtend').checked=!p.chaining||p.chain===S.letters.slice(0,p.chain.length)
+      $('soloCommit').textContent=(replacing?'Replace ':'Add ')+name
+      status.textContent='Review the changes before importing.'
+    }catch{if(ticket===importId)status.textContent='Choose a valid Keys or BEATS Solo take. Project unchanged.'}
+  }
+  $('soloCancel').onclick=()=>{dismiss();status.textContent='Import cancelled. Project unchanged.'}
+  $('soloCommit').onclick=()=>{
+    if(!pending||busy()||pending.owner!==p){dismiss();return}
+    try{
+      const {project:next,k}=R.merge(p,pending.input,{native:$('soloBoth').checked,extend:$('soloExtend').checked})
+      cancel();dismiss();halt(true);globalThis.StudioRehearsal?.reset()
+      selected=k;change(()=>{p=next})
+      refresh()
+      status.textContent='Imported '+(k==='keys'?'Keys':'BEATS')+'. Arrangement '+(p.chaining?p.chain:S.letters[p.scene])+'. Undo to revert.'
+    }catch{status.textContent='Cannot apply this arrangement. Check the song length and timing map.'}
+  }
+  for(const [id,src,dst] of [['soloUndo',undo,redo],['soloRedo',redo,undo]])$(id).onclick=()=>{
     if(busy())return
-    change(()=>{if(p.soloGrid)delete p.soloGrid;else p.soloGrid=true})
+    cancel();dismiss();historyMove(src,dst);refresh(true);render()
+  }
+  for(const id of ['soloSource','soloGrid','soloEdited','soloFrozen'])$(id).onclick=()=>audition(id)
+  $('soloLoop').onchange=cancel
+  $('soloApply').onclick=()=>{
+    if(busy())return
+    setting('grid',!R.route(p,selected).grid)
     dialog.close()
-    message('Playback · '+SoloPlayback.mode(p)+'. Edited rows use the grid. Original take retained. Undo to revert.')
+    message('Playback · '+SoloPlayback.mode(R.select(p,selected))+'. Original take retained. Undo to revert.')
   }
   stop.onclick=cancel
   $('soloClose').onclick=()=>dialog.close()
-  dialog.addEventListener('close',cancel)
+  dialog.addEventListener('close',()=>{cancel();dismiss()})
   window.addEventListener('pagehide',cancel)
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)cancel()})
   document.addEventListener('freeze',cancel)

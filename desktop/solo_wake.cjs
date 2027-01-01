@@ -3,7 +3,14 @@
 'use strict'
 function tapSource(){
   class Tap extends AudioWorkletProcessor{
+    constructor(){
+      super()
+      this.pending=[]
+      this.port.onmessage=e=>this.pending.push(e.data)
+    }
     process(inputs,outputs){
+      if(this.pending.length)for(const ticket of this.pending.splice(0))
+        this.port.postMessage(['beat',ticket,currentFrame])
       const block=inputs[0][0]
       if(block)for(let i=0;i<block.length;i++){
         if(Math.abs(block[i])>.0001){
@@ -25,6 +32,13 @@ function setup(){
     async open(){this.connection='open'},async close(){this.connection='closed'}})
   const access=Object.assign(new EventTarget(),{inputs:new Map([['in',input]])})
   Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>access})
+  window.moduleLoads=[]
+  const add=Worklet.prototype.addModule
+  Worklet.prototype.addModule=async function(...args){
+    const start=performance.now()
+    try{return await add.apply(this,args)}
+    finally{moduleLoads.push(+(performance.now()-start).toFixed(3))}
+  }
   const resume=AudioContext.prototype.resume
   AudioContext.prototype.resume=async function(...args){
     await resume.apply(this,args)
@@ -55,7 +69,12 @@ function setup(){
     output.connect(tap)
     connect.call(tap,ctx.destination)
     window.signals=[]
-    tap.port.onmessage=e=>signals.push(e.data)
+    window.heartbeats=[]
+    window.heartbeat=id=>tap.port.postMessage(id)
+    tap.port.onmessage=({data})=>{
+      if(data[0]==='beat')heartbeats.push([data[1],data[2],performance.now()])
+      else signals.push(data)
+    }
   }
   window.cc=(id,v)=>input.dispatchEvent(Object.assign(new Event('midimessage'),{data:[176,id,v]}))
   window.sendProbe=velocity=>{
@@ -74,6 +93,7 @@ async function runWake(wake){
       await sleep(5)
     }
   }
+  const observations=[]
   let replacement=null
   for(let k=0;k<16;k++){
     if(wake){
@@ -100,16 +120,28 @@ async function runWake(wake){
       }
       for(let i=0;i<48;i++)cc(11,78+i)
     }
-    const onStamp=performance.now(),on=sendProbe(96)
+    const count=signals.length,onStamp=performance.now(),on=sendProbe(96)
+    if(wake)heartbeat(2*k)
     if(wake)cc(64,127)
     await sleep(75)
     const offStamp=performance.now(),off=sendProbe(0)
     inputStamps.push([onStamp,offStamp])
-    if(wake)cc(64,0)
+    if(wake){cc(64,0);heartbeat(2*k+1)}
     inputs.push([on,off])
     await sleep(155)
+    const first=signals.length-count
+    // Preserve the first window. A delayed delivery can be distinguished
+    // from a persistent miss without silently rerunning the gesture.
+    if(wake&&(first!==2||k===15)){
+      const until=performance.now()+650
+      while(performance.now()<until&&(signals.length<count+2||!heartbeats.some(h=>h[0]===2*k+1)))
+        await sleep(10)
+      if(k===15)await sleep(80)
+    }
+    observations.push({trial:k+1,first,final:signals.length-count,sameFrame:on===off})
   }
-  return {rate:ctx.sampleRate,inputs,signals,wakeMs,resumeMs,movingMs,inputStamps,replacement}
+  return {rate:ctx.sampleRate,inputs,signals,wakeMs,resumeMs,movingMs,inputStamps,replacement,
+    observations,heartbeats,moduleLoads}
 }
 async function desktop(){
   const waitFor=async ready=>{

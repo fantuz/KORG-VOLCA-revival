@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.45</title>
+<title>Volca Revival Studio 2.46</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -525,6 +525,37 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #soloTrace{width:100%;height:68px;background:#11161c;border-radius:4px;margin-top:10px;display:block}
 #soloMotion{accent-color:#78d6c2}
 #soloLimits{border-left:3px solid #ffb680;padding-left:12px}
+
+#soloReview{width:680px;max-width:calc(100% - 20px);padding:20px 23px}
+#soloReview .actions{gap:7px}
+#soloReview button{padding:7px 11px}
+#soloInstruments{display:flex;gap:6px}
+#soloInstruments button[aria-pressed=true]{background:#78d6c2;color:#102635;outline:0}
+#soloAdd{margin-right:auto}
+#soloImport{background:#171f26;border-left:3px solid #ffb680;padding:12px 14px;margin-top:12px}
+#soloImport p{margin:6px 0;font-size:13px}
+#soloImport label{display:flex;margin-bottom:8px}
+#soloReview #soloTrace{height:108px;touch-action:none;cursor:crosshair}
+#soloAutomation #soloPoints{justify-content:flex-start;margin:8px 0;gap:10px;font-size:12px}
+#soloPoints input{width:72px;padding:6px}
+#soloPoints #soloAt{width:103px}
+#soloPoint{max-width:76px}
+#soloAutomation .soloTools{justify-content:flex-start}
+#soloRestore{margin-left:auto}
+#soloReview small{font-size:12px}
+#soloReview #soloSummary,#soloReview #soloStatus,#soloReview #soloLimits{margin:10px 0;font-size:13px;line-height:1.45}
+#soloCounts{margin:6px 0 12px}
+#soloReview .soloRoute,#soloAutomation{margin-top:10px}
+@media(max-width:570px){
+  #soloReview{padding:12px}
+  #soloReview #soloTrace{height:128px}
+  #soloReview button{font-size:12px;padding:6px 8px}
+  #soloReview label{font-size:12px}
+}
+.cyclePasses{margin:12px 0;padding:8px;border-left:2px solid #78d6c2}
+.cyclePasses fieldset{margin:8px 0;min-width:0;border:1px solid #485565;border-radius:6px}
+.cyclePasses label{display:inline-flex;gap:4px;flex-wrap:wrap;margin:4px}
+.cyclePasses input{max-width:9em}
 </style>
 <style>
 .deck{overflow:hidden;background:#22252b}
@@ -1457,7 +1488,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.45</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.46</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -2150,6 +2181,21 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 <dialog id="destination"><h2>Copy scene to…</h2><p>Replaces the destination. Undo is available.</p><div class="actions" id="targets"></div><button id="cancel">Cancel</button></dialog>
 <dialog id="soloReview" aria-labelledby="soloHeading">
   <div class="actions"><strong id="soloHeading">Compare take</strong><button id="soloClose">Close</button></div>
+  <div class="actions soloTakes">
+    <div id="soloInstruments" role="group" aria-label="Select the take to edit">
+      <button id="soloKeys">Keys</button><button id="soloBeats">BEATS</button>
+    </div>
+    <button id="soloAdd">Add take…</button>
+    <input type="file" hidden id="soloFile" accept=".json,application/json">
+    <button id="soloUndo">Undo</button><button id="soloRedo">Redo</button>
+  </div>
+  <div id="soloImport" hidden>
+    <strong id="soloImportName"></strong>
+    <p id="soloImportSummary"></p>
+    <label><input type="checkbox" id="soloBoth" checked> Use Solo sound for both instruments</label>
+    <label><input type="checkbox" id="soloExtend"> Append missing scenes to the arrangement</label>
+    <div class="actions"><button id="soloCommit" class="light">Add take</button><button id="soloCancel">Cancel</button></div>
+  </div>
   <div class="soloRoute">
     <label>Sequencer &amp; export
       <select id="soloSound"><option value="studio">Studio sound</option><option value="native">Solo sound</option></select>
@@ -2161,14 +2207,27 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
       <label>Automation <select id="soloParameter"></select></label>
       <label><input type="checkbox" id="soloMotion"> Play movements</label>
     </div>
-    <canvas id="soloTrace" width="1000" height="136" role="img"></canvas>
+    <canvas id="soloTrace" width="1100" height="190" role="img"></canvas>
+    <div id="soloPoints" class="actions">
+      <label>Point <select id="soloPoint"></select></label>
+      <label>Time (ms) <input id="soloAt" type="number" min="0" step="0.001"></label>
+      <label>Value <input id="soloValue" type="number" min="0" max="100" step="1"><select id="soloChoice" hidden></select></label>
+      <button id="soloUpdate">Apply</button>
+    </div>
+    <div class="actions soloTools">
+      <button id="soloInsert">Add point</button><button id="soloDelete">Delete point</button>
+      <button id="soloRestore">Reset curve</button>
+    </div>
     <small id="soloTraceInfo"></small>
   </section>
   <p id="soloSummary"></p>
   <div id="soloCounts" aria-label="Source and grid attacks per bar"></div>
   <div class="actions">
     <button class="light" id="soloSource">▶ Original</button>
+    <button id="soloEdited">▶ Edited</button>
+    <button id="soloFrozen">▶ Frozen</button>
     <button id="soloGrid">▶ Grid</button>
+    <label><input id="soloLoop" type="checkbox"> Loop</label>
     <button id="soloStop" disabled>Stop</button>
   </div>
   <p id="soloStatus" role="status"></p>
@@ -4725,9 +4784,29 @@ globalThis.KeysVoice=(()=>{
         constructor(opts){
           super()
           this.engine=new Compare(sampleRate,opts.processorOptions)
-          this.port.onmessage=e=>this.engine.command(e.data)
+          this.port.onmessage=({data})=>{
+            if(data.checkClock!==undefined){
+              this.check=data.checkClock;this.wait=2
+              return
+            }
+            // A sleeping audio thread can deliver a complete gesture before
+            // its next render. Give the attack one block before releasing it.
+            // Panic and a subsequent chord always supersede this short hold.
+            if(data.panic||data.notes){
+              this.pendingOff=false
+              this.unheard=!data.panic&&(this.unheard||data.trigger||!this.engine.live.gate)
+            }
+            if(data.off&&this.unheard){this.pendingOff=true;return}
+            this.engine.command(data)
+          }
         }
-        process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
+        process(inputs,outputs){
+          this.engine.render(outputs[0][0])
+          this.unheard=false
+          if(this.pendingOff){this.engine.command({off:true});this.pendingOff=false}
+          if(this.wait&&!--this.wait)this.port.postMessage({rendered:this.check,frame:currentFrame})
+          return true
+        }
       }
       registerProcessor('keys-voice',Keys)`
   }
@@ -4900,7 +4979,7 @@ globalThis.KeysCapture=(()=>{
   }
   function source(p,scene=0){
     const t=p.keysTake
-    if(!t||p.soloGrid||scene>=(t.bars||1))return null
+    if(!t||p.soloGrid||p.soloPair?.keys.grid||scene>=(t.bars||1))return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
     const {row,hits}=cache.get(t)[scene],part=p.scenes[scene][3]
     return part.length===16&&row.steps.every((s,i)=>s.note===part.steps[i].note&&s.gate===part.steps[i].gate&&
@@ -5159,7 +5238,7 @@ globalThis.BeatsCapture=(()=>{
   }
   function source(p,scene,i){
     const t=p.beatsTake
-    if(!t||p.soloGrid||scene>=t.bars||i<12||i>21)return null
+    if(!t||p.soloGrid||p.soloPair?.beats.grid||scene>=t.bars||i<12||i>21)return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
     const {row,hits}=cache.get(t)[scene][i-12],part=p.scenes[scene][i]
     return part.length===16&&row.steps.every((s,n)=>['velocity','condition','depth','stutter'].every(
@@ -5177,10 +5256,131 @@ globalThis.BeatsCapture=(()=>{
 if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsCapture
 </script>
 <script>
+// Source files stay intact. Routes and replacement control lanes belong to the song.
+'use strict'
+globalThis.SoloParts=(()=>{
+  const kinds=['keys','beats']
+  const kind=p=>p.keysTake?'keys':'beats'
+  const take=(p,k=kind(p))=>p[k+'Take']
+  const length=t=>Math.round((t.bars||1)*240000000/t.bpm)
+  const enabled=p=>!!(p.soloNative||p.soloPair?.keys.native||p.soloPair?.beats.native)
+  function route(p,k){
+    return p.soloPair?.[k]??{native:!!p.soloNative,grid:!!p.soloGrid,frozen:!!p.soloStatic}
+  }
+  function setting(p,k,name,value){
+    if(p.soloPair)p.soloPair[k][name]=value
+    else{
+      const key={native:'soloNative',grid:'soloGrid',frozen:'soloStatic'}[name]
+      if(value)p[key]=true
+      else delete p[key]
+    }
+  }
+  function select(p,k){
+    if(!p.soloPair)return p
+    const {keysTake,beatsTake,soloPair,...rest}=p,r=soloPair[k]
+    return {...rest,[k+'Take']:take(p,k),soloNative:r.native,soloGrid:r.grid,soloStatic:r.frozen}
+  }
+  const points=t=>t.controls||t.events?.filter(e=>e.id!==undefined)||[]
+  function lane(p,k,id){
+    return p.soloCurves?.[k]?.[id]??points(take(p,k)).filter(e=>e.id===id).map(({at,value})=>({at,value}))
+  }
+  // Preserve unchanged events in capture order, including simultaneous mutes.
+  // Prefer the original slot at an existing time. Added points precede new
+  // attacks at the same time so that their settings apply to that attack.
+  function events(p,k){
+    const t=take(p,k),base=t.events||t.controls||[],curves=p.soloCurves?.[k]
+    if(!curves)return base
+    const added=[],remaining=[],positions=new Map()
+    for(const [id,rows] of Object.entries(curves)){
+      for(const e of rows){
+        const key=id+'-'+e.at
+        if(!positions.has(key))positions.set(key,[])
+        const item={at:e.at,value:e.value,id}
+        positions.get(key).push(item);added.push(item)
+      }
+    }
+    const claimed=new Set()
+    for(const e of base){
+      if(!e.id||!Object.hasOwn(curves,e.id)){remaining.push(e);continue}
+      const same=positions.get(e.id+'-'+e.at)?.shift()
+      if(same){claimed.add(same);remaining.push(same)}
+    }
+    return added.filter(x=>!claimed.has(x)).concat(remaining).sort((a,b)=>a.at-b.at)
+  }
+  function setLane(p,k,id,rows){
+    // Copy on write. The sequencer caches the event index by curve identity.
+    const part={...p.soloCurves?.[k]},next={...p.soloCurves}
+    if(rows===null)delete part[id]
+    else part[id]=rows.map(r=>({...r})).sort((a,b)=>a.at-b.at)
+    if(Object.keys(part).length)next[k]=part
+    else delete next[k]
+    if(Object.keys(next).length)p.soloCurves=next
+    else delete p.soloCurves
+  }
+  const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
+  function validate(p,check){
+    if(Object.hasOwn(p,'soloPair')){
+      check(p.keysTake&&p.beatsTake&&object(p.soloPair)&&Object.keys(p.soloPair).length===2)
+      for(const k of kinds){
+        const r=p.soloPair[k]
+        check(object(r)&&Object.keys(r).length===3&&['grid','native','frozen'].every(x=>typeof r[x]==='boolean'))
+      }
+      check(!p.soloGrid&&!p.soloNative&&!p.soloStatic)
+    }
+    if(!Object.hasOwn(p,'soloCurves'))return
+    check(object(p.soloCurves)&&Object.keys(p.soloCurves).length)
+    for(const [k,curves] of Object.entries(p.soloCurves)){
+      check(kinds.includes(k)&&take(p,k)&&object(curves)&&Object.keys(curves).length)
+      const t=take(p,k),patch=t.patch||t.kit,limit=length(t)
+      let total=points(t).filter(e=>!Object.hasOwn(curves,e.id)).length
+      for(const [id,rows] of Object.entries(curves)){
+        check(Object.hasOwn(patch,id)&&Array.isArray(rows)&&(total+=rows.length)<=2048)
+        let last=0
+        const menu=k==='keys'&&KeysVoice.menus[id]
+        for(const e of rows){
+          check(object(e)&&Object.keys(e).length===2&&Number.isInteger(e.at)&&e.at>=last&&e.at<limit)
+          check(menu?menu.includes(e.value):Number.isInteger(e.value)&&e.value>=0&&e.value<=100)
+          last=e.at
+        }
+      }
+    }
+  }
+  // Produce a fully validated candidate first. The caller can cancel the swap.
+  function merge(song,t,{native=false,extend=false}={}){
+    const S=Score,k=KeysCapture.accepts(t)?'keys':'beats',other=k==='keys'?'beats':'keys'
+    const incoming=(k==='keys'?KeysCapture:BeatsCapture).project(t,S)
+    const p=S.snapshot(song),previous=take(p,k)
+    const bars=t.bars||1,count=Math.max(bars,previous?(previous.bars||1):0)
+    const tracks=k==='keys'?[3]:Array.from({length:10},(_,i)=>12+i)
+    for(let s=0;s<count;s++)for(const i of tracks)p.scenes[s][i]=incoming.scenes[s][i]
+    if(p.soloCurves?.[k]){
+      delete p.soloCurves[k]
+      if(!Object.keys(p.soloCurves).length)delete p.soloCurves
+    }
+    if(take(p,other)&&!p.soloPair){
+      p.soloPair={[other]:route(p,other),[k]:{native:false,grid:false,frozen:false}}
+      delete p.soloNative;delete p.soloGrid;delete p.soloStatic
+    }
+    p[k+'Take']=take(incoming,k)
+    setting(p,k,'grid',false);setting(p,k,'frozen',false)
+    if(native)for(const id of kinds)if(take(p,id))setting(p,id,'native',true)
+    if(extend&&bars>1){
+      const chain=p.chaining?p.chain:S.letters[p.scene]
+      const extra=Array.from(S.letters.slice(0,bars)).filter(x=>!chain.includes(x)).join('')
+      if(extra){p.chain=chain+extra;p.chaining=true}
+    }
+    return {project:S.validate(p),k,tracks,count,bars,replacing:!!previous}
+  }
+  return {kinds,kind,take,length,enabled,route,setting,select,points,lane,events,setLane,validate,merge}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloParts
+</script>
+<script>
 // Musical data and clock arithmetic. Shared by the browser and the offline tests.
 'use strict'
 // CLI readers need the same patch and audio validation as the browser bundle.
 if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
+  require('./solo_parts.js')
   require('../keys/capture.js')
   require('../beats/capture.js')
   require('./samples.js')
@@ -5429,6 +5629,8 @@ globalThis.Score = (() => {
     const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
+    const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const curves=!legacy&&p&&Object.hasOwn(p,'soloCurves')
     const beatsTake=!legacy && p && Object.hasOwn(p,'beatsTake')
     const soloNative=!legacy && p && Object.hasOwn(p,'soloNative')
     const soloStatic=!legacy && p && Object.hasOwn(p,'soloStatic')
@@ -5437,10 +5639,11 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
       ...(keysTake?{keysTake:null}:{}),...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
-    check(!beatsTake||!keysTake)
+    check(!beatsTake||!keysTake||pair)
     if(soloNative)check((beatsTake||keysTake)&&p.soloNative===true)
     if(soloStatic)check((beatsTake||keysTake)&&p.soloStatic===true)
     if(soloGrid)check((beatsTake||keysTake)&&p.soloGrid===true)
@@ -5450,6 +5653,7 @@ globalThis.Score = (() => {
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
+    if(pair||curves)SoloParts.validate(p,check)
     if(original){
       try{globalThis.TribePerformance.validate(p.monotribeOriginal)}
       catch{check(false)}
@@ -9663,7 +9867,7 @@ globalThis.StudioMix = class StudioMix {
   }
   editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false,onRead,onFirst}={}){
     const lane=p.scenes[scene][i]
-    if(p.soloNative&&SoloTransport.owns(p,i))return 'unchanged'
+    if(SoloParts.enabled(p)&&SoloTransport.owns(p,i))return 'unchanged'
     if(n>=lane.length)return 'outside'
     if(replace&&(origin==null||!add||i!==3&&i<12))blocked=true
     // A tie or slide depends on an adjacent voice whose envelope may have
@@ -9858,12 +10062,12 @@ globalThis.StudioMix = class StudioMix {
         const elapsed=t=>secondsAt(j*24+t)-base
         if(barScene!==undefined && barScene!==c.scene)graph.voices.stop(when)
         barScene=c.scene
-        if(p.soloNative){
+        if(SoloParts.enabled(p)){
           SoloTransport.step(graph,p,c,when,elapsed,j===0,group,j===steps.length-1)
           if(j%8===7)await (globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0)))
         }
         for(const [i,l] of p.scenes[c.scene].entries()){
-          if(p.soloNative&&SoloTransport.owns(p,i))continue
+          if(SoloParts.enabled(p)&&SoloTransport.owns(p,i))continue
           if((group!==-1&&Score.tracks[i].group!==group)||!Score.audible(p,i))continue
           const pos=Score.timeAt(p,i,c.position)
           if(pos===null)continue
@@ -10291,8 +10495,8 @@ globalThis.StudioStems = (() => {
         await zip.file(item.file,44+4*frames,async write=>{
           await write(wav(frames))
           // Persist oscillator, delay and drum state across dry render blocks.
-          const solo=p.soloNative&&item.tracks.some(i=>SoloTransport.owns(p,i))?
-            new SoloTransport.Track(rate,p,true):null
+          const solo=SoloParts.enabled(p)&&item.tracks.some(i=>SoloTransport.owns(p,i))?
+            new SoloTransport.Track(rate,p,true,item.tracks.includes(3)?'keys':'beats'):null
           let carry=[]
           for(let first=0;first<steps.length;first+=block){
             check(signal)
@@ -12477,7 +12681,8 @@ globalThis.StudioLongRehearsal=(()=>{
         const selected=new Set([94,95,146,peak+1])
         if(late)selected.add(late)
         const extra=wallStart===undefined?{}:{wallPeak:slowest+1,batchReads:timing.batchReads}
-        if(extra.wallPeak)for(const step of [265,266,267,268,269,307,extra.wallPeak])selected.add(step)
+        if(extra.wallPeak)extra.opening=true
+        if(extra.wallPeak)for(const step of [1,6,7,265,266,267,268,269,307,extra.wallPeak])selected.add(step)
         const rows=Array.from(selected).sort((a,b)=>a-b).map(step=>{
           const i=step-1
           return {step,...(extra.wallPeak?{wallMs:wall[i]}:{}),entryMs:entry[i],voiceMs:Array.from(voices.subarray(offsets[i],offsets[i+1]),ms),
@@ -12521,12 +12726,13 @@ globalThis.StudioLongRehearsal=(()=>{
     if(!Object.hasOwn(r??{},'setup'))return reviewStall(r,review224)
     const {setup:s,...base}=r
     reviewStall(base,review224)
-    const wall=Object.hasOwn(s??{},'wallPeak')
+    const wall=Object.hasOwn(s??{},'wallPeak'),opening=wall&&s.opening===true
     check(r.cycles===8&&r.workload==='dense'&&r.clocks&&
-      exact(s,['fillSteps','tailSteps','peakStep','rows',...(wall?['wallPeak','batchReads']:[])])&&count(s.peakStep,448)&&s.peakStep>0&&
+      exact(s,['fillSteps','tailSteps','peakStep','rows',...(wall?['wallPeak','batchReads']:[]),...(opening?['opening']:[])])&&count(s.peakStep,448)&&s.peakStep>0&&
       count(s.fillSteps,448)&&count(s.tailSteps,448-s.fillSteps)&&
       (r.mode==='balanced'||!s.fillSteps&&!s.tailSteps)&&Array.isArray(s.rows))
     const expected=new Set([94,95,146,s.peakStep])
+    if(opening)for(const step of [1,6,7])expected.add(step)
     if(r.late.length)expected.add(r.late[0].step)
     if(wall){
       check(count(s.wallPeak,448)&&s.wallPeak>0&&count(s.batchReads,448)&&(!s.batchReads||r.mode==='balanced'))
@@ -13490,9 +13696,10 @@ globalThis.SoloPlayback=(()=>{
   function controls(t){
     return t.controls||t.events?.filter(e=>e.id!==undefined)||[]
   }
-  function plan(p,rate,grid=false,freeze=false){
+  function plan(p,rate,grid=false,freeze=false,edited=false){
     const S=globalThis.Score,t=p.keysTake||p.beatsTake,keys=!!p.keysTake
     if(!t)throw Error('Open a Solo take first.')
+    const movement=edited?SoloParts.events(p,keys?'keys':'beats'):t.events||t.controls||[]
     const bars=t.bars||1,events=[],bar=rate*240/t.bpm,frames=Math.round(bars*bar)
     let id=0
     function note(at,end,pitch,velocity){
@@ -13509,7 +13716,7 @@ globalThis.SoloPlayback=(()=>{
       }
     }else if(keys){
       for(const e of t.notes)note(frame(e.at),frame(e.end),e.pitch/100,e.velocity)
-    }else for(const e of t.events){
+    }else for(const e of movement){
       if(e.id!==undefined){
         if(!freeze)events.push({frame:frame(e.at),control:e.id,value:e.value})
         continue
@@ -13518,7 +13725,7 @@ globalThis.SoloPlayback=(()=>{
         {muted:B.notes.map((_,i)=>!!(e.mask&(1<<i)))}
       events.push({frame:frame(e.at),...hit})
     }
-    if(!freeze&&(keys||grid))for(const e of controls(t))
+    if(!freeze&&(keys||grid))for(const e of movement)if(e.id!==undefined)
       events.push({frame:frame(e.at),control:e.id,value:e.value})
     events.sort((a,b)=>a.frame-b.frame)
     return {keys,bars,events,frames,rate,patch:keys?t.patch:t.kit}
@@ -13566,12 +13773,25 @@ globalThis.SoloPlayback=(()=>{
         constructor(options){
           super()
           const plan=options.processorOptions
-          this.player=new Player(plan,plan.keys?Keys:Beats)
+          this.loop=plan.loop
+          this.start=()=>new Player(plan,plan.keys?Keys:Beats)
+          this.player=this.start()
           this.port.onmessage=()=>{this.player=null}
         }
         process(_,outputs){
           if(!this.player)return false
-          if(this.player.render(outputs[0][0]))return true
+          const out=outputs[0][0]
+          if(this.loop){
+            let i=0
+            while(i<out.length){
+              const n=Math.min(out.length-i,this.player.plan.frames-this.player.frame)
+              this.player.render(out.subarray(i,i+n))
+              i+=n
+              if(this.player.frame>=this.player.plan.frames)this.player=this.start()
+            }
+            return true
+          }
+          if(this.player.render(out))return true
           this.port.postMessage('done')
           this.player=null
           return false
@@ -13600,13 +13820,15 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloPlayba
 globalThis.SoloTransport=(()=>{
   const P=globalThis.SoloPlayback,K=globalThis.KeysVoice,B=globalThis.BeatsVoice
   const cache=new WeakMap(),modules=new WeakMap()
-  const owns=(p,i)=>!!p.soloNative&&(p.keysTake?i===3:i>=12&&i<=21)
+  const owns=(p,i)=>i===3?!!p.keysTake&&SoloParts.route(p,'keys').native:
+    i>=12&&i<=21&&!!p.beatsTake&&SoloParts.route(p,'beats').native
   // Take timestamps are microseconds. Cache only immutable source events.
   // At a seek chase state, never a prior drum transient or delay buffer.
   function index(p){
     const t=p.keysTake||p.beatsTake
-    if(cache.has(t))return cache.get(t)
-    const {events,frames,bars,patch}=P.plan(p,1e6)
+    const edits=p.soloCurves?.[SoloParts.kind(p)]
+    if(cache.get(t)?.edits===edits&&cache.has(t))return cache.get(t).steps
+    const {events,frames,bars,patch}=P.plan(p,1e6,false,false,true)
     const steps=Array.from({length:bars*16},()=>({events:[]}))
     const held=new Map()
     let sound=patch,muted=Array(10).fill(false)
@@ -13625,7 +13847,7 @@ globalThis.SoloTransport=(()=>{
         else if(e.note!==undefined)held.set(e.id,e)
       }
     }
-    cache.set(t,steps)
+    cache.set(t,{steps,edits})
     return steps
   }
   class Sequence{
@@ -13636,7 +13858,8 @@ globalThis.SoloTransport=(()=>{
       const detail=keys?!!KeysCapture.source(p,scene):false
       const lanes=keys?[]:B.notes.map((_,i)=>!!BeatsCapture.source(p,scene,12+i))
       const start=Math.round(when*this.rate),end=Math.round((when+elapsed(24))*this.rate)
-      const reset=chase||this.take!==t||this.pos+1!==pos||this.detail!==detail||
+      const edits=p.soloCurves?.[SoloParts.kind(p)]
+      const reset=chase||this.edits!==edits||this.take!==t||this.pos+1!==pos||this.detail!==detail||
         this.freeze!==!!p.soloStatic
       const packet={start,end,events:[]},emit=(tick,e)=>{
         const at=Math.min(end-1,Math.max(start,Math.round((when+elapsed(tick))*this.rate)))
@@ -13650,7 +13873,7 @@ globalThis.SoloTransport=(()=>{
       }
       if(!keys&&(reset||lanes.some((x,i)=>x!==this.lanes?.[i])))
         emit(0,{muted:mask(source?.muted??Array(10).fill(false))})
-      this.take=t;this.pos=pos;this.detail=detail;this.lanes=lanes;this.freeze=!!p.soloStatic
+      this.edits=edits;this.take=t;this.pos=pos;this.detail=detail;this.lanes=lanes;this.freeze=!!p.soloStatic
       for(const e of source?.events??[]){
         if(e.control!==undefined){if(!p.soloStatic)emit(e.tick,e)}
         else if(keys){if(detail)emit(e.tick,e)}
@@ -13738,7 +13961,9 @@ globalThis.SoloTransport=(()=>{
     return modules.get(ctx)
   }
   class Track{
-    constructor(rate,p,offline){
+    constructor(rate,p,offline,k=SoloParts.kind(p)){
+      this.kind=k
+      p=SoloParts.select(p,k)
       this.sequence=new Sequence(rate)
       const keys=!!p.keysTake
       this.tracks=keys?[3]:B.notes.map((_,i)=>12+i)
@@ -13758,6 +13983,7 @@ globalThis.SoloTransport=(()=>{
       this.node.port.postMessage(null);this.node.port.close();this.node.disconnect();this.node=null
     }
     offline(ctx,p,c,when,elapsed,connect,tail=false){
+      p=SoloParts.select(p,this.kind)
       const packet=this.sequence.step(p,c,when,elapsed)
       if(tail){
         if(p.keysTake)packet.events.push({frame:packet.end,release:true})
@@ -13777,11 +14003,20 @@ globalThis.SoloTransport=(()=>{
     }
   }
   function step(graph,p,c,when,elapsed,chase=false,group=-1,tail=false){
-    if(!p.soloNative)return
-    const track=graph.solo??=new Track(graph.ctx.sampleRate,p,graph.offline)
-    if(graph.offline)track.offline(graph.ctx,p,c,when,elapsed,
-      i=>group===-1||Score.tracks[i].group===group?graph.parts[i].input:null,tail)
-    else track.live(graph,p,c,when,elapsed,chase)
+    if(!SoloParts.enabled(p))return
+    const bus=graph.solo??={
+      tracks:new Map(),
+      get node(){return this.tracks.values().next().value?.node},
+      close(){for(const t of this.tracks.values())t.close();this.tracks.clear()}
+    }
+    for(const k of SoloParts.kinds){
+      if(!owns(p,k==='keys'?3:12))continue
+      if(group!==-1&&group!==(k==='keys'?1:4))continue
+      if(!bus.tracks.has(k))bus.tracks.set(k,new Track(graph.ctx.sampleRate,p,graph.offline,k))
+      const track=bus.tracks.get(k)
+      if(graph.offline)track.offline(graph.ctx,p,c,when,elapsed,i=>graph.parts[i].input,tail)
+      else track.live(graph,SoloParts.select(p,k),c,when,elapsed,chase)
+    }
   }
   return {owns,Sequence,Kernel,Track,step,prepare,code}
 })()
@@ -13852,8 +14087,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.45'
-  document.title='Volca Revival Studio 2.45 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.46'
+  document.title='Volca Revival Studio 2.46 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -13950,7 +14185,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
-  if(globalThis.StudioAutomation?.armed||playing&&p.soloNative!==src.at(-1).soloNative)halt(false)
+  if(globalThis.StudioAutomation?.armed||playing&&(p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -14414,10 +14649,10 @@ function render(){
   const take=p.keysTake||p.beatsTake
   $('takeOriginal').hidden=$('takePatch').hidden=$('compareTake').hidden=!take
   if(take){
-    const keys=!!p.keysTake
+    const keys=p.soloPair?globalThis.StudioSolo?.selected!=='beats':!!p.keysTake
     $('takeOriginal').textContent=(keys?'Keys':'BEATS')+' take ↓'
     $('takePatch').textContent=keys?'Keys patch ↓':'BEATS kit ↓'
-    $('compareTake').textContent=(p.soloNative?'Solo sound · ':'Compare take · ')+SoloPlayback.mode(p)
+    $('compareTake').textContent=p.soloPair?'Keys + BEATS · Compare':(SoloParts.enabled(p)?'Solo sound · ':'Compare take · ')+SoloPlayback.mode(p)
   }
   const clips=S.sampleCount(p)
   $('kitCount').hidden=!clips
@@ -14746,7 +14981,7 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
     if(ctx.state!=='running')await monitor.wait(ctx.resume())
     if(monitor!==health)throw Error('Audio was interrupted.')
     monitor.watch()
-    if(p.soloNative)await SoloTransport.prepare(ctx)
+    if(SoloParts.enabled(p))await SoloTransport.prepare(ctx)
   }catch(err){
     if(health===monitor)suspendStudio('Audio could not start.')
     throw err
@@ -14840,7 +15075,7 @@ $('restoreAudio').onclick=async()=>{
 }
 function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp,origin,opening){
   const current=tempoScore()
-  if(!elapsed||!p.soloNative||!SoloTransport.owns(p,i))graph.hit(current,i,event,start,mix,elapsed,origin,opening)
+  if(!elapsed||!SoloParts.enabled(p)||!SoloTransport.owns(p,i))graph.hit(current,i,event,start,mix,elapsed,origin,opening)
   if(transmit&&S.audible(p,i)&&ports.notes)
     ports.hit(i,event,mix,stamp??performance.now()+Math.max(0,start-ctx.currentTime)*1000,
       elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
@@ -14962,7 +15197,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     // boundary when a newly lit cell catches up with the queue.
     const edit=!ports.notes&&timing.local(ports,write)
       ? StudioMix.editWindow(p,parts,elapsed,remaining):null
-    if(p.soloNative)SoloTransport.step(graph,p,c,when,elapsed,chaseFlux)
+    if(SoloParts.enabled(p))SoloTransport.step(graph,p,c,when,elapsed,chaseFlux)
     if(liveEdits.pending.size)liveEdits.enterScene(c.scene)
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)
@@ -15313,9 +15548,13 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
 ;(()=>{
   const dialog=$('soloReview'),status=$('soloStatus'),stop=$('soloStop')
   let node,bus,watched,epoch=0,registered=new WeakMap()
-  const take=()=>p.keysTake||p.beatsTake
-  $('takeOriginal').onclick=()=>download((p.keysTake?'Keys':'Beats')+'-Solo.take.json',take())
-  $('takePatch').onclick=()=>p.keysTake?download('Keys-Solo.voice.json',KeysVoice.patchFile(p.keysTake.patch)):
+  const R=SoloParts
+  let selected=R.kind(p)
+  const current=()=>p.soloPair?selected:R.kind(p)
+  globalThis.StudioSolo={get selected(){return current()}}
+  const take=()=>R.take(p,current())
+  $('takeOriginal').onclick=()=>download((current()==='keys'?'Keys':'Beats')+'-Solo.take.json',take())
+  $('takePatch').onclick=()=>current()==='keys'?download('Keys-Solo.voice.json',KeysVoice.patchFile(p.keysTake.patch)):
     download('Volca-Beats.kit.json',{format:'volca-beats-kit/1',kit:p.beatsTake.kit})
   function interrupted(){if(watched&&watched.state!=='running')cancel()}
   function cancel(){
@@ -15323,11 +15562,12 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
     watched?.removeEventListener('statechange',interrupted);watched=null
     if(node){node.port.postMessage('stop');node.port.close();node.disconnect();node=null}
     bus?.disconnect();bus=null;stop.disabled=true
-    for(const id of ['soloSource','soloGrid'])$(id).setAttribute('aria-pressed','false')
+    for(const id of ['soloSource','soloGrid','soloEdited','soloFrozen'])$(id).setAttribute('aria-pressed','false')
     status.textContent='Stopped. No MIDI sent.'
   }
   const busy=()=>playing||recorder?.active||recordPending
-  async function audition(grid){
+  async function audition(id){
+    const grid=id==='soloGrid',key=selected,source=R.select(p,key)
     cancel()
     if(busy()){status.textContent='Stop playback and recording first.';return}
     const ticket=epoch,project=p
@@ -15347,75 +15587,187 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
       if(epoch!==ticket)return
       if(!dialog.open||project!==p||ctx!==owner||owner.state!=='running'||busy())return cancel()
       watched=owner;watched.addEventListener('statechange',interrupted)
-      const plan=SoloPlayback.plan(p,owner.sampleRate,grid,grid&&p.soloStatic)
+      const plan=SoloPlayback.plan(source,owner.sampleRate,grid,id==='soloFrozen'||grid&&source.soloStatic,id==='soloEdited'||grid)
+      plan.loop=$('soloLoop').checked
       node=new AudioWorkletNode(owner,'solo-audition',{numberOfInputs:0,numberOfOutputs:1,
         outputChannelCount:[1],processorOptions:plan})
       node.port.onmessage=()=>{if(epoch===ticket){cancel();status.textContent='Finished. No MIDI sent.'}}
       node.onprocessorerror=()=>{if(epoch===ticket){cancel();status.textContent='Playback interrupted.'}}
       bus=owner.createGain();bus.gain.value=p.master/100
       node.connect(bus).connect(monitorBus)
-      $(grid?'soloGrid':'soloSource').setAttribute('aria-pressed','true')
-      status.textContent=(grid?'Grid':'Original')+' · Playing the Solo '+(p.keysTake?'patch':'kit')+' locally.'
+      $(id).setAttribute('aria-pressed','true')
+      status.textContent=$(id).textContent.slice(2)+' · Playing the Solo '+(key==='keys'?'patch':'kit')+' locally.'
     }catch(e){if(epoch===ticket){cancel();status.textContent=e.message}}
   }
   function route(){
-    $('soloSound').value=p.soloNative?'native':'studio'
-    $('soloMotion').checked=!p.soloStatic
-    $('soloRouteNote').textContent=p.soloNative?
+    const r=R.route(p,selected)
+    $('soloSound').value=r.native?'native':'studio'
+    $('soloMotion').checked=!r.frozen
+    $('soloRouteNote').textContent=r.native?
       'Solo engine active in Play, WAV and stems. Mixer levels, pan and sends still apply.':
-      'Studio voices active. Select Solo sound to play the saved patch or kit in the song.'
+      'Studio voices active. Choose Solo sound to hear the patch, kit and automation in the song.'
+    $('soloUndo').disabled=!undo.length
+    $('soloRedo').disabled=!redo.length
+    $('soloApply').textContent=r.grid?'Restore detailed playback':'Use grid in Studio'
   }
-  function trace(){
-    const t=take(),id=$('soloParameter').value
-    const rows=SoloPlayback.controls(t).filter(e=>e.id===id)
-    const initial=(t.patch||t.kit)[id],choices=p.keysTake&&KeysVoice.menus[id]
+  const param=()=>$('soloParameter').value
+  const rows=()=>R.lane(p,selected,param())
+  const menu=()=>selected==='keys'&&KeysVoice.menus[param()]
+  const initial=()=>(take().patch||take().kit)[param()]
+  const canvas=$('soloTrace')
+  let point=0,drag,pending,importId=0
+  function plot(data=rows()){
+    const id=param(),choices=menu(),limit=R.length(take())
     const norm=v=>choices?choices.indexOf(v)/(choices.length-1):v/100
-    const canvas=$('soloTrace'),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height
-    const limit=Math.round((t.bars||1)*240000000/t.bpm)
+    const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+    const x=at=>10+at*(w-20)/limit,y=v=>h-12-(h-24)*norm(v)
     g.clearRect(0,0,w,h)
-    g.fillStyle='#394351'
-    for(let i=1;i<t.bars;i++)g.fillRect(i*w/t.bars,0,2,h)
-    const y=v=>h-10-(h-20)*norm(v)
-    let value=initial
-    g.beginPath();g.moveTo(0,y(value))
-    for(const row of rows){
-      const x=row.at*w/limit
-      g.lineTo(x,y(value));value=row.value;g.lineTo(x,y(value))
+    g.fillStyle='#35404c'
+    for(let i=1;i<(take().bars||1)*4;i++){
+      g.fillStyle=i%4?'#1d2933':'#435361'
+      g.fillRect(x(i*limit/((take().bars||1)*4)),0,2,h)
     }
-    g.lineTo(w,y(value));g.lineWidth=4;g.strokeStyle=p.soloStatic?'#ffb680':'#78d6c2';g.stroke()
-    const info=rows.length+(rows.length===1?' change':' changes')+' · Start '+initial+' · End '+value+
-      (p.soloStatic?' · Frozen at opening value':' · Recorded movement')
+    for(let i=1;i<=3;i++)g.fillRect(0,12+(h-24)*i/4,w,1)
+    const edited=p.soloCurves?.[selected]?.[id],frozen=R.route(p,selected).frozen
+    function line(list,color,dash){
+      let value=initial()
+      g.beginPath();g.moveTo(0,y(value));g.setLineDash(dash)
+      for(const row of list){
+        g.lineTo(x(row.at),y(value));value=row.value;g.lineTo(x(row.at),y(value))
+      }
+      g.lineTo(w,y(value));g.lineWidth=3;g.strokeStyle=color;g.stroke()
+    }
+    if(edited)line(R.points(take()).filter(e=>e.id===id),'#b4baca',[7,6])
+    line(data,frozen?'#ffb680':'#78d6c2',[])
+    data.forEach((row,i)=>{
+      g.beginPath();g.arc(x(row.at),y(row.value),i===point?9:5,0,2*Math.PI)
+      g.fillStyle=i===point?'#fff':'#78d6c2';g.fill()
+    })
+    const info=data.length+(data.length===1?' change':' changes')+' · Start '+initial()+' · End '+(data.at(-1)?.value??initial())+
+      (frozen?' · Frozen':edited?' · Edited, original dashed':' · Recorded')+' · Drag a point or use the fields.'
     canvas.setAttribute('aria-label',id+' · '+info)
     $('soloTraceInfo').textContent=info
   }
-  function automation(t){
-    const rows=SoloPlayback.controls(t),list=$('soloParameter')
-    $('soloAutomation').hidden=!rows.length
+  function fields(row){
+    const choices=menu()
+    $('soloAt').max=(R.length(take())-1)/1000
+    $('soloAt').value=(row?.at??0)/1000
+    $('soloChoice').hidden=!choices;$('soloValue').hidden=!!choices
+    if(choices){
+      const list=$('soloChoice')
+      list.replaceChildren(...choices.map((value,i)=>new Option(String(value),i)))
+      list.value=choices.indexOf(row?.value??initial())
+    }else $('soloValue').value=row?.value??initial()
+  }
+  function trace(){
+    drag=null
+    const data=rows(),list=$('soloPoint')
+    point=Math.max(0,Math.min(point,data.length-1))
+    list.replaceChildren(...data.map((_,i)=>new Option(i+1,i)))
+    list.value=point
+    list.disabled=$('soloUpdate').disabled=$('soloDelete').disabled=!data.length
+    $('soloRestore').disabled=!p.soloCurves?.[selected]?.[param()]
+    fields(data[point]);plot(data)
+  }
+  function automation(t,keep){
+    const list=$('soloParameter'),before=keep?list.value:null
+    const ids=new Set([...R.points(t).map(e=>e.id),...Object.keys(p.soloCurves?.[selected]??{}),
+      ...Object.keys(t.patch||t.kit).filter(id=>!['octave','ribbon'].includes(id))])
     list.replaceChildren()
-    if(!rows.length)return
-    for(const id of new Set(rows.map(e=>e.id))){
-      const label=p.keysTake?KeysVoice.labels[id]:id.startsWith('level')?BeatsVoice.names[+id.slice(5)]+' level':null
+    for(const id of ids){
+      const label=selected==='keys'?KeysVoice.labels[id]:id.startsWith('level')?BeatsVoice.names[+id.slice(5)]+' level':null
       list.add(new Option(label||id[0].toUpperCase()+id.slice(1),id))
     }
+    if(before&&ids.has(before))list.value=before
+    $('soloAutomation').hidden=false
     trace()
   }
-  $('soloParameter').onchange=trace
+  function commit(data,active=null){
+    cancel();dismiss()
+    if(busy())return
+    const next=S.snapshot(p)
+    R.setLane(next,selected,param(),data)
+    try{S.validate(next)}catch{status.textContent='Invalid point or more than 2,048 control changes. Original kept.';trace();return}
+    if(active)point=[...data].sort((a,b)=>a.at-b.at).indexOf(active)
+    change(()=>{if(next.soloCurves)p.soloCurves=next.soloCurves;else delete p.soloCurves})
+    trace();route()
+    status.textContent=data?'Edited the project copy. Original take retained.':'Original curve restored.'
+  }
+  function readPoint(){
+    const at=Math.round($('soloAt').valueAsNumber*1000),choices=menu()
+    const value=choices?choices[+$('soloChoice').value]:$('soloValue').valueAsNumber
+    if(!Number.isSafeInteger(at)||at<0||at>=R.length(take())||(!choices&&(!Number.isInteger(value)||value<0||value>100))){
+      status.textContent='Enter a time inside the take and a valid value from 0 to 100.';return
+    }
+    return {at,value}
+  }
+  $('soloParameter').onchange=()=>{point=0;trace()}
+  $('soloPoint').onchange=()=>{point=+$('soloPoint').value;fields(rows()[point]);plot()}
+  $('soloUpdate').onclick=()=>{
+    const data=rows().slice(),next=readPoint()
+    if(next&&data[point]){data[point]=next;commit(data,next)}
+  }
+  $('soloInsert').onclick=()=>{
+    const data=rows().slice(),next=readPoint()
+    if(!next)return
+    if(data.some(e=>e.at===next.at)){
+      const later=data.find(e=>e.at>next.at)?.at??R.length(take())
+      if(later-next.at<=1){status.textContent='Choose another time for the new point.';return}
+      next.at=Math.floor((next.at+later)/2)
+    }
+    data.push(next);commit(data,next)
+  }
+  $('soloDelete').onclick=()=>{const list=rows().slice();list.splice(point,1);commit(list)}
+  $('soloRestore').onclick=()=>commit(null)
+  function cursor(e){
+    const r=canvas.getBoundingClientRect(),limit=R.length(take()),choices=menu()
+    const at=Math.round(((e.clientX-r.left)/r.width*1100-10)*limit/1080)
+    const ratio=Math.min(1,Math.max(0,(178-(e.clientY-r.top)/r.height*190)/166))
+    return {at:Math.max(0,Math.min(limit-1,at)),value:choices?choices[Math.round(ratio*(choices.length-1))]:Math.round(ratio*100)}
+  }
+  canvas.onpointerdown=e=>{
+    if(e.button||drag)return
+    const data=rows(),pos=cursor(e)
+    if(!data.length){fields(pos);return}
+    let nearest=0
+    for(let i=1;i<data.length;i++)if(Math.abs(data[i].at-pos.at)<Math.abs(data[nearest].at-pos.at))nearest=i
+    point=nearest;trace()
+    canvas.setPointerCapture(e.pointerId)
+    drag={id:e.pointerId,data:data.slice(),x:e.clientX,y:e.clientY}
+  }
+  canvas.onpointermove=e=>{
+    if(drag?.id!==e.pointerId||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<2)return
+    const pos=cursor(e)
+    pos.at=Math.max(drag.data[point-1]?.at??0,Math.min(pos.at,drag.data[point+1]?.at??Infinity))
+    drag.data[point]=pos;drag.moved=true
+    fields(pos);plot(drag.data)
+  }
+  canvas.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return
+    const old=drag;drag=null
+    if(old.moved)commit(old.data,old.data[point])
+  }
+  canvas.onlostpointercapture=()=>{if(drag)trace()}
   function setting(key,enabled){
-    cancel()
-    if(!busy())change(()=>{if(enabled)p[key]=true;else delete p[key]})
-    route()
-    if(!$('soloAutomation').hidden)trace()
+    cancel();dismiss()
+    if(!busy())change(()=>R.setting(p,selected,key,enabled))
+    route();plot()
     status.textContent='Saved in the project. Undo restores the previous setting.'
   }
-  $('soloSound').onchange=()=>setting('soloNative',$('soloSound').value==='native')
-  $('soloMotion').onchange=()=>setting('soloStatic',!$('soloMotion').checked)
-  $('compareTake').onclick=()=>{
-    if(busy()){message('Stop playback and recording before comparing.');return}
-    const t=take(),bars=t.bars||1,keys=!!p.keysTake
-    route();automation(t)
+  $('soloSound').onchange=()=>setting('native',$('soloSound').value==='native')
+  $('soloMotion').onchange=()=>setting('frozen',!$('soloMotion').checked)
+  function refresh(keep=false){
+    if(!R.take(p,selected))selected=R.kind(p)
+    if(!take()){dialog.close();return}
+    const t=take(),bars=t.bars||1,keys=selected==='keys',song=R.select(p,selected)
+    $('soloKeys').hidden=!p.keysTake;$('soloBeats').hidden=!p.beatsTake
+    $('soloKeys').setAttribute('aria-pressed',keys);$('soloBeats').setAttribute('aria-pressed',!keys)
+    $('soloAdd').textContent=p.soloPair?'Replace take…':'Add take…'
+    if(!keep)point=0
+    route();automation(t,keep)
     $('soloHeading').textContent=(keys?'Keys':'BEATS')+' · '+bars+(bars===1?' bar':' bars')+' · '+t.bpm+' BPM'
-    $('soloSummary').textContent='Attacks per bar · Original above, editable grid below. Preview at capture tempo without mixer effects.'
-    const counts=$('soloCounts'),plans=[false,true].map(grid=>SoloPlayback.plan(p,48000,grid))
+    $('soloSummary').textContent='Attacks per bar · Original above, grid below. Isolated preview at capture tempo.'
+    const counts=$('soloCounts'),plans=[false,true].map(grid=>SoloPlayback.plan(song,48000,grid))
     counts.replaceChildren()
     for(let bar=0;bar<bars;bar++){
       const item=add(counts,'div')
@@ -15425,25 +15777,70 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
         add(item,'span',null,n)
       }
     }
-    $('soloLimits').textContent=(keys?'Grid can shorten chords, merge repeats and restart sustained notes. Solo sound keeps unedited holds across consecutive captured scenes.':
-      'Grid keeps the first audible strike per cell and drops mute cuts. Original counts muted strikes and keeps the full kit performance.')+
-      ' Edits switch that row to grid timing. Original always includes recorded movements. Continuous pitch gestures are omitted.'
-    $('soloApply').textContent=p.soloGrid?'Restore detailed playback':'Use grid in Studio'
-    status.textContent='Studio timing · '+SoloPlayback.mode(p)+'. Previewing leaves your project unchanged.'
-    dialog.showModal()
+    $('soloLimits').textContent=(keys?'Grid can shorten chords, merge repeats and restart held notes.':'Grid can merge flams and omit mute cuts.')+
+      ' Edited rows use grid timing. Original and Edited use the captured notes. Frozen holds the opening settings.'
+    status.textContent='Studio timing · '+SoloPlayback.mode(song)+'. Previewing leaves your project unchanged.'
   }
-  $('soloSource').onclick=()=>audition(false)
-  $('soloGrid').onclick=()=>audition(true)
-  $('soloApply').onclick=()=>{
-    cancel()
+  function dismiss(){
+    pending=null;importId++;$('soloImport').hidden=true
+  }
+  $('compareTake').onclick=()=>{
+    if(busy()){message('Stop playback and recording before comparing.');return}
+    dismiss();refresh();dialog.showModal()
+  }
+  for(const k of R.kinds)$(k==='keys'?'soloKeys':'soloBeats').onclick=()=>{
+    cancel();dismiss();selected=k;refresh();render()
+  }
+  $('soloAdd').onclick=()=>{cancel();dismiss();$('soloFile').click()}
+  $('soloFile').onchange=async e=>{
+    const file=e.target.files[0],owner=p,ticket=++importId
+    e.target.value=''
+    if(!file)return
+    try{
+      if(file.size>4194304)throw Error()
+      const input=JSON.parse(await file.text())
+      if(ticket!==importId||p!==owner||!dialog.open||busy())return
+      const {k,count,bars,replacing}=R.merge(p,input)
+      pending={input,owner}
+      const name=k==='keys'?'Keys':'BEATS'
+      $('soloImport').hidden=false
+      $('soloImportName').textContent=(replacing?'Replace ':'Add ')+name+' · '+bars+' bar(s) at '+input.bpm+' BPM'
+      $('soloImportSummary').textContent='Replace '+(k==='keys'?'the Keys row':'the ten BEATS rows')+
+        ' in '+S.letters.slice(0,count).split('').join(', ')+', including grid edits and locks.'+
+        (replacing?' This replaces the previous '+name+' take and its curve edits.':'')+
+        ' Song tempo, mixer and other instruments stay unchanged. Undo is available.'
+      $('soloBoth').checked=!replacing
+      $('soloExtend').checked=!p.chaining||p.chain===S.letters.slice(0,p.chain.length)
+      $('soloCommit').textContent=(replacing?'Replace ':'Add ')+name
+      status.textContent='Review the changes before importing.'
+    }catch{if(ticket===importId)status.textContent='Choose a valid Keys or BEATS Solo take. Project unchanged.'}
+  }
+  $('soloCancel').onclick=()=>{dismiss();status.textContent='Import cancelled. Project unchanged.'}
+  $('soloCommit').onclick=()=>{
+    if(!pending||busy()||pending.owner!==p){dismiss();return}
+    try{
+      const {project:next,k}=R.merge(p,pending.input,{native:$('soloBoth').checked,extend:$('soloExtend').checked})
+      cancel();dismiss();halt(true);globalThis.StudioRehearsal?.reset()
+      selected=k;change(()=>{p=next})
+      refresh()
+      status.textContent='Imported '+(k==='keys'?'Keys':'BEATS')+'. Arrangement '+(p.chaining?p.chain:S.letters[p.scene])+'. Undo to revert.'
+    }catch{status.textContent='Cannot apply this arrangement. Check the song length and timing map.'}
+  }
+  for(const [id,src,dst] of [['soloUndo',undo,redo],['soloRedo',redo,undo]])$(id).onclick=()=>{
     if(busy())return
-    change(()=>{if(p.soloGrid)delete p.soloGrid;else p.soloGrid=true})
+    cancel();dismiss();historyMove(src,dst);refresh(true);render()
+  }
+  for(const id of ['soloSource','soloGrid','soloEdited','soloFrozen'])$(id).onclick=()=>audition(id)
+  $('soloLoop').onchange=cancel
+  $('soloApply').onclick=()=>{
+    if(busy())return
+    setting('grid',!R.route(p,selected).grid)
     dialog.close()
-    message('Playback · '+SoloPlayback.mode(p)+'. Edited rows use the grid. Original take retained. Undo to revert.')
+    message('Playback · '+SoloPlayback.mode(R.select(p,selected))+'. Original take retained. Undo to revert.')
   }
   stop.onclick=cancel
   $('soloClose').onclick=()=>dialog.close()
-  dialog.addEventListener('close',cancel)
+  dialog.addEventListener('close',()=>{cancel();dismiss()})
   window.addEventListener('pagehide',cancel)
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)cancel()})
   document.addEventListener('freeze',cancel)
@@ -20063,9 +20460,9 @@ globalThis.StudioRehearsal=(()=>{
       const when=lead/rate+s.at
       if(j&&plan.steps[j-1].scene!==s.scene)mix.voices.stop(when)
       const elapsed=t=>plan.time(j*24+t)-s.at
-      if(song.soloNative)SoloTransport.step(mix,song,s,when,elapsed,!j)
+      if(SoloParts.enabled(song))SoloTransport.step(mix,song,s,when,elapsed,!j)
       for(const [i,row] of song.scenes[s.scene].entries()){
-        if(song.soloNative&&SoloTransport.owns(song,i))continue
+        if(SoloParts.enabled(song)&&SoloTransport.owns(song,i))continue
         if(!Score.audible(song,i)||!song.mix[i].level)continue
         const n=Score.timeAt(song,i,s.position)
         if(n===null)continue
@@ -20539,7 +20936,7 @@ globalThis.StudioShow=(()=>{
         report.edits++
       }
       automation.step(p,ports,tick,at*1000,elapsed,map.ticks,c)
-      if(p.soloNative)SoloTransport.step(graph,p,c,at,elapsed,!step)
+      if(SoloParts.enabled(p))SoloTransport.step(graph,p,c,at,elapsed,!step)
       if(expectedEdit)throw Error('Missing controller edit at transition.')
       for(let i=0;i<p.mix.length;i++){
         if(!Score.audible(p,i))continue
@@ -20549,7 +20946,7 @@ globalThis.StudioShow=(()=>{
         if(!events.length)continue
         const mix=Score.params(p,c.scene,i,n)
         for(const event of events){
-          if(!p.soloNative||!SoloTransport.owns(p,i))graph.hit(p,i,event,at,mix,elapsed)
+          if(!SoloParts.enabled(p)||!SoloTransport.owns(p,i))graph.hit(p,i,event,at,mix,elapsed)
           if(at+elapsed(event.offset)<ctx.currentTime)report.lateVoices++
           report.voices++
         }
@@ -20576,7 +20973,7 @@ globalThis.StudioShow=(()=>{
           startDeadline=setTimeout(()=>reject(Error('Audio did not start. Check the output and try again.')),10000)
         })
         await Promise.race([Promise.all([ctx.resume(),ctx.audioWorklet.addModule(url)]),cancelled,timeout])
-        if(scores.some(p=>p.soloNative))await Promise.race([SoloTransport.prepare(ctx),cancelled,timeout])
+        if(scores.some(p=>SoloParts.enabled(p)))await Promise.race([SoloTransport.prepare(ctx),cancelled,timeout])
         clearTimeout(startDeadline)
         if(stopped)return null
         meter=new AudioWorkletNode(ctx,'studio-show-meter',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[1]})
@@ -20899,6 +21296,7 @@ if(typeof document!=='undefined'){
       }
       review.context=PreservationDrill.observationSheet(review)
       review.cycles=PreservationDrill.cycleSheet(review)
+      review.passes=PreservationDrill.passSheet(review)
       review.panel=PreservationDrill.panelSheet(review)
       const panel=$('panelObservations')
       panel.replaceChildren()
@@ -20945,6 +21343,33 @@ if(typeof document!=='undefined'){
             for(const value of ['unknown',...options])menu.add(new Option(value,value))
             menu.value=cycle[key];menu.onchange=()=>{cycle[key]=menu.value}
           }
+          const passes=review.passes[id][+position.value],group=add(controls,'div','cyclePasses')
+          add(group,'p',null,'Optional cycle log · Use one recording and channel. Enter up to 16 non-overlapping cycles. Keep partial or unmonitored streams unknown.')
+          const list=add(group,'div'),append=add(group,'button',null,'Add observed cycle')
+          function paintPasses(){
+            list.replaceChildren();append.disabled=passes.length>=16
+            passes.forEach((pass,index)=>{
+              const box=add(list,'fieldset')
+              add(box,'legend',null,'Pass '+(index+1))
+              for(const [key,label] of [['startMs','Start ms'],['endMs','End ms']]){
+                const f=add(add(box,'label',null,label+' '),'input')
+                f.type='number';f.min=0;f.max=86400000
+                f.value=pass[key]??''
+                f.oninput=()=>{pass[key]=f.valueAsNumber}
+              }
+              for(const [key,label] of [['notes','Notes/CC'],['pulse','MIDI clock'],['transport','Transport/position']]){
+                const menu=add(add(box,'label',null,label+' '),'select')
+                for(const value of ['unknown','quiet','active'])menu.add(new Option(value,value))
+                menu.value=pass[key];menu.onchange=()=>{pass[key]=menu.value}
+              }
+              add(box,'button',null,'Remove pass').onclick=()=>{passes.splice(index,1);paintPasses()}
+            })
+          }
+          append.onclick=()=>{
+            passes.push({startMs:null,endMs:null,notes:'unknown',pulse:'unknown',transport:'unknown'})
+            paintPasses()
+          }
+          paintPasses()
           const traffic=add(add(controls,'label',null,'Incoming MIDI '),'select')
           for(const state of ['unknown','quiet','active'])traffic.add(new Option(state,state))
           traffic.value=context.input
@@ -20965,7 +21390,7 @@ if(typeof document!=='undefined'){
     try{
       const dated=PreservationDrill.dated(inventory,$('reviewDate').value)
       download('review-'+dated.date+'.private.json',dated)
-    }catch{$('inventoryNote').textContent='Check the date, distinct aliases and firmware (e.g. 1.04). Known traffic requires start and end times in ms, within 24 hours. Check both cycle boundaries and channel 1–16.'}
+    }catch{$('inventoryNote').textContent='Check the date, distinct aliases and firmware (e.g. 1.04). Known traffic requires start and end times in ms, within 24 hours. Check channel 1–16 and non-overlapping cycles. Only covered cycles can report traffic. Active events conflict with a quiet interval.'}
   }
   $('openReviews').onclick=()=>{if(!busy)$('datedReviews').click()}
   $('datedReviews').onchange=async e=>{
@@ -25043,11 +25468,12 @@ globalThis.PreservationDrill=(()=>{
   function validateReview(file){
     const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-    const cycles=file?.format==='revival-review/5'
+    const multi=file?.format==='revival-review/6'
+    const cycles=multi||file?.format==='revival-review/5'
     const timed=cycles||file?.format==='revival-review/4'
     const extended=timed||file?.format==='revival-review/3'
     const panel=extended||file?.format==='revival-review/2'
-    if(!fields(file,cycles?['format','date','units','panel','context','cycles']:timed?['format','date','units','panel','context']:panel?['format','date','units','panel']:['format','date','units'])||
+    if(!fields(file,multi?['format','date','units','panel','context','cycles','passes']:cycles?['format','date','units','panel','context','cycles']:timed?['format','date','units','panel','context']:panel?['format','date','units','panel']:['format','date','units'])||
        (!panel&&file.format!=='revival-review/1')||
        typeof file.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.date)||
        !Number.isFinite(Date.parse(file.date))||new Date(file.date).toISOString().slice(0,10)!==file.date||
@@ -25102,6 +25528,32 @@ globalThis.PreservationDrill=(()=>{
         }
       }
     }
+    if(multi){
+      if(!fields(file.passes,panels))throw Error('Missing cycle log.')
+      for(const id of panels){
+        const slots=file.passes[id]
+        if(!Array.isArray(slots)||slots.length!==file.units[id].slots.length)throw Error('Invalid cycle log.')
+        for(let i=0;i<slots.length;i++){
+          const list=slots[i],log=file.context[id][i],settings=file.cycles[id][i]
+          if(!Array.isArray(list)||list.length>16)throw Error('Keep up to sixteen cycles per slot.')
+          let end=0
+          for(const r of list){
+            const states=['notes','pulse','transport']
+            if(!fields(r,['startMs','endMs',...states])||
+               !Number.isSafeInteger(r.startMs)||!Number.isSafeInteger(r.endMs)||
+               r.startMs<end||r.startMs>=r.endMs||r.endMs>86400000||
+               states.some(k=>!['unknown','active','quiet'].includes(r[k])))
+              throw Error('Enter ordered, non-overlapping cycles.')
+            if(r.notes!=='unknown'&&settings.channel===null)throw Error('Specify the monitored channel.')
+            if(states.some(k=>r[k]!=='unknown')&&(log.fromMs===null||log.fromMs>r.startMs||log.toMs<r.endMs))
+              throw Error('Traffic requires coverage of the whole cycle.')
+            if(log.input==='quiet'&&states.some(k=>r[k]==='active'))
+              throw Error('Active events conflict with a quiet interval.')
+            end=r.endMs
+          }
+        }
+      }
+    }
     if(file.units['monotribe-a'].alias===file.units['monotribe-b'].alias)
       throw Error('Use distinct MONOTRIBE aliases.')
     return file
@@ -25118,10 +25570,14 @@ globalThis.PreservationDrill=(()=>{
     return Object.fromEntries(units.filter(r=>panels.includes(r.id)).map(r=>[r.id,
       r.slots.map(()=>({channel:null,clock:'unknown',division:'unknown',startMs:null,endMs:null}))]))
   }
+  function passSheet({units}){
+    return Object.fromEntries(units.filter(r=>panels.includes(r.id)).map(r=>[r.id,r.slots.map(()=>[])]))
+  }
   const marked=r=>r&&Object.values(r).some(x=>x!==null&&x!=='unknown')
   function recorded(r){return r&&(r.firmware||r.input!=='unknown'||r.fromMs!==null||r.toMs!==null)}
-  function dated({units,panel,context,cycles},date){
-    const measured=cycles&&Object.values(cycles).some(rows=>rows.some(marked))
+  function dated({units,panel,context,cycles,passes},date){
+    const multi=passes&&Object.values(passes).some(slots=>slots.some(rows=>rows.length))
+    const measured=multi||cycles&&Object.values(cycles).some(rows=>rows.some(marked))
     const timed=measured||context&&Object.values(context).some(rows=>rows.some(recorded))
     const detailed=panel&&Object.values(panel).some(positions=>positions.some(r=>Object.values(r).some(v=>v!=='unknown')))
     const extended=detailed&&Object.entries(panel).some(([id,rows])=>rows.some(row=>
@@ -25130,7 +25586,8 @@ globalThis.PreservationDrill=(()=>{
       [id,panel[id].map(r=>Object.fromEntries(aspects.map(k=>[k,r[k]])))]))}
 
     if(measured)extra.cycles=structuredClone(cycles)
-    return validateReview({format:measured?'revival-review/5':timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
+    if(multi)extra.passes=structuredClone(passes)
+    return validateReview({format:multi?'revival-review/6':measured?'revival-review/5':timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
       units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
   }
   function compareDates(a,b){
@@ -25169,6 +25626,13 @@ globalThis.PreservationDrill=(()=>{
             if([coverage(left,x),coverage(right,y)].some(v=>v!=='monitored throughout'))
               panel.push('M'+(i+1)+' · Traffic outside the observed interval remains unknown')
           }
+          const before=a.passes?.[id]?.[i]??[],after=b.passes?.[id]?.[i]??[]
+          for(let n=0;n<Math.max(before.length,after.length);n++){
+            const bounds=r=>r?r.startMs+'–'+r.endMs+' ms':'unknown'
+            const compare=k=>pair(before[n]?.[k]??'unknown',after[n]?.[k]??'unknown')
+            panel.push('M'+(i+1)+' · Pass '+(n+1)+' · '+pair(bounds(before[n]),bounds(after[n]))+
+              ' · Notes/CC '+compare('notes')+' · MIDI clock '+compare('pulse')+' · Transport/position '+compare('transport'))
+          }
           if(!recorded(x)&&!recorded(y))continue
           const span=r=>r?.fromMs==null?'unknown':r.fromMs+'–'+r.toMs+' ms'
           const input=r=>r?.input??'unknown'
@@ -25192,7 +25656,7 @@ globalThis.PreservationDrill=(()=>{
     })
     return {from:a.date,to:b.date,rows}
   }
-  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,observationSheet,cycleSheet,aspects,fieldsFor})
+  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,observationSheet,cycleSheet,passSheet,aspects,fieldsFor})
 })()
 </script>
 <script>

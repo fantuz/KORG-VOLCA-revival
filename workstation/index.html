@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.45</title>
+<title>Volca Revival Studio 2.46</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -171,7 +171,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.45</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.46</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -864,6 +864,21 @@
 <dialog id="destination"><h2>Copy scene to…</h2><p>Replaces the destination. Undo is available.</p><div class="actions" id="targets"></div><button id="cancel">Cancel</button></dialog>
 <dialog id="soloReview" aria-labelledby="soloHeading">
   <div class="actions"><strong id="soloHeading">Compare take</strong><button id="soloClose">Close</button></div>
+  <div class="actions soloTakes">
+    <div id="soloInstruments" role="group" aria-label="Select the take to edit">
+      <button id="soloKeys">Keys</button><button id="soloBeats">BEATS</button>
+    </div>
+    <button id="soloAdd">Add take…</button>
+    <input type="file" hidden id="soloFile" accept=".json,application/json">
+    <button id="soloUndo">Undo</button><button id="soloRedo">Redo</button>
+  </div>
+  <div id="soloImport" hidden>
+    <strong id="soloImportName"></strong>
+    <p id="soloImportSummary"></p>
+    <label><input type="checkbox" id="soloBoth" checked> Use Solo sound for both instruments</label>
+    <label><input type="checkbox" id="soloExtend"> Append missing scenes to the arrangement</label>
+    <div class="actions"><button id="soloCommit" class="light">Add take</button><button id="soloCancel">Cancel</button></div>
+  </div>
   <div class="soloRoute">
     <label>Sequencer &amp; export
       <select id="soloSound"><option value="studio">Studio sound</option><option value="native">Solo sound</option></select>
@@ -875,14 +890,27 @@
       <label>Automation <select id="soloParameter"></select></label>
       <label><input type="checkbox" id="soloMotion"> Play movements</label>
     </div>
-    <canvas id="soloTrace" width="1000" height="136" role="img"></canvas>
+    <canvas id="soloTrace" width="1100" height="190" role="img"></canvas>
+    <div id="soloPoints" class="actions">
+      <label>Point <select id="soloPoint"></select></label>
+      <label>Time (ms) <input id="soloAt" type="number" min="0" step="0.001"></label>
+      <label>Value <input id="soloValue" type="number" min="0" max="100" step="1"><select id="soloChoice" hidden></select></label>
+      <button id="soloUpdate">Apply</button>
+    </div>
+    <div class="actions soloTools">
+      <button id="soloInsert">Add point</button><button id="soloDelete">Delete point</button>
+      <button id="soloRestore">Reset curve</button>
+    </div>
     <small id="soloTraceInfo"></small>
   </section>
   <p id="soloSummary"></p>
   <div id="soloCounts" aria-label="Source and grid attacks per bar"></div>
   <div class="actions">
     <button class="light" id="soloSource">▶ Original</button>
+    <button id="soloEdited">▶ Edited</button>
+    <button id="soloFrozen">▶ Frozen</button>
     <button id="soloGrid">▶ Grid</button>
+    <label><input id="soloLoop" type="checkbox"> Loop</label>
     <button id="soloStop" disabled>Stop</button>
   </div>
   <p id="soloStatus" role="status"></p>
@@ -899,6 +927,7 @@
 <script src="../keys/capture.js"></script>
 <script src="../beats/voice.js"></script>
 <script src="../beats/capture.js"></script>
+<script src="solo_parts.js"></script>
 <script src="project.js"></script>
 <script src="../monotribe/studio.js"></script>
 <script src="library.js"></script>

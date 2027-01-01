@@ -79,6 +79,16 @@ def verify_exit_reads(readings, *, through=None):
             raise ValueError("Unverified Windows exit reads")
 
 
+def final_launch_read(executable):
+    """Check after installed-file hashing and before the retry driver starts."""
+    code = guard.exclusive_error(executable)
+    start = time.monotonic()
+    event("final-launch-read", "refused" if code else "available", winerror=code)
+    if code:
+        raise RuntimeError(f"Reader appeared during retry verification ({code})")
+    return start
+
+
 class ObservedUpgrade(upgrade.Upgrade):
     """Observe the installed files as soon as Node sees the Electron child exit."""
 
@@ -94,6 +104,8 @@ class ObservedUpgrade(upgrade.Upgrade):
         if len(frame) == 8 and frame[:4] == b"VR31":
             electron = int.from_bytes(frame[4:], "little")
             if electron and driver.poll() is None:
+                if getattr(self, "launch_start", None) is not None:
+                    self.first_signal = time.monotonic()
                 known = file_users.test_processes(os.getpid(), driver.pid, electron)
                 if driver.poll() is None:
                     self.known = known
@@ -104,6 +116,8 @@ class ObservedUpgrade(upgrade.Upgrade):
     def run_driver(self, phase, version):
         args = ["node", upgrade.DRIVER, self.executable, self.work, version, phase]
         env = dict(os.environ, STUDIO_SETUP_OBSERVER="pipe")
+        self.first_signal = None
+        self.launch_start = final_launch_read(self.executable) if phase == "retry" else None
         with subprocess.Popen(args, env=env, stdout=subprocess.PIPE) as driver:
             with ThreadPoolExecutor(max_workers=1) as pool:
                 reader = pool.submit(self.identify_driver, driver)
@@ -113,6 +127,10 @@ class ObservedUpgrade(upgrade.Upgrade):
                     driver.kill()
                     raise
                 reader.result()
+            if self.launch_start is not None:
+                elapsed = None if self.first_signal is None else round(1000 * (self.first_signal - self.launch_start))
+                event("retry-heartbeat", "observed" if elapsed is not None else "unknown",
+                      launchToSignalMs=elapsed)
             if status:
                 raise subprocess.CalledProcessError(status, args)
 

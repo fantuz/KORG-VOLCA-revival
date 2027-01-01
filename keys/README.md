@@ -4,6 +4,8 @@
 
 [![Three notes held in Poly mode on VOLCA Keys Solo](../workstation/keys-2.43.png)](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html)
 
+[Studio 2.46](../workstation/guide-2.46.md) · Bring Keys and BEATS together with **Compare take → Add take…**. Edit one control lane at a time and keep both sources in Project MIDI.
+
 [Studio 2.45 playback](../workstation/guide-2.45.md) · Choose **Compare take → Solo sound** to play recorded parameter changes through the sequencer, A/B loop and WAV exports.
 
 Use **Store A** to compare a reference over held notes, or capture up to eight bars. Open the take in Studio to compare the recorded patch and grid. [Capture guide](../workstation/guide-2.44.md#capture-a-take) · [Wake measurements](../workstation/results-2.43.md). The original [Keys motion viewer](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) remains available for sequence comparisons.

@@ -1,5 +1,9 @@
 # Desktop installation and upgrade checks
 
+In 2.46 the driver checks the executable once more after verifying the installed tree, immediately before launching the retry driver. A failed read stops the retry. The disposable Setup and portable fixtures also introduce a reader after the previous clear check. Look for `retry-final-reader`, a sharing or lock violation (32 or 33) and an unchanged saved project. This is a deliberate refusal.
+
+On a successful Setup retry, `launchToSignalMs` measures the interval from the last check to the driver's first launch signal. It includes process startup. It does not measure UI or audio readiness. A reader could still acquire a handle during that interval. Keep unexpected refusals in the evidence even if a subsequent job succeeds. Never terminate an unknown reader or delete a profile to make this test pass.
+
 In 2.45 the Windows Setup rehearsal verifies the saved Project MIDI and rollback report before retry and again before launch. An exclusive read must succeed at the latter point. After failure the journal records the stage, original error class and whether the saved project still matches. An unreadable file yields an unknown result. No later observation authorizes a second attempt. The hosted recovery fixture exercises this guard on disposable copies using a controlled reader. This covers a particular gap, and a new process could still open the executable after the check.
 
 In 2.44 the per-user Setup driver rechecks the rollback report against the earlier draft and checkpoint, and hashes Performance.mid again just before retry. A mismatch stops the trial before reinstalling. A late release followed by three clear reads also gets three further probes separated by 250, 500 and 1,000 ms. Read the individual monotonic timestamps and codes in the progress log. No series of later observations turns a refusal into a pass.

@@ -489,7 +489,7 @@ def source_change(snapshot, digest, destination):
     return dict(snapshotPreserved=True, partialVerified=True, changed=True, promoted=False)
 
 
-def before_launch(work, executable, earlier):
+def before_launch(work, executable, earlier, *, after_read=False):
     """Exercise the retry guard on a disposable verified copy without opening the app."""
     from . import setup_steps
 
@@ -504,13 +504,25 @@ def before_launch(work, executable, earlier):
         def unexpected():
             raise AssertionError("Late reader passed the pre-launch guard")
 
+        def after_verification():
+            reader()
+            setup_steps.final_launch_read(executable)
+            unexpected()
+
         with patch.object(setup_steps, "event") as report:
             try:
-                setup_steps.retry_install(probe, earlier, executable, reader, unexpected)
+                if after_read:
+                    setup_steps.retry_install(probe, earlier, executable, lambda: None, after_verification)
+                else:
+                    setup_steps.retry_install(probe, earlier, executable, reader, unexpected)
             except RuntimeError:
-                refusal, evidence = report.call_args_list
+                *first, refusal, evidence = report.call_args_list
+                if after_read and (len(first) != 1 or first[0].kwargs["winerror"] != 0
+                                   or refusal.args[0] != "final-launch-read"):
+                    raise
                 code = refusal.kwargs["winerror"]
-                if (code not in (32, 33) or evidence.kwargs["stage"] != "before-launch"
+                stage = "launch" if after_read else "before-launch"
+                if (code not in (32, 33) or evidence.kwargs["stage"] != stage
                         or evidence.kwargs["projectPreserved"] is not True):
                     raise
             else:
@@ -543,6 +555,8 @@ def trial(work, archive, app, edition, unavailable, backup_root):
 
     late_launch = before_launch(work, driver.executable, earlier)
     print(json.dumps(dict(fixture="retry-reader", edition=edition, **late_launch)), flush=True)
+    after_read = before_launch(work, driver.executable, earlier, after_read=True)
+    print(json.dumps(dict(fixture="retry-final-reader", edition=edition, firstRead=0, **after_read)), flush=True)
     refusal = before_copy(snapshot, digest, work / "new-reader")
     print(json.dumps(dict(fixture="before-copy", edition=edition, **refusal)), flush=True)
     during = during_copy(snapshot, digest, work / "during-copy")

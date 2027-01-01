@@ -172,7 +172,8 @@ globalThis.StudioLongRehearsal=(()=>{
         const selected=new Set([94,95,146,peak+1])
         if(late)selected.add(late)
         const extra=wallStart===undefined?{}:{wallPeak:slowest+1,batchReads:timing.batchReads}
-        if(extra.wallPeak)for(const step of [265,266,267,268,269,307,extra.wallPeak])selected.add(step)
+        if(extra.wallPeak)extra.opening=true
+        if(extra.wallPeak)for(const step of [1,6,7,265,266,267,268,269,307,extra.wallPeak])selected.add(step)
         const rows=Array.from(selected).sort((a,b)=>a-b).map(step=>{
           const i=step-1
           return {step,...(extra.wallPeak?{wallMs:wall[i]}:{}),entryMs:entry[i],voiceMs:Array.from(voices.subarray(offsets[i],offsets[i+1]),ms),
@@ -216,12 +217,13 @@ globalThis.StudioLongRehearsal=(()=>{
     if(!Object.hasOwn(r??{},'setup'))return reviewStall(r,review224)
     const {setup:s,...base}=r
     reviewStall(base,review224)
-    const wall=Object.hasOwn(s??{},'wallPeak')
+    const wall=Object.hasOwn(s??{},'wallPeak'),opening=wall&&s.opening===true
     check(r.cycles===8&&r.workload==='dense'&&r.clocks&&
-      exact(s,['fillSteps','tailSteps','peakStep','rows',...(wall?['wallPeak','batchReads']:[])])&&count(s.peakStep,448)&&s.peakStep>0&&
+      exact(s,['fillSteps','tailSteps','peakStep','rows',...(wall?['wallPeak','batchReads']:[]),...(opening?['opening']:[])])&&count(s.peakStep,448)&&s.peakStep>0&&
       count(s.fillSteps,448)&&count(s.tailSteps,448-s.fillSteps)&&
       (r.mode==='balanced'||!s.fillSteps&&!s.tailSteps)&&Array.isArray(s.rows))
     const expected=new Set([94,95,146,s.peakStep])
+    if(opening)for(const step of [1,6,7])expected.add(step)
     if(r.late.length)expected.add(r.late[0].step)
     if(wall){
       check(count(s.wallPeak,448)&&s.wallPeak>0&&count(s.batchReads,448)&&(!s.batchReads||r.mode==='balanced'))

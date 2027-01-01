@@ -26,13 +26,14 @@
   }
   draw()
   function releaseAudio(){
-    ++epoch;pending=null;node?.port.close();node=null
+    ++epoch;pending=null;resuming=null;node?.port.close();node=null
     meter=null;cancelAnimationFrame(scopeTimer);draw()
     ctx?.close().catch(()=>{});ctx=null
     $('power').textContent='STANDBY'
     $('resumeAudio').hidden=true
   }
-  async function movingClock(context,ticket){
+  let clockSerial=0,resuming=null
+  async function movingClock(context,ticket,confirmRender=false){
     // An installed worklet and a resolved resume() can still precede the
     // first render quantum. A complete MIDI gesture can otherwise land at 0.
     const first=context.currentTime,deadline=performance.now()+4000
@@ -41,6 +42,18 @@
       if(performance.now()>=deadline)throw Error('Audio clock did not start. Select an active audio output and retry.')
       await new Promise(resolve=>setTimeout(resolve,5))
     }
+    if(!poly||!confirmRender||ticket!==epoch||!node)return
+    const port=node.port,id=++clockSerial
+    await new Promise((resolve,reject)=>{
+      const cleanup=()=>{clearTimeout(timer);port.removeEventListener('message',reply)}
+      const reply=e=>{
+        if(e.data?.rendered!==id)return
+        cleanup();resolve()
+      }
+      const timer=setTimeout(()=>{cleanup();reject(Error('Keys audio did not resume. Press Resume audio again.'))},3500)
+      port.addEventListener('message',reply);port.start()
+      port.postMessage({checkClock:id})
+    })
   }
   function unlock(){
     if(node){
@@ -83,13 +96,19 @@
     })
     return pending
   }
-  async function resumeAudio(){
+  function resumeAudio(){
+    if(resuming)return resuming
+    const job=resumeOnce().finally(()=>{if(resuming===job)resuming=null})
+    resuming=job
+    return job
+  }
+  async function resumeOnce(){
     const context=ctx,ticket=epoch
     if(!node||!context)return
     try{
       await context.resume()
       if(ticket!==epoch)return
-      await movingClock(context,ticket)
+      await movingClock(context,ticket,true)
       if(ticket!==epoch||context.state!=='running')return
       $('power').textContent='AUDIO ON'
       $('resumeAudio').hidden=true

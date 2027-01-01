@@ -203,6 +203,7 @@ if(typeof document!=='undefined'){
       }
       review.context=PreservationDrill.observationSheet(review)
       review.cycles=PreservationDrill.cycleSheet(review)
+      review.passes=PreservationDrill.passSheet(review)
       review.panel=PreservationDrill.panelSheet(review)
       const panel=$('panelObservations')
       panel.replaceChildren()
@@ -249,6 +250,33 @@ if(typeof document!=='undefined'){
             for(const value of ['unknown',...options])menu.add(new Option(value,value))
             menu.value=cycle[key];menu.onchange=()=>{cycle[key]=menu.value}
           }
+          const passes=review.passes[id][+position.value],group=add(controls,'div','cyclePasses')
+          add(group,'p',null,'Optional cycle log · Use one recording and channel. Enter up to 16 non-overlapping cycles. Keep partial or unmonitored streams unknown.')
+          const list=add(group,'div'),append=add(group,'button',null,'Add observed cycle')
+          function paintPasses(){
+            list.replaceChildren();append.disabled=passes.length>=16
+            passes.forEach((pass,index)=>{
+              const box=add(list,'fieldset')
+              add(box,'legend',null,'Pass '+(index+1))
+              for(const [key,label] of [['startMs','Start ms'],['endMs','End ms']]){
+                const f=add(add(box,'label',null,label+' '),'input')
+                f.type='number';f.min=0;f.max=86400000
+                f.value=pass[key]??''
+                f.oninput=()=>{pass[key]=f.valueAsNumber}
+              }
+              for(const [key,label] of [['notes','Notes/CC'],['pulse','MIDI clock'],['transport','Transport/position']]){
+                const menu=add(add(box,'label',null,label+' '),'select')
+                for(const value of ['unknown','quiet','active'])menu.add(new Option(value,value))
+                menu.value=pass[key];menu.onchange=()=>{pass[key]=menu.value}
+              }
+              add(box,'button',null,'Remove pass').onclick=()=>{passes.splice(index,1);paintPasses()}
+            })
+          }
+          append.onclick=()=>{
+            passes.push({startMs:null,endMs:null,notes:'unknown',pulse:'unknown',transport:'unknown'})
+            paintPasses()
+          }
+          paintPasses()
           const traffic=add(add(controls,'label',null,'Incoming MIDI '),'select')
           for(const state of ['unknown','quiet','active'])traffic.add(new Option(state,state))
           traffic.value=context.input
@@ -269,7 +297,7 @@ if(typeof document!=='undefined'){
     try{
       const dated=PreservationDrill.dated(inventory,$('reviewDate').value)
       download('review-'+dated.date+'.private.json',dated)
-    }catch{$('inventoryNote').textContent='Check the date, distinct aliases and firmware (e.g. 1.04). Known traffic requires start and end times in ms, within 24 hours. Check both cycle boundaries and channel 1–16.'}
+    }catch{$('inventoryNote').textContent='Check the date, distinct aliases and firmware (e.g. 1.04). Known traffic requires start and end times in ms, within 24 hours. Check channel 1–16 and non-overlapping cycles. Only covered cycles can report traffic. Active events conflict with a quiet interval.'}
   }
   $('openReviews').onclick=()=>{if(!busy)$('datedReviews').click()}
   $('datedReviews').onchange=async e=>{
