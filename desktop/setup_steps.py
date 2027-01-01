@@ -45,7 +45,9 @@ def read_exit_stamp(stamp):
         except PermissionError:
             if attempt == 5:
                 raise
-            time.sleep(.01)
+            # Six reads still bound the check. Back off when an external
+            # reader outlasts the first few polls (310 ms total sleep).
+            time.sleep(.01 * 2**attempt)
 
 
 def exit_version(stage):

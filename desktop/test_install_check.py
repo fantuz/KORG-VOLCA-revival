@@ -524,6 +524,16 @@ class InstallTests(unittest.TestCase):
         with patch.object(Path, "read_text", return_value="invalid"), self.assertRaises(ValueError):
             setup_steps.read_exit_stamp(marker)
 
+    def test_delayed_exit_stamp_keeps_the_original_timestamp(self):
+        with patch.object(Path, "read_text", side_effect=[PermissionError()] * 5 + ["12345"]), \
+                patch.object(setup_steps.time, "sleep") as pause:
+            self.assertEqual(setup_steps.read_exit_stamp(Path("only-the-driver-stamp")), 12345)
+        self.assertEqual([call.args[0] for call in pause.call_args_list], [.01, .02, .04, .08, .16])
+        with patch.object(Path, "read_text", side_effect=FileNotFoundError()), \
+                patch.object(setup_steps.time, "sleep") as pause, self.assertRaises(FileNotFoundError):
+            setup_steps.read_exit_stamp(Path("only-the-driver-stamp"))
+        pause.assert_not_called()
+
     def test_observer_rechecks_only_roles_still_busy(self):
         self.read_probe.side_effect = [32, 0, 33, 32, 0, 0]
         with patch.object(guard, "time") as clock:
