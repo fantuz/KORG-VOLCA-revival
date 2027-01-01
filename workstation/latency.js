@@ -79,6 +79,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.setupGuards=0
     this.setupPreview=false
     this.setupSeconds=0
+    this.setupStartedMs=null
     this.clockAnchor=null
     this.clockStart=null
     this.clockBalance=null
@@ -758,6 +759,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.setupPreview=false
     this.stepEntry=now
     this.setupSeconds=0
+    this.setupStartedMs=this.mode==='balanced'?performance.now():null
     this.busyLive=false
     this.rollPreview=false
     if(this.clockPreview)this.clockGuards++
@@ -844,9 +846,13 @@ globalThis.StudioTiming=class StudioTiming {
     // A slow chord can consume another step's preparation budget inside
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
+    // Intel can spend >75 ms building a chord while the audio clock
+    // advances much less. Only count this wall time between dense groups.
+    const wallCostly=running&&this.stepVoices>=8&&this.setupStartedMs!=null&&
+      performance.now()-this.setupStartedMs>=75
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
     const checkRoll=running&&this.horizon===.400
-    const checkAudible=checkRoll||this.sceneEntry!=null||fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
+    const checkAudible=checkRoll||this.sceneEntry!=null||fill||uneven||stressed||watch||costly||wallCostly||checkPair||checkChord||this.earlyScene!=null
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -872,7 +878,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.sceneLead=this.sceneEntry!=null&&next.position>0&&audible>=6
     if(watch&&paired&&next.step!==0&&next.position&&audible>=6)
       this.liveCandidate={score,scene:next.scene,position:next.position,step:this.steps,audible}
-    if(running&&costly&&this.setupSeconds>=.075&&audible>=8&&next.position>0&&next.step!==0)
+    if(running&&(wallCostly||costly&&this.setupSeconds>=.075)&&audible>=8&&next.position>0&&next.step!==0)
       this.busyBatch={score,scene:next.scene,position:next.position,step:this.steps}
     if(running&&audible>=16)this.rollCandidate={scene:next.scene,position:next.position}
     this.pairStart=checkPair&&audible>=16
@@ -889,7 +895,7 @@ globalThis.StudioTiming=class StudioTiming {
       this.openingStep?.step===this.steps&&(this.quickChord||this.startLead===this.openingLead())&&audible>0
     this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
-    this.setupPreview=costly&&!this.sustained&&(audible>=8||audible>0&&this.setupSeconds>=.075)
+    this.setupPreview=!this.sustained&&(costly&&(audible>=8||audible>0&&this.setupSeconds>=.075)||wallCostly&&!!this.busyBatch)
     this.earlyChord=this.earlyScene!=null&&ordinary&&audible>=8&&count<16
     this.rollPreview=ordinary&&count>=16&&!this.setupPreview
     this.clockPreview=uneven&&audible>=8&&!this.sustained&&!this.setupPreview&&

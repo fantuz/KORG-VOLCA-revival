@@ -124,6 +124,21 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
 #drums .mute[aria-pressed=true]+.hit{opacity:.45}
 @media(max-width:960px){.beats .rack{grid-template-columns:repeat(2,minmax(0,1fr))}#drums{grid-template-columns:repeat(5,minmax(0,1fr))}.beats .rack section{padding:10px}}
 @media(max-width:560px){.beats .dial{--d:clamp(33px,12vw,52px)}.beats .knobs label,.beats .knobs output,#drums label{font-size:10px}.beats .rack section{padding:7px 4px}.beats .knobs{gap:1px}.beats .speed .dial,.beats .repeat .dial{--d:48px}.beats .knobs label{gap:3px}.beats .monitor label{font-size:10px}.beats #scope{height:42px}.beats .slider{gap:3px}#drums .part{padding:5px 2px}#drums{gap:3px}.pads-title{gap:7px}.pads-title b{font-size:13px}.pads-title span{font-size:11px}.pads-title button{padding:4px;font-size:11px}}
+.take-panel{display:flex;gap:7px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:11px 0 4px}
+.take-tools,.sound-pair{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font:12px var(--mono)}
+#pairInfo,#takeInfo{font:12px/1.35 var(--mono);color:#e6dfd3}
+#takeInfo{flex-basis:100%;text-align:right;color:var(--mint)}
+#takeBpm{background:#191c20;color:inherit;border:1px solid #68645f;border-radius:4px;padding:7px;width:62px;font:inherit}
+#recordTake{color:#ffa478}
+#recordTake[aria-pressed=true]{background:#ff9966;color:#201912}
+.take-panel button:disabled{opacity:.55}
+@media(max-width:700px){#takeInfo{text-align:left}.take-panel button{font-size:12px;padding:7px}.take-tools{gap:5px}}
+.take-tools select{font:inherit;min-width:0;width:86px}
+.take-tools label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.take-tools input[type=checkbox]{width:15px;height:15px;accent-color:var(--mint)}
+.beats .take-panel{border-top:1px solid #484b50;margin-top:15px}
+.beats #takeInfo{flex:1 1 216px}
+@media(max-width:700px){.take-tools{row-gap:8px}.take-panel{align-items:flex-start}.take-tools label{font-size:11px}}
 </style>
 </head>
 <body class="beats">
@@ -156,7 +171,15 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
   </div>
 <div class="pads-title"><b>Part mixer</b><span id="readout" role="status">Hit a pad or play A to ;</span><button id="unmute">Unmute all</button></div>
 <div id="drums" role="group" aria-label="Ten performance pads"></div>
-
+<div class="take-panel">  <div class="take-tools">
+    <label><input id="takeBpm" type="number" min="40" max="240" value="120" aria-label="Capture tempo"> BPM</label>
+    <select id="takeBars" aria-label="Take length"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select>
+    <label><input type="checkbox" id="countIn"> Count in</label>
+    <button id="recordTake" aria-pressed="false">● Capture bar</button>
+    <button id="saveTake" disabled title="Download this take and choose Open in Studio">Save take ↓</button>
+  </div>
+  <span id="takeInfo" role="status">First key starts one bar in 4/4. Open the saved take in Studio.</span>
+</div>
 </section>
 <div class="routing">
   <button id="resumeAudio" hidden>Resume audio</button>
@@ -584,11 +607,200 @@ globalThis.BeatsVoice=(()=>{
       }
       registerProcessor('beats-solo',Beats)`
   }
-  return {names,notes,levels,controls,defaults,kits,read,midi,Engine,worklet}
+  return {names,notes,levels,controls,defaults,kits,read,midi,Engine,samples,worklet}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsVoice
 </script>
-<script>'use strict'
+<script>// A mute change and a hit can share a timestamp. Preserve their order.
+'use strict'
+globalThis.BeatsCapture=(()=>{
+  const V=typeof module==='object'&&module.exports?require('./voice'):globalThis.BeatsVoice
+  const format='volca-beats-take/1',cache=new WeakMap()
+  const length=(bpm,bars)=>Math.round(240000000*bars/bpm)
+  const maskOf=muted=>muted.reduce((mask,m,i)=>mask|(+m<<i),0)
+  function check(ok){if(!ok)throw Error('Invalid BEATS Solo take.')}
+  function exact(o,fields){
+    check(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===fields.length&&fields.every(k=>Object.hasOwn(o,k)))
+  }
+  function int(n,lo,hi){check(Number.isInteger(n)&&n>=lo&&n<=hi)}
+  function validate(t){
+    exact(t,['format','kit','bpm','bars','events','trimmed','expression'])
+    check(t.format===format&&typeof t.trimmed==='boolean'&&typeof t.expression==='boolean')
+    int(t.bpm,40,240);check([1,2,4,8].includes(t.bars))
+    V.read({format:'volca-beats-kit/1',kit:t.kit})
+    check(Array.isArray(t.events)&&t.events.length>=2&&t.events.length<=2048)
+    check(t.events[0]?.at===0&&Number.isInteger(t.events[0].mask))
+    let last=0,hits=0
+    for(const e of t.events){
+      int(e?.at,last,length(t.bpm,t.bars)-1);last=e.at
+      if(Object.hasOwn(e,'mask')){
+        exact(e,['at','mask']);int(e.mask,0,1023)
+      }else{
+        exact(e,['at','pad','velocity']);int(e.pad,0,9);int(e.velocity,1,127);hits++
+      }
+    }
+    check(hits>0)
+    return t
+  }
+  function recorder(getKit,muted,finish,now=()=>performance.now()){
+    let take,start,limit,hits
+    const elapsed=()=>start===null?0:Math.round((now()-start)*1000)
+    function arm(bpm,bars=1,at=null){
+      int(bpm,40,240);check([1,2,4,8].includes(bars))
+      take={format,bpm,bars,kit:null,events:[],trimmed:false,expression:false}
+      start=at;limit=length(bpm,bars);hits=0
+    }
+    function stop(trimmed=false){
+      if(!take)return
+      const t=take;take=null
+      t.trimmed=trimmed
+      finish(hits?validate(t):null)
+    }
+    function push(e){
+      if(!take)return
+      const first=start===null
+      const at=first?0:elapsed()
+      if(at<0)return
+      if(at>=limit||take.events.length>=2048)return stop(true)
+      if(!hits){
+        if(e.mask!==undefined||muted[e.pad])return
+        if(first)start=now()
+        take.kit={...getKit()}
+        take.events.push({at:0,mask:maskOf(muted)})
+      }
+      take.events.push({at,...e})
+      if(e.pad!==undefined)hits++
+    }
+    function poll(){
+      if(!take)return null
+      const at=elapsed()
+      if(at>=limit){stop();return null}
+      return {count:hits,beat:1+Math.floor(4*take.bars*at/limit)}
+    }
+    return {arm,stop,poll,get armed(){return !!take},hit:(pad,velocity)=>push({pad,velocity}),
+      mutes:()=>push({mask:maskOf(muted)}),expression(){if(take&&hits)take.expression=true}}
+  }
+  function prepare(t,S){
+    const parts=Array.from({length:t.bars},()=>Array.from({length:10},(_,i)=>({row:S.empty(i+12),hits:[]})))
+    let mask=0
+    for(const e of t.events){
+      if(e.mask!==undefined){mask=e.mask;continue}
+      if(mask&(1<<e.pad))continue
+      const pos=Math.min(384*t.bars-1,Math.round(e.at*384*t.bars/length(t.bpm,t.bars)))
+      const {row,hits}=parts[Math.floor(pos/384)][e.pad],at=pos%384
+      hits.push({at,velocity:e.velocity})
+      // A single grid cell shows the first strike. Source playback keeps flams.
+      const cell=row.steps[Math.floor(at/24)]
+      if(!cell.velocity)cell.velocity=e.velocity
+    }
+    return parts
+  }
+  function project(t,S){
+    validate(t)
+    const p=S.make()
+    p.name='BEATS Solo take';p.bpm=t.bpm;p.chain=S.letters.slice(0,t.bars);p.chaining=t.bars>1
+    p.beatsTake=S.clone(t)
+    prepare(t,S).forEach((parts,scene)=>parts.forEach(({row},i)=>{p.scenes[scene][i+12]=row}))
+    p.meta.notes='BEATS Solo · Original kit, hits, velocities and mute changes stored in project.'
+    return S.validate(p)
+  }
+  function source(p,scene,i){
+    const t=p.beatsTake
+    if(!t||p.soloGrid||scene>=t.bars||i<12||i>21)return null
+    if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
+    const {row,hits}=cache.get(t)[scene][i-12],part=p.scenes[scene][i]
+    return part.length===16&&row.steps.every((s,n)=>['velocity','condition','depth','stutter'].every(
+      k=>s[k]===part.steps[n][k]))?hits:null
+  }
+  function events(p,scene,i,n){
+    const hits=source(p,scene,i)
+    if(!hits)return null
+    const begin=(n%16)*24
+    return hits.filter(h=>h.at>=begin&&h.at<begin+24).map(h=>({note:V.notes[i-12],velocity:h.velocity,
+      offset:h.at-begin,gate:Math.min(12,begin+24-h.at)}))
+  }
+  return {format,length,validate,recorder,project,source,events}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsCapture
+
+;// Use the audio clock for the clicks. The event recorder uses performance.now().
+'use strict'
+globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
+  const $=id=>document.getElementById(id),button=$('recordTake'),info=$('takeInfo')
+  let last,timer,clicks=[],start=null,attempt=0
+  const inputs=['takeBpm','takeBars','countIn']
+  const recorder=create(t=>{
+    clearInterval(timer)
+    for(const tone of clicks)tone.stop()
+    clicks=[]
+    if(t)last=t
+    info.textContent=t?describe(t)+(t.trimmed?' Input trimmed.':'')+(t.expression?' Opening sound only.':'')+
+      ' Save take, then choose Open in Studio.':'Capture cancelled. No new notes.'
+    refresh()
+  })
+  function refresh(){
+    const armed=recorder.armed
+    button.textContent=armed?'■ Stop':+$('takeBars').value===1?'● Capture bar':'● Capture take'
+    button.setAttribute('aria-pressed',String(armed))
+    for(const id of inputs)$(id).disabled=armed
+    $('saveTake').disabled=armed||!last
+    update?.(armed)
+  }
+  function hint(){
+    refresh()
+    info.textContent=$('countIn').checked?'Four clicks, then record from beat one. Rests are kept.':
+      'First note starts recording in 4/4. Open the saved take in Studio.'
+  }
+  $('takeBars').onchange=$('countIn').onchange=hint
+  function count(ctx,bpm){
+    const first=ctx.currentTime+.06,beat=60/bpm
+    for(let i=0;i<4;i++){
+      const at=first+i*beat,tone=ctx.createOscillator(),gain=ctx.createGain()
+      tone.frequency.value=i?750:1050
+      gain.gain.setValueAtTime(.075,at);gain.gain.exponentialRampToValueAtTime(.0001,at+.045)
+      tone.connect(gain).connect(ctx.destination)
+      tone.onended=()=>{tone.disconnect();gain.disconnect()}
+      tone.start(at);tone.stop(at+.05);clicks.push(tone)
+    }
+    return performance.now()+1000*(first+4*beat-ctx.currentTime)
+  }
+  button.onclick=async()=>{
+    if(recorder.armed)return recorder.stop()
+    const bpm=+$('takeBpm').value,bars=+$('takeBars').value,lead=$('countIn').checked
+    if(!Number.isInteger(bpm)||bpm<40||bpm>240){info.textContent='Choose 40 to 240 BPM.';return}
+    if(last&&!confirm('Record over the last take? Save it first to keep a copy.'))return
+    const ticket=++attempt
+    button.disabled=true
+    try{
+      const ctx=await ready()
+      if(!ctx||ctx.state!=='running'||ticket!==attempt)return
+      reset()
+      start=lead?count(ctx,bpm):null
+      recorder.arm(bpm,bars,start);refresh()
+      info.textContent=lead?'Count in · 4':'Ready · Play the first note to start.'
+      timer=setInterval(()=>{
+        const r=recorder.poll()
+        if(!r)return
+        if(start!==null&&performance.now()<start)
+          info.textContent='Count in · '+Math.min(4,Math.ceil((start-performance.now())*bpm/60000))
+        else if(start!==null||r.count)
+          info.textContent='Recording · Bar '+(1+Math.floor((r.beat-1)/4))+' / '+bars+
+            ' · Beat '+(1+(r.beat-1)%4)+' · '+r.count+(r.count===1?' note':' notes')
+      },35)
+    }finally{button.disabled=false}
+  }
+  $('saveTake').onclick=()=>{
+    if(!last)return
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(last)],{type:'application/json'}))
+    a.download=name+'-Solo.take.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  for(const event of ['pagehide','blur'])window.addEventListener(event,()=>{++attempt;recorder.stop()})
+  hint()
+  return recorder
+}
+
+;'use strict'
 ;(()=>{
   const V=BeatsVoice,$=id=>document.getElementById(id),say=s=>$('status').textContent=s
   const letters='ASDFGHJKL;',muted=Array(10).fill(false),lights=[],labels={
@@ -604,7 +816,9 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsVoice
     for(let i=0;i<420;i++)scope.lineTo(i,42-data[i]*52)
     scope.stroke();frame=requestAnimationFrame(()=>draw(meter))
   }
+  let capture
   function panic(){
+    capture?.stop()
     epoch++
     node?.port.postMessage({panic:true})
     for(const pad of document.querySelectorAll('.hit'))pad.classList.remove('lit')
@@ -656,6 +870,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsVoice
   }
   $('resumeAudio').onclick=async()=>{if(await start())say('Audio resumed. Play a fresh hit.')}
   function fire(pad,velocity){
+    capture.hit(pad,velocity)
     if(muted[pad])return
     node.port.postMessage({pad,velocity})
     const key=$('hit'+pad)
@@ -681,6 +896,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsVoice
     $('mute'+i).onclick=()=>{muted[i]=!muted[i];mutes()}
   }
   function mutes(){
+    capture.mutes()
     node?.port.postMessage({muted})
     muted.forEach((m,i)=>$('mute'+i).setAttribute('aria-pressed',String(m)))
   }
@@ -688,6 +904,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsVoice
   document.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
     if(e.code==='Escape')return panic()
+    if(e.target.closest?.('.take-tools label'))return
     const i=e.code==='Semicolon'?9:letters.indexOf(e.code.startsWith('Key')?e.code.slice(3):'!')
     if(i>=0){e.preventDefault();hit(i,e.shiftKey?127:106)}
   })
@@ -724,6 +941,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsVoice
   }
   function update(id,v){
     if(kit[id]===v)return
+    capture.expression()
     kit[id]=v;node?.port.postMessage({kit});paint(id);preset.value=''
   }
   for(const id in kit){paint(id);$(id).oninput=()=>update(id,+$(id).value)}
@@ -783,6 +1001,11 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsVoice
     catch(e){say(e.message)}
     input.value=link.selected
   }
+  capture=SoloRecord({name:'Beats',
+    create:finish=>BeatsCapture.recorder(()=>kit,muted,finish),
+    ready:async()=>await start()?context:null,reset:panic,
+    describe:t=>t.events.filter(e=>e.pad!==undefined).length+' hits · '+(t.events.filter(e=>e.mask!==undefined).length-1)+' mute changes.'
+  })
   window.addEventListener('blur',panic)
   for(const event of ['pagehide','freeze']) (event==='freeze'?document:window).addEventListener(event,()=>{close();shutdown()})
 })()

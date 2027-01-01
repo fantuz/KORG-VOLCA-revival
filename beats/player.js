@@ -14,7 +14,9 @@
     for(let i=0;i<420;i++)scope.lineTo(i,42-data[i]*52)
     scope.stroke();frame=requestAnimationFrame(()=>draw(meter))
   }
+  let capture
   function panic(){
+    capture?.stop()
     epoch++
     node?.port.postMessage({panic:true})
     for(const pad of document.querySelectorAll('.hit'))pad.classList.remove('lit')
@@ -66,6 +68,7 @@
   }
   $('resumeAudio').onclick=async()=>{if(await start())say('Audio resumed. Play a fresh hit.')}
   function fire(pad,velocity){
+    capture.hit(pad,velocity)
     if(muted[pad])return
     node.port.postMessage({pad,velocity})
     const key=$('hit'+pad)
@@ -91,6 +94,7 @@
     $('mute'+i).onclick=()=>{muted[i]=!muted[i];mutes()}
   }
   function mutes(){
+    capture.mutes()
     node?.port.postMessage({muted})
     muted.forEach((m,i)=>$('mute'+i).setAttribute('aria-pressed',String(m)))
   }
@@ -98,6 +102,7 @@
   document.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
     if(e.code==='Escape')return panic()
+    if(e.target.closest?.('.take-tools label'))return
     const i=e.code==='Semicolon'?9:letters.indexOf(e.code.startsWith('Key')?e.code.slice(3):'!')
     if(i>=0){e.preventDefault();hit(i,e.shiftKey?127:106)}
   })
@@ -134,6 +139,7 @@
   }
   function update(id,v){
     if(kit[id]===v)return
+    capture.expression()
     kit[id]=v;node?.port.postMessage({kit});paint(id);preset.value=''
   }
   for(const id in kit){paint(id);$(id).oninput=()=>update(id,+$(id).value)}
@@ -193,6 +199,11 @@
     catch(e){say(e.message)}
     input.value=link.selected
   }
+  capture=SoloRecord({name:'Beats',
+    create:finish=>BeatsCapture.recorder(()=>kit,muted,finish),
+    ready:async()=>await start()?context:null,reset:panic,
+    describe:t=>t.events.filter(e=>e.pad!==undefined).length+' hits · '+(t.events.filter(e=>e.mask!==undefined).length-1)+' mute changes.'
+  })
   window.addEventListener('blur',panic)
   for(const event of ['pagehide','freeze']) (event==='freeze'?document:window).addEventListener(event,()=>{close();shutdown()})
 })()

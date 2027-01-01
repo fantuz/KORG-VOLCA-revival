@@ -21,10 +21,25 @@ function tapSource(){
   registerProcessor('solo-test-tap',Tap)
 }
 function setup(){
-  const input=Object.assign(new EventTarget(),{id:'in',name:'Synthetic',state:'connected',connection:'closed',
+  let input=Object.assign(new EventTarget(),{id:'in',name:'Synthetic',state:'connected',connection:'closed',
     async open(){this.connection='open'},async close(){this.connection='closed'}})
   const access=Object.assign(new EventTarget(),{inputs:new Map([['in',input]])})
   Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>access})
+  const resume=AudioContext.prototype.resume
+  AudioContext.prototype.resume=async function(...args){
+    await resume.apply(this,args)
+    window.resolvedAt=performance.now()
+  }
+  window.swapInput=()=>{
+    const old=input
+    old.state='disconnected'
+    access.inputs.clear();access.dispatchEvent(new Event('statechange'))
+    input=Object.assign(new EventTarget(),{id:'back',name:'Replacement',state:'connected',connection:'closed',
+      async open(){this.connection='open'},async close(){this.connection='closed'}})
+    access.inputs.set(input.id,input)
+    access.dispatchEvent(new Event('statechange'))
+    return ()=>old.dispatchEvent(Object.assign(new Event('midimessage'),{data:[144,66,113]}))
+  }
   const connect=AudioNode.prototype.connect
   AudioNode.prototype.connect=function(dest,...args){
     if(dest===this.context.destination){
@@ -51,7 +66,7 @@ function setup(){
 }
 async function runWake(wake){
   const sleep=ms=>new Promise(r=>setTimeout(r,ms))
-  const inputs=[],wakeMs=[],button=document.getElementById('resumeAudio')
+  const inputs=[],wakeMs=[],resumeMs=[],movingMs=[],inputStamps=[],button=document.getElementById('resumeAudio')
   async function waitFor(ready){
     const start=performance.now()
     while(!ready()){
@@ -59,26 +74,42 @@ async function runWake(wake){
       await sleep(5)
     }
   }
+  let replacement=null
   for(let k=0;k<16;k++){
     if(wake){
       await ctx.suspend()
       await waitFor(()=>!button.hidden)
       sendProbe(99) // No matching release. A leak would hold through the next probe.
+      const retired=k===8?swapInput():null
       const start=performance.now()
       button.click()
       await waitFor(()=>button.hidden)
-      wakeMs.push(Math.round(performance.now()-start))
+      const ready=performance.now()
+      wakeMs.push(Math.round(ready-start))
+      resumeMs.push(Math.round(resolvedAt-start))
+      movingMs.push(Math.round(ready-resolvedAt))
+      if(retired){
+        const select=document.getElementById('input')
+        await waitFor(()=>Array.from(select.options).some(o=>o.value==='back'))
+        if(select.value)throw Error('Port was selected automatically')
+        select.value='back';select.dispatchEvent(new Event('change'))
+        await waitFor(()=>document.getElementById('status').textContent.includes('MIDI ready'))
+        replacement={trial:k+1,selectMs:Math.round(performance.now()-ready)}
+        retired()
+        await sleep(35)
+      }
       for(let i=0;i<48;i++)cc(11,78+i)
     }
-    const on=sendProbe(96)
+    const onStamp=performance.now(),on=sendProbe(96)
     if(wake)cc(64,127)
     await sleep(75)
-    const off=sendProbe(0)
+    const offStamp=performance.now(),off=sendProbe(0)
+    inputStamps.push([onStamp,offStamp])
     if(wake)cc(64,0)
     inputs.push([on,off])
     await sleep(155)
   }
-  return {rate:ctx.sampleRate,inputs,signals,wakeMs}
+  return {rate:ctx.sampleRate,inputs,signals,wakeMs,resumeMs,movingMs,inputStamps,replacement}
 }
 async function desktop(){
   const waitFor=async ready=>{

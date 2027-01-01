@@ -2,6 +2,25 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.44
+
+Use the [2.43 setup](#studio-243) and rebuild the pages after changing either instrument. Check captured sources through the native worklet, editable grid and Project MIDI. The [test notes](workstation/results-2.44.md) describe the two Mac conditions and the [playing guide](workstation/guide-2.44.md) explains the limits.
+
+```sh
+python -m monotribe.page
+python -m workstation.bundle
+python -m recovery.restore_page
+python -m desktop.release
+python -m workstation.package
+python -m unittest desktop.test_locks238 desktop.test_recover_windows workstation.test_package
+node --test workstation/test_solo243.cjs workstation/test_solo244.cjs
+node workstation/test_solo244_ui.cjs docs/
+node workstation/test_solo244_ui.cjs docs/ --firefox
+node workstation/test_set239_ui.cjs studio.html
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --observe --no-extra-read
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --observe
+```
+
 ## Studio 2.43
 
 Use Python 3.12, Node 24 and the Playwright browsers from the workflows. The [results](workstation/results-2.43.md) describe the synthetic inputs and output limits. Generate the companions before bundling Studio.

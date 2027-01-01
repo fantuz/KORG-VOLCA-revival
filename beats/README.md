@@ -2,9 +2,9 @@
 
 **[Play VOLCA BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)** · [Kit and controller guide](../workstation/guide-2.43.md#play-a-kit) · [Preservation notes](../recovery/research.md)
 
-[![BEATS Solo mixer, kick, snare, toms, hats, sample controls and stutter](../workstation/beats-2.43.png)](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)
+[![BEATS Solo mixer, kick, snare, toms, hats, sample controls and stutter](../workstation/beats-2.44.png)](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)
 
-The standalone instrument uses original synthesized and generated percussion. Choose channel 10 or match your input. Kit files stay separate from the sequencer.
+The standalone instrument uses original synthesized and generated percussion. Choose channel 10 or match your input. [Capture a take](../workstation/guide-2.44.md#capture-a-take) to bring the opening kit, hits, velocities and mute order into Studio.
 
 ## Four-pass fills
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.43</title>
+<title>Volca Revival Studio 2.44</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -25,7 +25,7 @@
  <div class="brand"><i aria-hidden="true"></i>Volca Revival <span>Studio</span></div>
  <label class="project"><input id="title" aria-label="Project name" maxlength="64" spellcheck="false"><span id="saved">Local draft</span></label>
  <div class="actions">
-  <button id="new">New</button><button id="open" title="Open a Keys Solo take, project, set list, MIDI file or library draft">Open</button><input type="file" hidden id="file" accept=".json,.mid,.midi">
+  <button id="new">New</button><button id="open" title="Open a BEATS or Keys Solo take, project, set list, MIDI file or library draft">Open</button><input type="file" hidden id="file" accept=".json,.mid,.midi">
   <button id="details">Details</button>
   <button class="light" id="save"><svg viewBox="0 0 18 18"><path d="M9 1v11m-4-4 4 4 4-4M2 12v4h14v-4"/></svg>Save project</button>
   <button id="help" aria-label="Studio guide">?</button>
@@ -82,8 +82,9 @@
   <button data-rack="tribes">Monotribes</button>
   <button data-rack="all">All 23</button>
   <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
-  <button hidden id="takeOriginal" title="Download the original take including releases and pedal"></button>
-  <button hidden id="takePatch" title="Download the original patch for Keys Solo">Keys patch ↓</button>
+  <button hidden class="light" id="compareTake">Compare take</button>
+  <button hidden id="takeOriginal" title="Download the original Solo take"></button>
+  <button hidden id="takePatch" title="Download the original Solo patch or kit">Keys patch ↓</button>
   <button hidden id="openOriginal">Live original</button>
   <button hidden id="openMotion">Synth motion</button>
   <button id="linked" aria-pressed="false" title="Alternate eight positions between the Monotribes">Link tribes</button>
@@ -170,7 +171,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.43</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.44</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -861,6 +862,19 @@
  <p><b>MIDI</b> opens the file tools and live routing. Preview a bar range before importing a sequence. Project MIDI restores all scenes by default. For external control, enable Web MIDI and apply a route. Tone capture also requires Overdub. Panic stops playback and releases Studio notes.</p>
 </dialog>
 <dialog id="destination"><h2>Copy scene to…</h2><p>Replaces the destination. Undo is available.</p><div class="actions" id="targets"></div><button id="cancel">Cancel</button></dialog>
+<dialog id="soloReview" aria-labelledby="soloHeading">
+  <div class="actions"><strong id="soloHeading">Compare take</strong><button id="soloClose">Close</button></div>
+  <p id="soloSummary"></p>
+  <div id="soloCounts" aria-label="Source and grid attacks per bar"></div>
+  <div class="actions">
+    <button class="light" id="soloSource">▶ Original</button>
+    <button id="soloGrid">▶ Grid</button>
+    <button id="soloStop" disabled>Stop</button>
+  </div>
+  <p id="soloStatus" role="status"></p>
+  <p id="soloLimits"></p>
+  <div class="actions"><button id="soloApply">Use grid in Studio</button></div>
+</dialog>
 <script src="samples.js"></script>
 <script src="synth.js"></script>
 <script src="automation.js"></script>
@@ -869,6 +883,8 @@
 <script src="../monotribe/audio.js"></script>
 <script src="../keys/voice.js"></script>
 <script src="../keys/capture.js"></script>
+<script src="../beats/voice.js"></script>
+<script src="../beats/capture.js"></script>
 <script src="project.js"></script>
 <script src="../monotribe/studio.js"></script>
 <script src="library.js"></script>
@@ -890,7 +906,9 @@
 <script src="output_clock.js"></script>
 <script src="benchmark.js"></script>
 <script src="long_rehearsal.js"></script>
+<script src="solo_playback.js"></script>
 <script src="app.js"></script>
+<script src="solo_panel.js"></script>
 <script src="panel.js"></script>
 <script src="tribe_motion.js"></script>
 <script src="tribe_original.js"></script>

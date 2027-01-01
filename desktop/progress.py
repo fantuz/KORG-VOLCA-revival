@@ -136,6 +136,10 @@ def summary(path):
             gap = row['gapMs'] if row['gapMs'] is not None else 'unknown'
             detail = (f"Last clear at {row['lastClearMs']} ms · next read after {gap} ms"
                       f" · code {row['beforeCode']} · Setup codes {row.get('codes', [])}")
+        if row["phase"] == "exit-recurrence":
+            label = row["fileRole"]
+            detail = " · ".join(f"{at} ms code {code}" for at, code in
+                               zip(row["samplesMs"], row["codes"], strict=True))
         if row["phase"] == "reopen-comparison":
             label = "Import minus launch"
             detail = (f"Launch first {row['importAfterLaunchMs']:+d} ms"

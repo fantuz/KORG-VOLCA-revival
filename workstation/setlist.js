@@ -201,6 +201,7 @@ if(typeof document!=='undefined'){
         choice.onchange=()=>{row.startup=choice.value}
         add(line,'span',null,'Working '+row.working+' · Saved '+row.saved+' · '+row.missing+' unknown · '+row.partial+' partial · '+row.conflicts+' conflicts')
       }
+      review.context=PreservationDrill.observationSheet(review)
       review.panel=PreservationDrill.panelSheet(review)
       const panel=$('panelObservations')
       panel.replaceChildren()
@@ -220,6 +221,22 @@ if(typeof document!=='undefined'){
             choice.value=row[label]
             choice.onchange=()=>{row[label]=choice.value}
           }
+          const context=review.context[id][+position.value]
+          add(controls,'p',null,'Optional · Use recording offsets. Quiet means you monitored the input for that interval and observed no incoming traffic.')
+          for(const [key,title] of [['firmware','Firmware'],['fromMs','Start ms'],['toMs','End ms']]){
+            const field=add(add(controls,'label',null,title+' '),'input')
+            field.type=key==='firmware'?'text':'number'
+            if(key==='firmware')field.maxLength=6
+            else{field.min=0;field.max=86400000}
+            field.placeholder='Unknown'
+            field.value=context[key]??''
+            field.oninput=()=>{context[key]=key==='firmware'?field.value.trim():
+              field.validity.badInput?NaN:field.value===''?null:field.valueAsNumber}
+          }
+          const traffic=add(add(controls,'label',null,'Incoming MIDI '),'select')
+          for(const state of ['unknown','quiet','active'])traffic.add(new Option(state,state))
+          traffic.value=context.input
+          traffic.onchange=()=>{context.input=traffic.value}
         }
         position.onchange()
       }
@@ -236,7 +253,7 @@ if(typeof document!=='undefined'){
     try{
       const dated=PreservationDrill.dated(inventory,$('reviewDate').value)
       download('review-'+dated.date+'.private.json',dated)
-    }catch{$('inventoryNote').textContent='Enter an observation date and use distinct unit aliases.'}
+    }catch{$('inventoryNote').textContent='Check the date, distinct aliases and firmware (e.g. 1.04). Known traffic requires start and end times in ms, within 24 hours.'}
   }
   $('openReviews').onclick=()=>{if(!busy)$('datedReviews').click()}
   $('datedReviews').onchange=async e=>{

@@ -8,12 +8,14 @@ This index preserves walkthroughs and measurements from earlier milestones. Vers
 
 | Topic | Start here |
 | --- | --- |
-| Performance | [BEATS Solo](workstation/guide-2.43.md#play-a-kit) · [Keys capture](workstation/guide-2.43.md#capture-a-bar) · [VOLCA Keys Solo](workstation/guide-2.42.md) · [VOLCA Bass Solo](workstation/guide-2.41.md#volca-bass-solo) · [MONOTRIBE Solo](monotribe/solo.md) · [Whole shows](workstation/guide-2.40.md) · [A/B loops](workstation/rehearsal.md) · [MIDI](workstation/live.md) |
+| Performance | [Solo take comparison](workstation/guide-2.44.md) · [BEATS Solo](workstation/guide-2.43.md#play-a-kit) · [Keys capture](workstation/guide-2.43.md#capture-a-bar) · [VOLCA Keys Solo](workstation/guide-2.42.md) · [VOLCA Bass Solo](workstation/guide-2.41.md#volca-bass-solo) · [MONOTRIBE Solo](monotribe/solo.md) · [Whole shows](workstation/guide-2.40.md) · [A/B loops](workstation/rehearsal.md) · [MIDI](workstation/live.md) |
 | Recording | [Audio recovery](workstation/audio-recovery.md) · [Rendering](workstation/rendering.md) · [MONOTRIBE](monotribe/live.md) |
 | Preservation | [Restore rehearsal](workstation/guide-2.38.md) · [Instrument evidence](INSTRUMENTS.md) |
-| Releases | [2.43 checks](workstation/results-2.43.md) · [2.42 checks](workstation/results-2.42.md) · [2.41 validation](workstation/results-2.41.md) · [2.40 validation](workstation/results-2.40.md) · [2.39](workstation/results-2.39.md) · [2.38](#studio-238) · [2.36](#try-studio-236) · [1.7](#try-studio-17) |
+| Releases | [2.44 checks](workstation/results-2.44.md) · [2.43 checks](workstation/results-2.43.md) · [2.42 checks](workstation/results-2.42.md) · [2.41 validation](workstation/results-2.41.md) · [2.40 validation](workstation/results-2.40.md) · [2.39](workstation/results-2.39.md) · [2.38](#studio-238) · [2.36](#try-studio-236) · [1.7](#try-studio-17) |
 
 ## Highlights by version
+
+**[Studio 2.44](workstation/guide-2.44.md)** · Record up to eight bars, compare a BEATS kit or Keys patch in Studio and keep the original in Project MIDI. [Measurements](workstation/results-2.44.md)
 
 **[Studio 2.43](workstation/guide-2.43.md)** · [Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Capture Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Next priorities](ROADMAP.md#proposed-studio-244-priorities)
 

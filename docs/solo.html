@@ -1591,15 +1591,6 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
     node?.port.postMessage({compare:next})
     showComparison()
   }
-  function takeButtons(){
-    const armed=capture.armed
-    $('recordTake').textContent=armed?'■ Stop':'● Capture bar'
-    $('recordTake').setAttribute('aria-pressed',String(armed))
-    $('takeBpm').disabled=armed
-    $('saveTake').disabled=armed||!lastTake
-    $('storeA').disabled=armed
-    $('hearA').disabled=armed||!reference
-  }
   if(poly){
     $('storeA').onclick=()=>{
       reference={...patch};hearingA=false
@@ -1607,38 +1598,13 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
       showComparison()
     }
     $('hearA').onclick=()=>listen(!hearingA)
-    let timer
-    capture=KeysCapture.recorder(()=>patch,t=>{
-      clearInterval(timer)
-      if(t)lastTake=t
-      $('takeInfo').textContent=t?t.notes.length+' notes · '+t.pedal.length+' pedal changes. '+
-        (t.trimmed?'Held notes or input trimmed. ':'')+(t.expression?'Starting pitches and patch only. ':'')+
-        'Save take, then choose Open in Studio.':'Capture cancelled. No new notes.'
-      takeButtons()
+    capture=SoloRecord({name:'Keys',
+      create:finish=>KeysCapture.recorder(()=>patch,finish),
+      ready:async()=>{await unlock();return node&&$('power').textContent==='AUDIO ON'?ctx:null},
+      reset(){panic();listen(false)},
+      update(armed){$('storeA').disabled=armed;$('hearA').disabled=armed||!reference},
+      describe:t=>t.notes.length+' notes · '+t.pedal.length+' pedal changes.'
     })
-    $('recordTake').onclick=async()=>{
-      if(capture.armed)return capture.stop()
-      const bpm=+$('takeBpm').value
-      if(!Number.isInteger(bpm)||bpm<40||bpm>240){$('takeInfo').textContent='Choose 40 to 240 BPM.';return}
-      if(lastTake&&!confirm('Record over the last take? Save it first to keep a copy.'))return
-      $('recordTake').disabled=true
-      await unlock()
-      $('recordTake').disabled=false
-      if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON')return
-      panic();listen(false)
-      capture.arm(bpm);takeButtons()
-      $('takeInfo').textContent='Ready · Play the first note to start.'
-      timer=setInterval(()=>{
-        const r=capture.poll()
-        if(r?.count)$('takeInfo').textContent='Recording · Beat '+r.beat+' / 4 · '+r.count+' notes'
-      },35)
-    }
-    $('saveTake').onclick=()=>{
-      if(!lastTake)return
-      const a=document.createElement('a')
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(lastTake)],{type:'application/json'}))
-      a.download='Keys-Solo.take.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-    }
   }
   // Paint controller traffic at most once per frame. Flush the last value to
   // audio before a fresh attack even when the browser has yet to repaint.
@@ -1803,7 +1769,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
   for(const part of pads)$(part).onclick=()=>hit(part)
   document.addEventListener('keydown',e=>{
     if(e.code==='Escape')return panic()
-    if(e.target.id==='takeBpm')return
+    if(e.target.closest?.('.take-tools label'))return
     if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
     const i=codes.indexOf(e.code)
     if(i!==-1){e.preventDefault();press(i)}

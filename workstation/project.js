@@ -3,6 +3,7 @@
 // CLI readers need the same patch and audio validation as the browser bundle.
 if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
   require('../keys/capture.js')
+  require('../beats/capture.js')
   require('./samples.js')
   require('./synth.js')
   require('../monotribe/performance.js')
@@ -249,11 +250,19 @@ globalThis.Score = (() => {
     const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
+    const beatsTake=!legacy && p && Object.hasOwn(p,'beatsTake')
+    const soloGrid=!legacy && p && Object.hasOwn(p,'soloGrid')
     const keysTake=!legacy && p && Object.hasOwn(p,'keysTake')
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
       ...(keysTake?{keysTake:null}:{}),...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
+    check(!beatsTake||!keysTake)
+    if(soloGrid)check((beatsTake||keysTake)&&p.soloGrid===true)
+    if(beatsTake){
+      try{globalThis.BeatsCapture.validate(p.beatsTake)}catch{check(false)}
+    }
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
@@ -775,8 +784,12 @@ globalThis.Score = (() => {
   // Bare events() remains available for the grid editor and legacy readers.
   function playEvents(p,scene,i,n,limit=Infinity,options={}){
     if(n===null||n>=limit)return []
-    if(i===3&&scene===0&&p.keysTake){
-      const hits=globalThis.KeysCapture.events(p,n,limit,options.chase)
+    if(i>=12&&i<22&&p.beatsTake){
+      const hits=globalThis.BeatsCapture.events(p,scene,i,n)
+      if(hits)return hits
+    }
+    if(i===3&&p.keysTake){
+      const hits=globalThis.KeysCapture.events(p,n,limit,options.chase,scene)
       if(hits)return hits
     }
     if(i>=4&&i<12){

@@ -36,6 +36,15 @@ async function main(){
       }})
     })
     const response=await page.goto(url)
+    // Compare exactly the same workload, disabling only the extra read.
+    if(args.includes('--no-extra-read'))await page.evaluate(()=>{
+      const original=StudioTiming.prototype.previewNext
+      StudioTiming.prototype.previewNext=function(...input){
+        const result=original.apply(this,input)
+        this.busyBatch=null
+        return result
+      }
+    })
     if(url.startsWith('https:'))assert.ok(response.ok())
     const snapshot=()=>page.evaluate(()=>JSON.stringify([p,localStorage,!!ports.access,playing,!!ctx,window.midiRequests]))
     const before=await snapshot()
@@ -162,7 +171,7 @@ async function main(){
     assert.equal(await snapshot(),before,'Project, storage, MIDI or playback changed during rehearsal.')
     assert.deepEqual(errors,[])
     if(flag('json'))fs.writeFileSync(flag('json'),file,{flag:'wx'})
-    console.log(JSON.stringify(receipt))
+    console.log(JSON.stringify(args.includes('--no-extra-read')?{format:'studio-no-extra-read/1',receipt}:receipt))
     if(!args.includes('--observe'))assert.equal(receipt.status,'ok','Incomplete rehearsal, see result above.')
   }finally{await browser.close()}
 }

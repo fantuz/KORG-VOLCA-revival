@@ -1,5 +1,9 @@
 # Desktop installation and upgrade checks
 
+In 2.44 the per-user Setup driver rechecks the rollback report against the earlier draft and checkpoint, and hashes Performance.mid again just before retry. A mismatch stops the trial before reinstalling. A late release followed by three clear reads also gets three further probes separated by 250, 500 and 1,000 ms. Read the individual monotonic timestamps and codes in the progress log. No series of later observations turns a refusal into a pass.
+
+The separate disposable Setup and portable recovery fixtures allow an executable to be read exclusively, hold a reader only at the middle sample and then allow access again. Both must retain the Windows code sequence 0, 32, 0 and the original snapshot digest. Each fixture controls its own second reader. It cannot identify the source of an unrelated lock.
+
 The 2.37 independent Windows rehearsal uses a disposable previous installation. After the exit check accepts all three files, a new reader opens the executable. Setup or portable retirement must refuse replacement with a sharing violation. The driver compares the entire application and profile plus the saved project before closing out the refused attempt. A separate clean check and replacement verify the package and user data. The original two-second acceptance window remains in force. This test does not identify the owner of any earlier unplanned lock.
 
 The [release workflow](../.github/workflows/studio.yml) sends each native build to a fresh GitHub-hosted runner of the same architecture. The four build hosts feed five clean installation jobs. Windows Setup and portable ZIP each get a separate host, prior download, progress log and receipt. A failed host can be retried independently using the original build artifacts. Ubuntu checks the installed edition first, removes it, then tests the portable package. Each Mac architecture has its own DMG check.

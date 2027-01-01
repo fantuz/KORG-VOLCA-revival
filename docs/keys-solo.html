@@ -138,16 +138,21 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
  .keys .vcf .knobs:last-child .dial{--d:39px}
  .keys #keys{height:85px}
 }
-
-.keys .take-panel{display:flex;gap:7px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:11px 0 4px}
+.take-panel{display:flex;gap:7px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:11px 0 4px}
 .take-tools,.sound-pair{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font:12px var(--mono)}
 #pairInfo,#takeInfo{font:12px/1.35 var(--mono);color:#e6dfd3}
 #takeInfo{flex-basis:100%;text-align:right;color:var(--mint)}
 #takeBpm{background:#191c20;color:inherit;border:1px solid #68645f;border-radius:4px;padding:7px;width:62px;font:inherit}
 #recordTake{color:#ffa478}
 #recordTake[aria-pressed=true]{background:#ff9966;color:#201912}
-.keys .take-panel button:disabled{opacity:.55}
+.take-panel button:disabled{opacity:.55}
 @media(max-width:700px){#takeInfo{text-align:left}.take-panel button{font-size:12px;padding:7px}.take-tools{gap:5px}}
+.take-tools select{font:inherit;min-width:0;width:86px}
+.take-tools label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.take-tools input[type=checkbox]{width:15px;height:15px;accent-color:var(--mint)}
+.beats .take-panel{border-top:1px solid #484b50;margin-top:15px}
+.beats #takeInfo{flex:1 1 216px}
+@media(max-width:700px){.take-tools{row-gap:8px}.take-panel{align-items:flex-start}.take-tools label{font-size:11px}}
 </style>
 </head>
 <body class="keys">
@@ -207,10 +212,13 @@ details p{max-width:83ch;margin:12px 0;line-height:1.6}
   </div>
   <div class="take-tools">
     <label><input id="takeBpm" type="number" min="40" max="240" value="120" aria-label="Capture tempo"> BPM</label>
+    <select id="takeBars" aria-label="Take length"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select>
+    <label><input type="checkbox" id="countIn"> Count in</label>
     <button id="recordTake" aria-pressed="false">● Capture bar</button>
     <button id="saveTake" disabled title="Download this take and choose Open in Studio">Save take ↓</button>
   </div>
   <span id="takeInfo" role="status">First key starts one bar in 4/4. Open the saved take in Studio.</span>
+
 </div>
   <div class="playing">
     <div class="strip">
@@ -826,18 +834,22 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysVoice
 'use strict'
 globalThis.KeysCapture=(()=>{
   const V=typeof module==='object'&&module.exports?require('./voice'):globalThis.KeysVoice
-  const format='volca-keys-take/1',length=bpm=>Math.round(240000000/bpm)
+  const format='volca-keys-take/1',extended='volca-keys-take/2'
+  const length=(bpm,bars=1)=>Math.round(240000000*bars/bpm)
+  const accepts=t=>t?.format===format||t?.format===extended
   function check(ok){if(!ok)throw Error('Invalid Keys Solo take.')}
   function shape(o,keys){
     check(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k)))
   }
   function int(x,a,b){check(Number.isInteger(x)&&x>=a&&x<=b)}
   function validate(t){
-    shape(t,['format','bpm','patch','notes','pedal','expression','trimmed'])
-    check(t.format===format&&typeof t.expression==='boolean'&&typeof t.trimmed==='boolean')
+    const multi=t?.format===extended
+    shape(t,['format','bpm','patch','notes','pedal','expression','trimmed',...(multi?['bars']:[])])
+    check(accepts(t)&&typeof t.expression==='boolean'&&typeof t.trimmed==='boolean')
+    if(multi)check([1,2,4,8].includes(t.bars))
     int(t.bpm,40,240);V.validate(t.patch)
-    const end=length(t.bpm)
-    check(Array.isArray(t.notes)&&t.notes.length>0&&t.notes.length<=256)
+    const end=length(t.bpm,t.bars)
+    check(Array.isArray(t.notes)&&t.notes.length>0&&t.notes.length<=(multi?1024:256))
     let last=0
     for(const e of t.notes){
       shape(e,['at','pitch','velocity','up','end'])
@@ -845,7 +857,7 @@ globalThis.KeysCapture=(()=>{
       int(e.up,e.at,end);int(e.end,e.up,end)
       last=e.at
     }
-    check(t.notes[0].at===0&&Array.isArray(t.pedal)&&t.pedal.length<=512)
+    check((multi||t.notes[0].at===0)&&Array.isArray(t.pedal)&&t.pedal.length<=512)
     last=0
     for(const e of t.pedal){
       shape(e,['at','value']);int(e.at,last,end);int(e.value,0,127);last=e.at
@@ -855,10 +867,12 @@ globalThis.KeysCapture=(()=>{
   function recorder(getPatch,finish,now=()=>performance.now()){
     let take,start,limit,damper=0,bend=0,held=new Map(),sustained=[]
     const elapsed=()=>start===null?0:Math.min(limit,Math.max(0,Math.round((now()-start)*1000)))
-    function arm(bpm){
+    function arm(bpm,bars=1,at=null){
       int(bpm,40,240)
       take={format,bpm,patch:null,notes:[],pedal:[],expression:false,trimmed:false}
-      held.clear();sustained=[];limit=length(bpm);start=null;damper=bend=0
+      check([1,2,4,8].includes(bars))
+      if(bars!==1||at!==null)Object.assign(take,{format:extended,bars})
+      held.clear();sustained=[];limit=length(bpm,bars);start=at;damper=bend=0
     }
     function stop(cut=false){
       if(!take)return
@@ -872,9 +886,12 @@ globalThis.KeysCapture=(()=>{
     }
     function down(id,pitch,velocity=100){
       if(!take)return
-      if(start===null){start=now();take.patch={...getPatch()}}
-      const at=take.notes.length?elapsed():0
-      if(at>=limit||take.notes.length>=256)return stop(true)
+      if(start!==null&&now()<start)return
+      const first=start===null
+      if(first)start=now()
+      if(!take.patch)take.patch={...getPatch()}
+      const at=first?0:elapsed()
+      if(at>=limit||take.notes.length>=(take.bars?1024:256))return stop(true)
       const e={at,pitch:Math.round(Math.min(165,Math.max(0,pitch))*100),velocity}
       const list=held.get(id)||[]
       held.set(id,[...list,e]);take.notes.push(e)
@@ -889,7 +906,7 @@ globalThis.KeysCapture=(()=>{
       else e.end=e.up
     }
     function midi(data,channel){
-      if(!take)return
+      if(!take||start!==null&&now()<start)return
       const [status,key,value]=data,type=status>>4,id='m'+key
       if(status===255)return stop()
       if(data.length!==3||(status&15)+1!==channel||![key,value].every(n=>Number.isInteger(n)&&n>=0&&n<=127))return
@@ -913,7 +930,7 @@ globalThis.KeysCapture=(()=>{
       if(!take)return null
       const at=elapsed()
       if(at>=limit){stop();return null}
-      return {count:take.notes.length,beat:1+Math.floor(4*at/limit)}
+      return {count:take.notes.length,beat:1+Math.floor(4*(take.bars||1)*at/limit)}
     }
     return {arm,stop,poll,down,up,midi,expression,get armed(){return !!take}}
   }
@@ -922,23 +939,30 @@ globalThis.KeysCapture=(()=>{
   // user's grid edits silently. Undoing the change makes the original audible.
   function project(t,S){
     validate(t)
-    const p=S.make(),{row,hits}=prepare(t,S)
-    p.name='Keys Solo take';p.bpm=t.bpm;p.chain='A'
-    p.keysTake=S.clone(t);p.scenes[0][3]=row
+    const p=S.make(),parts=prepare(t,S)
+    p.name='Keys Solo take';p.bpm=t.bpm;p.chain=S.letters.slice(0,parts.length);p.chaining=parts.length>1
+    p.keysTake=S.clone(t)
+    parts.forEach(({row},i)=>{p.scenes[i][3]=row})
     p.mix[3].cutoff=Math.round(t.patch.cutoff*1.27)
-    p.meta.notes='Keys Solo · '+hits.length+' attacks. Original patch, releases and pedal stored in the project.'
+    p.meta.notes='Keys Solo · '+t.notes.length+' attacks. Original patch, releases and pedal stored in the project.'
     return S.validate(p)
   }
   const cache=new WeakMap()
   function prepare(t,S){
-    // Takes are immutable source snapshots. Only the projection can be edited.
-    const scale=384/length(t.bpm)
-    const hits=t.notes.map(e=>{
-      const at=Math.min(383,Math.round(e.at*scale))
-      return {at,note:Math.min(127,Math.round(e.pitch/100)),velocity:e.velocity,gate:Math.max(1,Math.round(e.end*scale)-at)}
-    })
-    const row=S.empty(3)
-    for(let i=0;i<16;i++){
+    // Keep each bar independently editable. A note across a scene change
+    // becomes a continuation attack here. The native player keeps one gate.
+    const bars=t.bars||1,scale=384*bars/length(t.bpm,bars)
+    const parts=Array.from({length:bars},()=>({row:S.empty(3),hits:[]}))
+    for(const e of t.notes){
+      let at=Math.min(384*bars-1,Math.round(e.at*scale))
+      const end=Math.max(at+1,Math.round(e.end*scale))
+      while(at<end){
+        const local=at%384,gate=Math.min(end-at,384-local)
+        parts[Math.floor(at/384)].hits.push({at:local,note:Math.min(127,Math.round(e.pitch/100)),velocity:e.velocity,gate})
+        at+=gate
+      }
+    }
+    for(const {row,hits} of parts)for(let i=0;i<16;i++){
       const group=hits.filter(h=>Math.floor(h.at/24)===i)
       if(!group.length)continue
       const pitches=[...new Set(group.map(h=>h.note))].sort((a,b)=>a-b)
@@ -947,20 +971,20 @@ globalThis.KeysCapture=(()=>{
       const first=group[0]
       Object.assign(row.steps[i],{note:root,chord,offset:first.at%24,gate:Math.min(96,first.gate),velocity:first.velocity})
     }
-    return {row,hits}
+    return parts
   }
-  function source(p){
+  function source(p,scene=0){
     const t=p.keysTake
-    if(!t)return null
+    if(!t||p.soloGrid||scene>=(t.bars||1))return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
-    const {row,hits}=cache.get(t),part=p.scenes[0][3]
+    const {row,hits}=cache.get(t)[scene],part=p.scenes[scene][3]
     return part.length===16&&row.steps.every((s,i)=>s.note===part.steps[i].note&&s.gate===part.steps[i].gate&&
       s.chord===part.steps[i].chord&&s.velocity===part.steps[i].velocity&&s.offset===part.steps[i].offset)?hits:null
   }
-  function events(p,n,limit,chase){
-    const hits=source(p)
+  function events(p,n,limit,chase,scene=0){
+    const hits=source(p,scene)
     if(!hits)return null
-    const at=n%16*24,output=[],part=p.scenes[0][3],i=n%16
+    const at=n%16*24,output=[],part=p.scenes[scene][3],i=n%16
     for(const h of hits){
       const offset=Math.max(0,h.at-at)
       if(offset>=24||h.at<at&&(!chase||h.at+h.gate<=at))continue
@@ -969,9 +993,86 @@ globalThis.KeysCapture=(()=>{
     }
     return output
   }
-  return {format,validate,recorder,project,source,events,length}
+  return {format,extended,accepts,validate,recorder,project,source,events,length}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysCapture
+
+;// Use the audio clock for the clicks. The event recorder uses performance.now().
+'use strict'
+globalThis.SoloRecord=({create,ready,reset,update,name,describe})=>{
+  const $=id=>document.getElementById(id),button=$('recordTake'),info=$('takeInfo')
+  let last,timer,clicks=[],start=null,attempt=0
+  const inputs=['takeBpm','takeBars','countIn']
+  const recorder=create(t=>{
+    clearInterval(timer)
+    for(const tone of clicks)tone.stop()
+    clicks=[]
+    if(t)last=t
+    info.textContent=t?describe(t)+(t.trimmed?' Input trimmed.':'')+(t.expression?' Opening sound only.':'')+
+      ' Save take, then choose Open in Studio.':'Capture cancelled. No new notes.'
+    refresh()
+  })
+  function refresh(){
+    const armed=recorder.armed
+    button.textContent=armed?'■ Stop':+$('takeBars').value===1?'● Capture bar':'● Capture take'
+    button.setAttribute('aria-pressed',String(armed))
+    for(const id of inputs)$(id).disabled=armed
+    $('saveTake').disabled=armed||!last
+    update?.(armed)
+  }
+  function hint(){
+    refresh()
+    info.textContent=$('countIn').checked?'Four clicks, then record from beat one. Rests are kept.':
+      'First note starts recording in 4/4. Open the saved take in Studio.'
+  }
+  $('takeBars').onchange=$('countIn').onchange=hint
+  function count(ctx,bpm){
+    const first=ctx.currentTime+.06,beat=60/bpm
+    for(let i=0;i<4;i++){
+      const at=first+i*beat,tone=ctx.createOscillator(),gain=ctx.createGain()
+      tone.frequency.value=i?750:1050
+      gain.gain.setValueAtTime(.075,at);gain.gain.exponentialRampToValueAtTime(.0001,at+.045)
+      tone.connect(gain).connect(ctx.destination)
+      tone.onended=()=>{tone.disconnect();gain.disconnect()}
+      tone.start(at);tone.stop(at+.05);clicks.push(tone)
+    }
+    return performance.now()+1000*(first+4*beat-ctx.currentTime)
+  }
+  button.onclick=async()=>{
+    if(recorder.armed)return recorder.stop()
+    const bpm=+$('takeBpm').value,bars=+$('takeBars').value,lead=$('countIn').checked
+    if(!Number.isInteger(bpm)||bpm<40||bpm>240){info.textContent='Choose 40 to 240 BPM.';return}
+    if(last&&!confirm('Record over the last take? Save it first to keep a copy.'))return
+    const ticket=++attempt
+    button.disabled=true
+    try{
+      const ctx=await ready()
+      if(!ctx||ctx.state!=='running'||ticket!==attempt)return
+      reset()
+      start=lead?count(ctx,bpm):null
+      recorder.arm(bpm,bars,start);refresh()
+      info.textContent=lead?'Count in · 4':'Ready · Play the first note to start.'
+      timer=setInterval(()=>{
+        const r=recorder.poll()
+        if(!r)return
+        if(start!==null&&performance.now()<start)
+          info.textContent='Count in · '+Math.min(4,Math.ceil((start-performance.now())*bpm/60000))
+        else if(start!==null||r.count)
+          info.textContent='Recording · Bar '+(1+Math.floor((r.beat-1)/4))+' / '+bars+
+            ' · Beat '+(1+(r.beat-1)%4)+' · '+r.count+(r.count===1?' note':' notes')
+      },35)
+    }finally{button.disabled=false}
+  }
+  $('saveTake').onclick=()=>{
+    if(!last)return
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(last)],{type:'application/json'}))
+    a.download=name+'-Solo.take.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  for(const event of ['pagehide','blur'])window.addEventListener(event,()=>{++attempt;recorder.stop()})
+  hint()
+  return recorder
+}
 
 ;'use strict'
 ;(()=>{
@@ -1138,15 +1239,6 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysCaptur
     node?.port.postMessage({compare:next})
     showComparison()
   }
-  function takeButtons(){
-    const armed=capture.armed
-    $('recordTake').textContent=armed?'■ Stop':'● Capture bar'
-    $('recordTake').setAttribute('aria-pressed',String(armed))
-    $('takeBpm').disabled=armed
-    $('saveTake').disabled=armed||!lastTake
-    $('storeA').disabled=armed
-    $('hearA').disabled=armed||!reference
-  }
   if(poly){
     $('storeA').onclick=()=>{
       reference={...patch};hearingA=false
@@ -1154,38 +1246,13 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysCaptur
       showComparison()
     }
     $('hearA').onclick=()=>listen(!hearingA)
-    let timer
-    capture=KeysCapture.recorder(()=>patch,t=>{
-      clearInterval(timer)
-      if(t)lastTake=t
-      $('takeInfo').textContent=t?t.notes.length+' notes · '+t.pedal.length+' pedal changes. '+
-        (t.trimmed?'Held notes or input trimmed. ':'')+(t.expression?'Starting pitches and patch only. ':'')+
-        'Save take, then choose Open in Studio.':'Capture cancelled. No new notes.'
-      takeButtons()
+    capture=SoloRecord({name:'Keys',
+      create:finish=>KeysCapture.recorder(()=>patch,finish),
+      ready:async()=>{await unlock();return node&&$('power').textContent==='AUDIO ON'?ctx:null},
+      reset(){panic();listen(false)},
+      update(armed){$('storeA').disabled=armed;$('hearA').disabled=armed||!reference},
+      describe:t=>t.notes.length+' notes · '+t.pedal.length+' pedal changes.'
     })
-    $('recordTake').onclick=async()=>{
-      if(capture.armed)return capture.stop()
-      const bpm=+$('takeBpm').value
-      if(!Number.isInteger(bpm)||bpm<40||bpm>240){$('takeInfo').textContent='Choose 40 to 240 BPM.';return}
-      if(lastTake&&!confirm('Record over the last take? Save it first to keep a copy.'))return
-      $('recordTake').disabled=true
-      await unlock()
-      $('recordTake').disabled=false
-      if(!node||ctx.state!=='running'||$('power').textContent!=='AUDIO ON')return
-      panic();listen(false)
-      capture.arm(bpm);takeButtons()
-      $('takeInfo').textContent='Ready · Play the first note to start.'
-      timer=setInterval(()=>{
-        const r=capture.poll()
-        if(r?.count)$('takeInfo').textContent='Recording · Beat '+r.beat+' / 4 · '+r.count+' notes'
-      },35)
-    }
-    $('saveTake').onclick=()=>{
-      if(!lastTake)return
-      const a=document.createElement('a')
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(lastTake)],{type:'application/json'}))
-      a.download='Keys-Solo.take.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-    }
   }
   // Paint controller traffic at most once per frame. Flush the last value to
   // audio before a fresh attack even when the browser has yet to repaint.
@@ -1350,7 +1417,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.KeysCaptur
   for(const part of pads)$(part).onclick=()=>hit(part)
   document.addEventListener('keydown',e=>{
     if(e.code==='Escape')return panic()
-    if(e.target.id==='takeBpm')return
+    if(e.target.closest?.('.take-tools label'))return
     if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
     const i=codes.indexOf(e.code)
     if(i!==-1){e.preventDefault();press(i)}

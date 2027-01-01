@@ -1,5 +1,20 @@
 # Independent firmware research
 
+## Studio 2.44 · Match the interval as well as the memory number
+
+The [BEATS manual](https://cdn.korg.com/us/support/download/files/a8a87f14c9e3aef6f0e4429d15c92c36.pdf#page=1) describes recording a cycle of stutter or sample-speed motion starting with the first knob movement. Align panel video, sound and incoming messages to that movement. Starting a clip at the first downbeat can exclude the end of the cycle. Keep the firmware observation separate. The [1.04 release notes](https://www.korg.com/us/support/download/software/0/141/1474/) make 1.03 especially relevant when speed motion appears absent.
+
+The [Keys manual](https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf#page=1) includes 1/1, 1/2 and 1/4 tempo divisions with external clock. The number of seconds covered alone cannot establish that two clips contain the same steps. Record visible division, clock source and relevant channel in your private notes. Check the full loop against the clock before attributing different timing to lost memory.
+
+| Same alias and memory | Interpretation |
+| --- | --- |
+| Controller log on 0–5,500 ms, earlier input unknown | Keep the earlier observation unresolved even if later traffic is quiet. |
+| Same span, active on one date and monitored quiet on another | Compare the actual messages and panel movement. Incoming control could explain the change. |
+| Two quiet inputs, different spans | Check the portion both cover and keep the remainder unresolved. |
+| Same traffic state and span | Check firmware, clock division, pattern length, recall and startup independently. |
+
+The private dated review stores these optional fields for each Bass, Keys and BEATS slot. Version 4 compares against earlier reviews without filling missing values. An input label describes only the specified recording interval. It cannot establish memory layout, complete backup coverage, a bootable device or physical restore. This is a desk study using published material and synthetic files.
+
 ## Studio 2.43 · Separate BEATS speed, motion and recall
 
 [KORG’s BEATS 1.04 update notes](https://www.korg.com/us/support/download/software/0/141/1474/) describe a 1.03 defect that prevented MOTION REC SPEED from being enabled. A video with static speed is therefore inconclusive. Keep the version shown in the recording, if visible. Do not infer firmware version from the symptom.

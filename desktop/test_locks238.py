@@ -7,6 +7,38 @@ from . import guard
 
 
 class LateLock(unittest.TestCase):
+    def test_later_observations_never_hide_a_returning_lock(self):
+        for codes, status in [([0, 32, 0], "busy again"), ([33, 0, 33], "busy again"),
+                              ([0, 5, 0], "unknown"), ([0, 0, 0], "clear at three later observations")]:
+            with patch.object(guard, "time") as clock, patch.object(guard, "exclusive_error", side_effect=codes):
+                clock.monotonic.side_effect = [8.25, 8.75, 9.75]
+                trace = guard.quiet_samples(None, "executable", 0)
+            self.assertEqual(trace["codes"], codes)
+            self.assertEqual(trace["samplesMs"], [8250, 8750, 9750])
+            self.assertEqual(trace["result"], status)
+            self.assertFalse(guard.released(trace, "executable"))
+
+    def test_refuse_changed_evidence_before_retry(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from . import setup_steps
+        with TemporaryDirectory() as folder:
+            work = Path(folder)
+            midi = work / "Performance.mid"
+            midi.write_bytes(b"saved project")
+            before = dict(project=setup_steps.pack.checksum(midi))
+            report = work / "rollback.json"
+            report.write_text(json.dumps(dict(before, samples=3)))
+            setup_steps.verify_rollback(work, before)
+            midi.write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                setup_steps.verify_rollback(work, before)
+            midi.write_bytes(b"saved project")
+            report.write_text(json.dumps(dict(before, samples=2)))
+            with self.assertRaises(ValueError):
+                setup_steps.verify_rollback(work, before)
+
     def follow(self, release, reason=0, initial=2000, frozen=False):
         gate = dict(fileRole="editor", codes=[32], samplesMs=[1990], result="still-busy")
         before = copy.deepcopy(gate)

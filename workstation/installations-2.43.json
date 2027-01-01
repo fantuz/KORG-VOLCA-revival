@@ -1,0 +1,45 @@
+{
+  "release": {
+    "commit": "265242da24e4a391264c89352db56d49309c7cce",
+    "tag": "studio-v2.43.0",
+    "run": 53078245968,
+    "jobs": {
+      "install-Linux-X64": {
+        "runner": "Linux-X64",
+        "version": "2.43.0",
+        "digests": {
+          "Volca-Revival-Studio-2.43.0-linux-amd64.tar.gz": "cbd4292b341ce5e517a2a2d33ef948c9a77549d81b57714e670c1c9bb019114d",
+          "volca-revival-studio_2.43.0_amd64.deb": "eadbf63fc3a873ff389295c64f93c833e3a1cd9755128efdffafb9845ae389ac"
+        }
+      },
+      "install-macOS-ARM64": {
+        "runner": "macOS-ARM64",
+        "version": "2.43.0",
+        "digests": {
+          "Volca-Revival-Studio-2.43.0-macos-arm64.dmg": "4cfb3d83014dbf958ae84eee167063969753f9e0333059bfa13e4e8cd05653d6"
+        }
+      },
+      "install-macOS-X64": {
+        "runner": "macOS-X64",
+        "version": "2.43.0",
+        "digests": {
+          "Volca-Revival-Studio-2.43.0-macos-x64.dmg": "5f5988136b9287461f1ace9ffb815c470c38f86d1e201d6b92db7d0e4f4882d9"
+        }
+      },
+      "install-Windows-X64-portable": {
+        "runner": "Windows-X64",
+        "version": "2.43.0",
+        "digests": {
+          "Volca-Revival-Studio-2.43.0-windows-x64.zip": "4992ac922c45f9d4d8c744b05f9cfe91eba7a9badb472ca1c58bede3234e4683"
+        }
+      },
+      "install-Windows-X64-setup": {
+        "runner": "Windows-X64",
+        "version": "2.43.0",
+        "digests": {
+          "Volca-Revival-Studio-2.43.0-windows-x64-setup.exe": "e9fd3530a4712af8131cda140438a1ff42fa4744b8a54c8df102349b5e765e5a"
+        }
+      }
+    }
+  }
+}
